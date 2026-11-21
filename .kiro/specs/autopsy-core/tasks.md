@@ -1,0 +1,91 @@
+# Implementation plan: autopsy-core
+
+- [ ] 1. Scaffold the project
+  - Vite + React + TypeScript (strict), Tailwind CSS v4, React Router, Vitest, fast-check, zod, semver, ESLint.
+  - npm scripts: `dev`, `build`, `typecheck`, `lint`, `test`, `fixtures:check`; `vercel.json` with SPA rewrites
+    that leave `/api/*` alone; `.env.example` with `GITHUB_TOKEN`.
+  - Folder layout from `structure.md` with placeholder modules.
+  - _Requirements: 9.1_
+
+- [ ] 2. Core types and repository references
+  - [ ] 2.1 Write `src/core/types.ts` with zod schemas for `Evidence`, `Finding`, `Autopsy`.
+    - _Requirements: 6.1_
+  - [ ] 2.2 Implement `src/core/repo-ref.ts` (`parseRepoRef`).
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [ ] 2.3 Property tests for Properties 1 and 2.
+    - _Requirements: 1.1, 1.2, 1.3_
+
+- [ ] 3. Era resolution
+  - [ ] 3.1 Implement `src/core/era.ts` including non-registry specifiers and `npm:` aliases.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+  - [ ] 3.2 Shared arbitraries in `src/core/test-arbitraries.ts` (versions, ranges, publish timelines).
+  - [ ] 3.3 Property tests for Properties 3 and 4; example tests for `^0.x`, `*`, `latest`, git and `file:` specs.
+    - _Requirements: 3.1-3.5_
+
+- [ ] 4. Detectors
+  - [ ] 4.1 `node-target.ts` and `findings/runtime-eol.ts`.
+    - _Requirements: 4.1_
+  - [ ] 4.2 `findings/deprecated-dependency.ts` and `findings/missing-dependency.ts`.
+    - _Requirements: 4.2, 4.3_
+  - [ ] 4.3 `findings/majors-behind.ts` and `findings/vulnerable-dependency.ts`.
+    - _Requirements: 4.4, 4.5_
+  - [ ] 4.4 `findings/dead-ci.ts`, `findings/no-lockfile.ts`, `findings/no-tests.ts`.
+    - _Requirements: 4.6, 4.7, 4.8_
+  - [ ] 4.5 Example tests for each detector.
+    - _Requirements: 4.1-4.9_
+
+- [ ] 5. Score, verdict and diagnose
+  - [ ] 5.1 Implement `score.ts` with per-kind caps, age penalty and exact deduction split.
+    - _Requirements: 5.1, 5.2, 5.3_
+  - [ ] 5.2 Implement `diagnose.ts` (resolve, detect, score, sort, assemble; 150-dependency cap).
+    - _Requirements: 2.2, 2.3, 4.9, 4.10, 6.3, 6.4_
+  - [ ] 5.3 Evidence arbitrary; property tests for Properties 5-10.
+    - _Requirements: 2.2, 2.3, 4.9, 4.10, 5.1, 5.2, 6.4_
+
+- [ ] 6. Checkpoint: all core tests green, `npm run typecheck` clean. Ask the user to review the scoring output on
+  two hand-written evidence examples before continuing.
+
+- [ ] 7. Evidence sources
+  - [ ] 7.1 `sources/github.ts` (repo, last commit, tree, package.json, `.nvmrc`, `.travis.yml`) with error mapping
+    for 404, private and rate limits.
+    - _Requirements: 2.1, 2.6, 2.7, 2.9_
+  - [ ] 7.2 `sources/npm.ts` (packument → `PackageFacts`, scoped names, 404 → missing).
+    - _Requirements: 2.2, 4.3_
+  - [ ] 7.3 `sources/osv.ts` (querybatch in chunks of 100, vuln details capped at 50) and `sources/endoflife.ts`.
+    - _Requirements: 2.4, 2.5_
+  - [ ] 7.4 `sources/collect.ts` with the concurrency pool, timeouts and partial results.
+    - _Requirements: 2.1-2.5, 2.8_
+  - [ ] 7.5 Fetcher tests on recorded HTTP responses in `fixtures/http/`.
+    - _Requirements: 2.1-2.9_
+
+- [ ] 8. API
+  - [ ] 8.1 `api/autopsy.ts` with input validation, error mapping and the cache header; `api/health.ts`.
+    - _Requirements: 6.1, 6.2, 6.3, 9.2_
+  - [ ] 8.2 Handler tests with an injected fake `fetch` for every row of the error table.
+    - _Requirements: 2.6-2.9, 6.1, 6.2_
+
+- [ ] 9. Recorded snapshots
+  - [ ] 9.1 `scripts/record-evidence.ts owner/repo` writing `fixtures/evidence/<owner>__<repo>.json`.
+    - _Requirements: 7.1_
+  - [ ] 9.2 Record three curated dead repositories (the user picks them; each must have a root `package.json`,
+    no commits for 3+ years, and at least two different finding kinds) and store expected autopsies for
+    `fixtures:check`.
+    - _Requirements: 7.2_
+
+- [ ] 10. Death certificate UI
+  - [ ] 10.1 Design tokens, fonts and base layout from `design-system.md`.
+    - _Requirements: 8.5_
+  - [ ] 10.2 `<Certificate>`: header, time of death and age, verdict stamp, score with breakdown, causes of death
+    cards, dependency table, unknown-section notice, truncation notice.
+    - _Requirements: 5.1, 5.3, 8.2_
+  - [ ] 10.3 Landing route with the input and a featured recorded certificate (no network).
+    - _Requirements: 7.2, 7.3_
+  - [ ] 10.4 `/r/:owner/:repo` route with the loading séance and the error banner.
+    - _Requirements: 8.1, 8.3, 8.4_
+  - [ ] 10.5 Check 1440, 1280 and 400 px, keyboard navigation and reduced motion.
+    - _Requirements: 8.5_
+
+- [ ] 11. Deploy
+  - Vercel project linked to the GitHub repository, `GITHUB_TOKEN` set, `/api/health` and one live autopsy checked
+    on the public URL.
+  - _Requirements: 9.1, 9.2_
