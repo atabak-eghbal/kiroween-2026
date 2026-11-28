@@ -20,7 +20,8 @@ flowchart LR
 
 ## Data model (`src/core/types.ts`, zod schemas alongside)
 ```ts
-type RepoRef = { owner: string; repo: string };            // normalized lower-case key + display names
+type RepoRef = { owner: string; repo: string };            // casing as typed; repoKey(ref) gives the lower-case key
+type Result<T, E = string> = { ok: true; value: T } | { ok: false; error: E };
 
 type Evidence = {
   schemaVersion: 1;
@@ -28,7 +29,7 @@ type Evidence = {
   repo: { owner: string; name: string; defaultBranch: string; archived: boolean; stars: number;
           forks: number; openIssues: number; license: string | null; htmlUrl: string };
   lastCommit: { sha: string; date: string; url: string };
-  tree: { paths: string[]; truncated: boolean };
+  tree: { paths: string[]; truncated: boolean };            // truncated => 'tree' is an unknown section (4.12)
   packageJson: { name?: string; engines?: { node?: string }; scripts?: Record<string, string>;
                  dependencies: Record<string, string>; devDependencies: Record<string, string> };
   nvmrc: string | null;
@@ -38,7 +39,7 @@ type Evidence = {
   nodeCycles: NodeCycle[] | { unknown: true };
 };
 type PackageFacts = { versions: Record<string, { published: string; deprecated?: string }>; latest: string };
-type Advisory = { id: string; summary: string; severity: 'critical'|'high'|'moderate'|'low'|'unknown'; url: string };
+type Advisory = { id: string; summary?: string /* only when OSV details were fetched */; severity: 'critical'|'high'|'moderate'|'low'|'unknown'; url: string };
 type NodeCycle = { cycle: string; eol: string | false; released: string };
 
 type ResolvedDep = { name: string; range: string; kind: 'prod' | 'dev';
@@ -55,32 +56,57 @@ type Finding = { id: string;                               // stable: `${kind}:$
 
 type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: string; ageDays: number;
   dependencies: ResolvedDep[]; truncated: { skipped: number } | null;
-  findings: Finding[]; score: number; verdict: 'Sleeping'|'Dead'|'Long dead'|'Fossilized';
-  unknownSections: ('packages'|'vulns'|'nodeCycles')[]; fetchedAt: string };
+  findings: Finding[]; agePenalty: number;                 // shown as its own line (5.1)
+  score: number; verdict: 'Sleeping'|'Dead'|'Long dead'|'Fossilized';
+  unknownSections: ('packages'|'vulns'|'nodeCycles'|'tree')[]; fetchedAt: string };
 ```
 
 ## Core modules
 - **repo-ref.ts**: `parseRepoRef(input): Result<RepoRef>`; regex over trimmed input, strips scheme, `www.`, `.git`,
   trailing slashes and deeper paths; validates GitHub name rules (owner `[A-Za-z0-9-]{1,39}`, repo
-  `[A-Za-z0-9._-]{1,100}`, not `.` or `..`).
-- **era.ts**: `resolveAtDeath(range, facts, deathDate): ResolvedDep`. Uses `semver.maxSatisfying` over the versions
-  published on or before death; falls back to `semver.minSatisfying` over all versions with `publishedAfterDeath`.
-  `*`, `latest`, `''` become `*`. Non-registry specifiers are detected first (git, http(s), `file:`, `link:`,
-  `workspace:`, `npm:` aliases resolve to the aliased package). `includePrerelease` only when the range has one.
-- **findings/*.ts**: one detector per kind; each returns findings with `deduction: 0`.
+  `[A-Za-z0-9._-]{1,100}`, not `.` or `..`). It keeps the casing as typed; `repoKey(ref)` returns the lower-case
+  `owner/repo` key used for caching and comparison. `Result` is `{ ok: true, value } | { ok: false, error: string }`.
+- **era.ts**: `resolveAtDeath(dep: { name, range, kind }, facts: PackageFacts | { missing: true } | { unknown: true },
+  deathDate): ResolvedDep`. Uses `semver.maxSatisfying` over the versions published on or before death; falls back to
+  `semver.minSatisfying` over all versions with `publishedAfterDeath`. `*`, `latest`, `''` become `*`.
+  `registryTarget(name, specifier)` runs first and decides what to look up: git, GitHub shorthand (`user/repo`),
+  http(s), `file:`, `link:`, `workspace:`, `portal:` and local paths are non-registry (unresolved with a reason, no
+  registry fetch); `npm:` aliases map to the aliased package, and a resolved alias carries the reason
+  `alias of <pkg>`. Non-`latest` dist-tags, invalid ranges and ranges with no satisfying version are `unresolved`.
+  `includePrerelease` only when the range has one.
+- **findings/*.ts**: one detector per kind, `detect(evidence, ctx): Finding[]`, each returning findings with
+  `deduction: 0`. `ctx = { now: Date, timeOfDeath, dependencies: ResolvedDep[] }` holds the analyzed, era-resolved
+  dependencies. `packages` is keyed by registry package name (the aliased package for `npm:` specifiers) and `vulns`
+  by `<registry name>@<version>`. `no-lockfile` only counts lockfiles at the repository root. Shared evidence-link
+  helpers live in `findings/shared.ts`. Evidence links point at the last commit SHA, not the branch.
 - **node-target.ts**: picks the declared Node target: the minimum version allowed by `engines.node`
   (`semver.minVersion`), else `.nvmrc`, else the lowest `.travis.yml` version; maps its major to a cycle.
-- **score.ts**: assigns deductions and computes the score (below).
+- **score.ts**: assigns deductions and computes the age penalty and the score (below).
 - **diagnose.ts**: resolves dependencies, runs every detector, scores, sorts, assembles the `Autopsy`.
-  `now` is a parameter; `ageDays = floor((now - timeOfDeath) / 1 day)`.
+  `now` is a `Date` parameter (clamped so `ageDays` is never negative); `ageDays = floor((now - timeOfDeath) / 1 day)`.
 
 ## Scoring formula
 Per-finding points: critical 20, major 8, minor 3. Points are summed per kind and capped per kind:
 `missing-dependency` 40, `deprecated-dependency` 30, `vulnerable-dependency` 30, `majors-behind` 20,
-`runtime-eol` 15, `no-tests` 10, `dead-ci` 5, `no-lockfile` 5. Age penalty: 3 points per full year since death,
-capped at 15. `score = max(0, 100 - sum(capped kind totals) - agePenalty)`. When a kind's cap is hit, the deduction
-is split across that kind's findings in sort order so the displayed deductions add up exactly to the total.
+`runtime-eol` 15, `no-tests` 10, `dead-ci` 5, `no-lockfile` 5. Age penalty: 3 points per full year (365 days) since death,
+capped at 15; it is reported as its own line (`agePenalty`), not attached to a finding (Requirement 5.1). `score = max(0, 100 - sum(capped kind totals) - agePenalty)`. When a kind's cap is hit, the deduction
+is assigned greedily across that kind's findings in sort order (earlier findings keep full points, later ones get the
+remainder) so the displayed deductions add up exactly to the total.
 Verdict bands: 75-100 Sleeping, 45-74 Dead, 15-44 Long dead, 0-14 Fossilized.
+
+## Severity table (Requirement 4.11)
+| Kind | Severity |
+|---|---|
+| `runtime-eol` | major |
+| `missing-dependency` | critical |
+| `deprecated-dependency` | critical if the package's latest version is also deprecated, else major |
+| `majors-behind` | minor for 1-2 majors, major for 3 or more |
+| `vulnerable-dependency` | critical if any advisory is critical; minor if every advisory is low; otherwise major |
+| `dead-ci`, `no-lockfile`, `no-tests` | minor |
+
+Findings are sorted by severity (critical, major, minor), then kind, then package name; kind and name compare by plain
+code-unit order (Requirement 4.10). When the tree is truncated, `dead-ci` and `no-lockfile` are not reported and
+`'tree'` is added to `unknownSections` (4.12).
 
 ## Sources
 - Every fetcher: `(ref, deps: { fetch, token?, now }) → Promise<Result<T, SourceError>>` with a 10 s
@@ -89,6 +115,8 @@ Verdict bands: 75-100 Sleeping, 45-74 Dead, 15-44 Long dead, 0-14 Fossilized.
   pool of 8, then OSV `querybatch` (chunks of 100) and `GET /v1/vulns/{id}` for unique IDs (max 50 details;
   the rest keep ID and link only), with endoflife.date in parallel. A failed npm/OSV/endoflife call becomes
   `{ unknown: true }` for that part.
+- Collection has an overall 40 s budget (Requirement 2.8). When it runs out, dependencies not yet fetched are stored as
+  `{ unknown: true }` and the autopsy is still returned with HTTP 200.
 - `.travis.yml` is parsed only for `node_js` (string or list) with a tiny YAML subset parser; anything else ignored.
 
 ## API
@@ -141,8 +169,12 @@ production dependencies come first, and `truncated.skipped = max(0, n - 150)`. *
 | Private or missing repo | 404, Requirement 2.6 message |
 | No root package.json | 422, Requirement 2.7 message |
 | GitHub rate limit (403/429 with `x-ratelimit-remaining: 0`) | 503 with reset time |
-| npm / OSV / endoflife failure | 200 partial autopsy, `unknownSections` set |
-| Malformed package.json | 422 "package.json at the repository root is not valid JSON." |
+| npm / OSV / endoflife failure, or the 40 s collection budget runs out (2.8) | 200 partial autopsy, affected sections or dependencies unknown |
+| Malformed package.json (2.10) | 422 "package.json at the repository root is not valid JSON." |
+| GitHub fails or times out, not rate limit or 404 (2.11) | 503 "GitHub did not respond. Try again in a minute." |
+| No commits (2.12) | 422 "This repository has no commits, so there is no time of death." |
+| Missing or invalid `repo` parameter (6.6) | 400, Requirement 1.2 message |
+| Any failed request (6.5) | JSON `{ "error": { "code", "message" } }`, not cached, never a 500 for a data-source failure |
 
 ## Testing strategy
 Property tests for Properties 1-10 (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests

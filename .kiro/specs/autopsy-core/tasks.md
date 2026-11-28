@@ -1,45 +1,45 @@
 # Implementation plan: autopsy-core
 
-- [ ] 1. Scaffold the project
+- [x] 1. Scaffold the project
   - Vite + React + TypeScript (strict), Tailwind CSS v4, React Router, Vitest, fast-check, zod, semver, ESLint.
   - npm scripts: `dev`, `build`, `typecheck`, `lint`, `test`, `fixtures:check`; `vercel.json` with SPA rewrites
     that leave `/api/*` alone; `.env.example` with `GITHUB_TOKEN`.
   - Folder layout from `structure.md` with placeholder modules.
   - _Requirements: 9.1_
 
-- [ ] 2. Core types and repository references
-  - [ ] 2.1 Write `src/core/types.ts` with zod schemas for `Evidence`, `Finding`, `Autopsy`.
+- [x] 2. Core types and repository references
+  - [x] 2.1 Write `src/core/types.ts` with zod schemas for `Evidence`, `Finding`, `Autopsy`.
     - _Requirements: 6.1_
-  - [ ] 2.2 Implement `src/core/repo-ref.ts` (`parseRepoRef`).
+  - [x] 2.2 Implement `src/core/repo-ref.ts` (`parseRepoRef`).
     - _Requirements: 1.1, 1.2, 1.3_
-  - [ ] 2.3 Property tests for Properties 1 and 2.
+  - [x] 2.3 Property tests for Properties 1 and 2.
     - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 3. Era resolution
-  - [ ] 3.1 Implement `src/core/era.ts` including non-registry specifiers and `npm:` aliases.
+- [x] 3. Era resolution
+  - [x] 3.1 Implement `src/core/era.ts` including non-registry specifiers and `npm:` aliases.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
-  - [ ] 3.2 Shared arbitraries in `src/core/test-arbitraries.ts` (versions, ranges, publish timelines).
-  - [ ] 3.3 Property tests for Properties 3 and 4; example tests for `^0.x`, `*`, `latest`, git and `file:` specs.
+  - [x] 3.2 Shared arbitraries in `src/core/test-arbitraries.ts` (versions, ranges, publish timelines).
+  - [x] 3.3 Property tests for Properties 3 and 4; example tests for `^0.x`, `*`, `latest`, git and `file:` specs.
     - _Requirements: 3.1-3.5_
 
-- [ ] 4. Detectors
-  - [ ] 4.1 `node-target.ts` and `findings/runtime-eol.ts`.
+- [x] 4. Detectors
+  - [x] 4.1 `node-target.ts` and `findings/runtime-eol.ts`.
     - _Requirements: 4.1_
-  - [ ] 4.2 `findings/deprecated-dependency.ts` and `findings/missing-dependency.ts`.
+  - [x] 4.2 `findings/deprecated-dependency.ts` and `findings/missing-dependency.ts`.
     - _Requirements: 4.2, 4.3_
-  - [ ] 4.3 `findings/majors-behind.ts` and `findings/vulnerable-dependency.ts`.
+  - [x] 4.3 `findings/majors-behind.ts` and `findings/vulnerable-dependency.ts`.
     - _Requirements: 4.4, 4.5_
-  - [ ] 4.4 `findings/dead-ci.ts`, `findings/no-lockfile.ts`, `findings/no-tests.ts`.
+  - [x] 4.4 `findings/dead-ci.ts`, `findings/no-lockfile.ts`, `findings/no-tests.ts`.
     - _Requirements: 4.6, 4.7, 4.8_
-  - [ ] 4.5 Example tests for each detector.
+  - [x] 4.5 Example tests for each detector.
     - _Requirements: 4.1-4.9_
 
-- [ ] 5. Score, verdict and diagnose
-  - [ ] 5.1 Implement `score.ts` with per-kind caps, age penalty and exact deduction split.
+- [x] 5. Score, verdict and diagnose
+  - [x] 5.1 Implement `score.ts` with per-kind caps, age penalty and exact deduction split.
     - _Requirements: 5.1, 5.2, 5.3_
-  - [ ] 5.2 Implement `diagnose.ts` (resolve, detect, score, sort, assemble; 150-dependency cap).
+  - [x] 5.2 Implement `diagnose.ts` (resolve, detect, score, sort, assemble; 150-dependency cap).
     - _Requirements: 2.2, 2.3, 4.9, 4.10, 6.3, 6.4_
-  - [ ] 5.3 Evidence arbitrary; property tests for Properties 5-10.
+  - [x] 5.3 Evidence arbitrary; property tests for Properties 5-10.
     - _Requirements: 2.2, 2.3, 4.9, 4.10, 5.1, 5.2, 6.4_
 
 - [ ] 6. Checkpoint: all core tests green, `npm run typecheck` clean. Ask the user to review the scoring output on
