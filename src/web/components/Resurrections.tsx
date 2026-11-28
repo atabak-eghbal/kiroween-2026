@@ -17,7 +17,7 @@ function Before({ r }: { r: Resurrection }) {
           <dt className="text-mist">Autopsy</dt>
           <dd>
             <Link to={`/?autopsy=${r.key}`} state={{ scrollToRecorded: true }} className={linkClass}>
-              Score <span className="font-mono">{r.autopsy.score}</span>, {r.autopsy.verdict}
+              {`Score ${r.autopsy.score}, ${r.autopsy.verdict}`}
             </Link>{' '}
             <span className="text-mist">
               (<span className="font-mono">{r.autopsy.findings}</span> findings)
