@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { registryTarget, resolveAtDeath } from './era.ts';
-import type { PackageFacts } from './types.ts';
+import { registryTarget, resolveAtDeath } from './era.js';
+import type { PackageFacts } from './types.js';
 
 const DEATH = '2020-06-01T00:00:00.000Z';
 const facts: PackageFacts = {

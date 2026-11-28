@@ -37,6 +37,9 @@ inclusion: always
 - Secrets only from environment variables (`GITHUB_TOKEN`); never log them; list names in `.env.example`.
 
 ## Code style
+- Relative imports always use the `.js` extension (`import { x } from './era.js'`), even for `.ts`/`.tsx` files.
+  Vercel compiles `api/` to JavaScript without rewriting specifiers, so a `.ts` import crashes the function at
+  runtime (seen as a 500 on `/api/health`).
 - Small modules, named exports, no default exports except React route components.
 - Functions that can be pure are pure. Dates are ISO 8601 strings in data, `Date` objects only at the edges.
 - Comments explain why, not what.

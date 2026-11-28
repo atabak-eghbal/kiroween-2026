@@ -1,4 +1,4 @@
-import type { RepoRef, Result } from './types.ts';
+import type { RepoRef, Result } from './types.js';
 
 export const INVALID_REPO_MESSAGE = 'Paste a GitHub repository URL, like github.com/owner/repo.';
 

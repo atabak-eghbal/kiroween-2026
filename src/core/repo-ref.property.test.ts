@@ -1,8 +1,8 @@
 import fc from 'fast-check';
 import { describe, it } from 'vitest';
 import { expect } from 'vitest';
-import { INVALID_REPO_MESSAGE, parseRepoRef, repoKey } from './repo-ref.ts';
-import { ownerArb, repoNameArb } from './test-arbitraries.ts';
+import { INVALID_REPO_MESSAGE, parseRepoRef, repoKey } from './repo-ref.js';
+import { ownerArb, repoNameArb } from './test-arbitraries.js';
 
 const prefixArb = fc.constantFrom(
   '',

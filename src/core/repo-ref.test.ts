@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INVALID_REPO_MESSAGE, parseRepoRef, repoKey } from './repo-ref.ts';
+import { INVALID_REPO_MESSAGE, parseRepoRef, repoKey } from './repo-ref.js';
 
 describe('parseRepoRef', () => {
   it.each([

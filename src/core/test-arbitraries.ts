@@ -1,5 +1,5 @@
 import fc from 'fast-check';
-import type { PackageFacts } from './types.ts';
+import type { PackageFacts } from './types.js';
 
 const OWNER_CHARS = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'];
 const REPO_CHARS = [...OWNER_CHARS, '.', '_'];

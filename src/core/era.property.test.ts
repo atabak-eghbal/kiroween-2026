@@ -1,8 +1,8 @@
 import fc from 'fast-check';
 import * as semver from 'semver';
 import { describe, expect, it } from 'vitest';
-import { resolveAtDeath } from './era.ts';
-import { isoDateArb, packageFactsArb, rangeArb } from './test-arbitraries.ts';
+import { resolveAtDeath } from './era.js';
+import { isoDateArb, packageFactsArb, rangeArb } from './test-arbitraries.js';
 
 const dep = (range: string) => ({ name: 'pkg', range, kind: 'prod' as const });
 

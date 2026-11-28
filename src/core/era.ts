@@ -1,5 +1,5 @@
 import * as semver from 'semver';
-import type { PackageFacts, ResolvedDep } from './types.ts';
+import type { PackageFacts, ResolvedDep } from './types.js';
 
 export type DepInput = { name: string; range: string; kind: ResolvedDep['kind'] };
 export type PackageLookup = PackageFacts | { missing: true } | { unknown: true };
