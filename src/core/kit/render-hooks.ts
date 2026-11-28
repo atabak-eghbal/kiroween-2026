@@ -1,6 +1,6 @@
 import type { HookFile } from './hook-schema.js';
 import { commandsFor } from './package-manager.js';
-import type { PackageManager } from './types.js';
+import type { PackageManager } from '../types.js';
 
 export const ON_CHANGE_HOOK_PATH = '.kiro/hooks/revival-verify-on-change.json';
 export const AFTER_TASK_HOOK_PATH = '.kiro/hooks/revival-verify-after-task.json';

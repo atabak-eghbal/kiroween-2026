@@ -1,9 +1,7 @@
-import type { EvidenceItem, UnknownSection } from '../types.js';
+import type { EvidenceItem, PackageManager, UnknownSection } from '../types.js';
 
 /** Kit path -> UTF-8 text. Keys are inserted in sorted order. */
 export type Kit = Readonly<Record<string, string>>;
-
-export type PackageManager = 'npm' | 'pnpm' | 'yarn';
 
 export type Replacement = { to: string; hint: string };
 
@@ -12,13 +10,12 @@ export type KitOptions = {
   targetNode?: number;
   /** Defaults to the curated table. */
   replacements?: Readonly<Record<string, Replacement>>;
-  /** Repository file paths (`evidence.tree.paths`). The autopsy does not carry them; absent means npm. */
-  treePaths?: readonly string[];
 };
 
 export type ResolvedKitOptions = {
   targetNode: number;
   replacements: Readonly<Record<string, Replacement>>;
+  /** From `autopsy.packageManager`. */
   packageManager: PackageManager;
 };
 

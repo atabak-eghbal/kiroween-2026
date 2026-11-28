@@ -25,9 +25,9 @@ export function expectedAutopsy(evidence: Evidence): Autopsy {
 
 export const toJson = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
-/** The revival kit of a snapshot, built with the snapshot's file list so the package manager is detected as in production. */
+/** The revival kit of a snapshot; the package manager comes from the autopsy, as in the browser. */
 export function expectedKit(evidence: Evidence): Kit {
-  return buildKit(expectedAutopsy(evidence), { treePaths: evidence.tree.paths });
+  return buildKit(expectedAutopsy(evidence));
 }
 
 /** Expected kits are stored as real folders (`fixtures/kits/<name>/.kiro/...`) so they can be read and diffed as files. */

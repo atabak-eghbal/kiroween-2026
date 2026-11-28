@@ -23,10 +23,41 @@ describe('runtime-eol', () => {
   it('reports nothing for a supported release, a never-ending cycle or an unknown cycle', () => {
     expect(detect(baseEvidence({ nvmrc: '24', nodeCycles: cycles }), ctxFor())).toEqual([]);
     expect(detect(baseEvidence({ nvmrc: '99', nodeCycles: cycles }), ctxFor())).toEqual([]);
-    expect(detect(baseEvidence({ nvmrc: '3', nodeCycles: cycles }), ctxFor())).toEqual([]);
+    expect(detect(baseEvidence({ nvmrc: '4', nodeCycles: cycles }), ctxFor())).toEqual([]); // 4 is listed, but not in these cycles
   });
   it('reports nothing when endoflife.date data is unknown or no target is declared', () => {
     expect(detect(baseEvidence({ nvmrc: '10', nodeCycles: { unknown: true } }), ctxFor())).toEqual([]);
     expect(detect(baseEvidence({ nodeCycles: cycles }), ctxFor())).toEqual([]);
+  });
+
+  describe('Node targets below 4 (endoflife.date does not list them)', () => {
+    const withEngines = (node: string, nodeCycles: Parameters<typeof baseEvidence>[0] = {}) => {
+      const e = baseEvidence({ nodeCycles: cycles, ...nodeCycles });
+      return { ...e, packageJson: { ...e.packageJson, engines: { node } } };
+    };
+
+    it('treats >=0.6.0 (kriskowal/q) as end of life and names the declared target', () => {
+      const [f] = detect(withEngines('>=0.6.0'), ctxFor());
+      expect(f).toMatchObject({ id: 'runtime-eol:repo', kind: 'runtime-eol', severity: 'major', deduction: 0 });
+      expect(f?.title).toContain('Node.js 0.6');
+      expect(f?.evidence[0]).toMatchObject({ label: 'Declared in engines.node', value: '>=0.6.0', source: 'GitHub' });
+      expect(f?.evidence[1]).toMatchObject({ source: 'endoflife.date', url: 'https://endoflife.date/nodejs' });
+    });
+    it('covers .nvmrc and .travis.yml targets and io.js 1-3', () => {
+      expect(detect(baseEvidence({ travisNodeVersions: ['0.10', '0.12'], nodeCycles: cycles }), ctxFor())).toHaveLength(1);
+      expect(detect(baseEvidence({ nvmrc: 'v0.10.48', nodeCycles: cycles }), ctxFor())).toHaveLength(1);
+      expect(detect(baseEvidence({ nvmrc: '3', nodeCycles: cycles }), ctxFor())).toHaveLength(1);
+      expect(detect(withEngines('^1.8'), ctxFor())).toHaveLength(1);
+    });
+    it('does not need the endoflife.date data', () => {
+      expect(detect(withEngines('>=0.6.0', { nodeCycles: { unknown: true } }), ctxFor())).toHaveLength(1);
+    });
+    it('stops at Node 4: the boundary uses the cycle data', () => {
+      expect(detect(withEngines('>=4', { nodeCycles: [{ cycle: '4', eol: '2018-04-30', released: '2015-09-08' }] }), ctxFor())).toHaveLength(1);
+      expect(detect(withEngines('>=4', { nodeCycles: [{ cycle: '4', eol: false, released: '2015-09-08' }] }), ctxFor())).toEqual([]);
+    });
+    it('ignores an engines.node that allows every version', () => {
+      for (const any of ['*', '>=0', '>=0.0.0', '']) expect(detect(withEngines(any), ctxFor())).toEqual([]);
+    });
   });
 });

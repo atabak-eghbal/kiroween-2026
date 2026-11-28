@@ -1,8 +1,8 @@
-import type { Autopsy, Finding, FindingKind } from '../types.js';
+import type { Autopsy, Finding, FindingKind, PackageManager } from '../types.js';
 import { commandsFor } from './package-manager.js';
 import { lookupReplacement } from './replacements.js';
 import { code, compareText, oneLine } from './text.js';
-import type { KitOptions, PackageManager, ResolvedKitOptions, RevivalTask, TaskGroup } from './types.js';
+import type { KitOptions, ResolvedKitOptions, RevivalTask, TaskGroup } from './types.js';
 import { resolveOptions } from './options.js';
 
 /** Order of the generated requirements, and of the task groups that satisfy them. */
@@ -133,7 +133,7 @@ type Keyed = { finding: Finding; key: [number, number, number, number, string] }
 
 /** One task per finding, ordered by the single composite key (Requirement 3.1 to 3.6). */
 export function planTasks(autopsy: Autopsy, kitOptions?: KitOptions): RevivalTask[] {
-  const options = resolveOptions(kitOptions);
+  const options = resolveOptions(autopsy, kitOptions);
   const numbers = requirementNumbers(autopsy.findings);
   const depKind = new Map(autopsy.dependencies.map((d) => [d.name, d.kind] as const));
   const replaced = new Set(

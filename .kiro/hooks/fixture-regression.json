@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Fixture regression",
+      "description": "After a file under src/core/ is saved, compare diagnose and buildKit output with the stored fixtures. A difference fails the hook.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/core/.*",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "npm run fixtures:check"
+      }
+    }
+  ]
+}

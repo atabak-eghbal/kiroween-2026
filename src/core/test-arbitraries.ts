@@ -234,13 +234,12 @@ const KIT_NOW = new Date('2026-06-01T00:00:00.000Z');
 
 export type KitInput = { autopsy: Autopsy; options: KitOptions };
 
-/** A realistic autopsy (through `diagnose`) with the tree paths of its evidence and a random replacement table. */
+/** A realistic autopsy (through `diagnose`, so it carries the detected package manager) and a random replacement table. */
 export const kitInputArb: fc.Arbitrary<KitInput> = fc
   .tuple(evidenceArb, fc.subarray(REPLACEMENT_POOL), fc.option(fc.constantFrom(18, 20, 22, 24), { nil: undefined }))
   .map(([evidence, replaced, targetNode]) => ({
     autopsy: diagnose(evidence, KIT_NOW),
     options: {
-      treePaths: evidence.tree.paths,
       replacements: Object.fromEntries(replaced.map((name) => [name, { to: `\`new-${name}\``, hint: `Swap ${name} for new-${name}.` }])),
       ...(targetNode === undefined ? {} : { targetNode }),
     },

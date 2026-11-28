@@ -226,10 +226,11 @@ part of the evidence.
 create a second lockfile.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL detect the package manager from the repository file paths given in the kit options
-   (`treePaths`, the autopsy evidence's tree): a root-level `pnpm-lock.yaml` means pnpm, otherwise a root-level
-   `yarn.lock` means yarn, otherwise npm.
-2. WHEN no tree paths are given (the `Autopsy` itself does not carry the tree), THE SYSTEM SHALL use npm.
+1. THE SYSTEM SHALL take the package manager from the autopsy's `packageManager` field (autopsy-core requirement 4.13:
+   a root-level `pnpm-lock.yaml` means pnpm, otherwise a root-level `yarn.lock` means yarn, otherwise npm), so the
+   kit built in the browser from the autopsy alone uses it too.
+2. WHEN the autopsy has no `packageManager` (an autopsy cached before the field existed), THE SYSTEM SHALL read it as
+   npm.
 3. THE SYSTEM SHALL use the detected package manager's install and test commands in the hooks, the policy, the
    generated `design.md` and every task's verification step and CI step: npm `npm install --no-audit --no-fund` and
    `npm test`; pnpm `pnpm install` and `pnpm test`; yarn `yarn install` and `yarn test`.

@@ -9,10 +9,12 @@ export type NodeTarget = {
   minor: number;
   /** Key of the matching endoflife.date cycle: `0.10` for Node 0.x, otherwise the major. */
   cycle: string;
+  /** True when `engines.node` allows every version (`*`, `>=0`): no real target, so no end-of-life claim. */
+  unconstrained: boolean;
 };
 
-function target(source: NodeTarget['source'], declared: string, major: number, minor: number): NodeTarget {
-  return { source, declared, major, minor, cycle: major === 0 ? `0.${minor}` : String(major) };
+function target(source: NodeTarget['source'], declared: string, major: number, minor: number, unconstrained = false): NodeTarget {
+  return { source, declared, major, minor, cycle: major === 0 ? `0.${minor}` : String(major), unconstrained };
 }
 
 // `v18`, `18.2.1`, `0.10`. Aliases such as `lts/*`, `node` or `stable` name no fixed release, so they are ignored.
@@ -32,7 +34,9 @@ export function nodeTarget(evidence: Pick<Evidence, 'packageJson' | 'nvmrc' | 't
   if (engines !== undefined && engines.trim() !== '') {
     try {
       const min = semver.minVersion(engines);
-      if (min !== null) return target('engines.node', engines, min.major, min.minor);
+      if (min !== null) {
+        return target('engines.node', engines, min.major, min.minor, semver.eq(min, '0.0.0'));
+      }
     } catch {
       // invalid range: fall through to the next source
     }

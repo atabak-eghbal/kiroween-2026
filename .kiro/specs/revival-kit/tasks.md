@@ -7,8 +7,7 @@
   - [x] 1.2 Add `fflate` with `npm install fflate`.
     - _Requirements: 7.2_
   - [x] 1.3 Update `structure.md` with the new folders (`src/core/kit/`, `src/core/badge.ts`, `api/badge.ts`,
-    `src/web/kit/`, `fixtures/kits/`). Not done in the first pass: the instructions for that pass said not to edit
-    steering files, so the user applies it.
+    `src/web/kit/`, `fixtures/kits/`). Done with task 8 to 10, when `api/badge.ts` and `src/web/kit/` were added.
     - _Requirements: 1.1_
 
 - [x] 2. Kit scaffolding and paths
@@ -17,7 +16,8 @@
   - [x] 2.2 `kitInputArb` (realistic, through `diagnose`, with tree paths and a random replacement table) and `hostileAutopsyArb` (adversarial names) in
     `src/core/test-arbitraries.ts`.
     - _Requirements: 1.2_
-  - [x] 2.3 `src/core/kit/package-manager.ts` (`detectPackageManager`, install/test commands) and
+  - [x] 2.3 `src/core/kit/package-manager.ts` (install/test commands; detection moved to `src/core/package-manager.ts` and
+    `autopsy.packageManager`) and
     `src/core/kit/options.ts` (`TARGET_NODE_LTS`, `resolveOptions`); example tests and Property 15.
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
@@ -59,38 +59,39 @@
 
 - [x] 7. Checkpoint: all core tests green, `npm run typecheck` and `npm run lint` clean. Generate the kit for each
   recorded snapshot and store it in `fixtures/kits/`; extend `fixtures:check` to compare. Ask the user to read one
-  generated `tasks.md` and the hook files, and to confirm the task order and wording before continuing (the review
-  is still pending; implementation stops here until it happens).
+  generated `tasks.md` and the hook files, and to confirm the task order and wording before continuing.
+  Review note: done. The user approved the generated plan unchanged and asked for two autopsy-core changes (Node
+  targets below 4 are end of life; `Autopsy.packageManager`), both made before task 8.
   - _Requirements: 1.2, 2.1-2.8, 3.1-3.12_
 
-- [ ] 8. Badge API
-  - [ ] 8.1 `api/badge.ts`: validate, collect, diagnose, render; headers and the grey badge for every error row. `.js`
+- [x] 8. Badge API
+  - [x] 8.1 `api/badge.ts`: validate, collect, diagnose, render; headers and the grey badge for every error row. `.js`
     import specifiers.
     - _Requirements: 10.1, 10.4, 10.5, 10.7_
-  - [ ] 8.2 Handler tests with an injected fake `fetch` for success, invalid `repo`, private repository, no
+  - [x] 8.2 Handler tests with an injected fake `fetch` for success, invalid `repo`, private repository, no
     `package.json`, GitHub failure and partial autopsy; assert headers and status codes.
     - _Requirements: 10.1-10.7_
 
-- [ ] 9. Zip and download
-  - [ ] 9.1 `src/web/kit/zip.ts` with dynamic `fflate` import, fixed mtime and sorted entries; `downloadKit`.
+- [x] 9. Zip and download
+  - [x] 9.1 `src/web/kit/zip.ts` with dynamic `fflate` import, fixed mtime and sorted entries; `downloadKit`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
-  - [ ] 9.2 Property test for Property 13 and a determinism check of the zip bytes (Property 1).
+  - [x] 9.2 Property test for Property 13 and a determinism check of the zip bytes (Property 1).
     - _Requirements: 7.3, 7.4_
 
-- [ ] 10. Certificate UI
-  - [ ] 10.1 `KitPanel`: "Download revival kit" button, "How to use it with Kiro" panel with the task count, tokens from
+- [x] 10. Certificate UI
+  - [x] 10.1 `KitPanel`: "Download revival kit" button, "How to use it with Kiro" panel with the task count, tokens from
     `design-system.md`, keyboard focus ring.
     - _Requirements: 7.1, 7.7, 8.1, 8.2, 8.3_
-  - [ ] 10.2 Unknown-section confirmation and the zip-failure message in the "headline, sentence, next action" style; optional
+  - [x] 10.2 Unknown-section confirmation and the zip-failure message in the "headline, sentence, next action" style; optional
     spirit-guide ghost pointing at the button, still under reduced motion.
     - _Requirements: 7.6, 9.1, 9.2, 9.3, 9.4, 9.6_
-  - [ ] 10.3 `BadgeSnippet`: Markdown snippet, Copy button with live-region feedback and the blocked-clipboard fallback,
+  - [x] 10.3 `BadgeSnippet`: Markdown snippet, Copy button with live-region feedback and the blocked-clipboard fallback,
     badge preview for live certificates only.
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
-  - [ ] 10.4 Mount both on the certificate and on the landing page's recorded certificate; check 1440, 1280 and 400 px, keyboard
+  - [x] 10.4 Mount both on the certificate and on the landing page's recorded certificate; check 1440, 1280 and 400 px, keyboard
     navigation and reduced motion.
     - _Requirements: 7.5, 8.4_
-  - [ ] 10.5 Component tests: download calls the builder, confirmation appears for an autopsy with unknown sections and
+  - [x] 10.5 Component tests: download calls the builder, confirmation appears for an autopsy with unknown sections and
     "Cancel" builds nothing, copy fallback.
     - _Requirements: 7.1, 9.2, 9.3, 11.3_
 
@@ -98,6 +99,11 @@
   - Generate a kit for one recorded snapshot, unzip it into a copy of that repository, open it in Kiro IDE and Kiro CLI,
     confirm the hooks load (CLI V3 for the CLI) and the `revival` spec lists its tasks in the expected order. Record
     any format difference in `design.md`.
+  - Done headlessly: every generated hook file validates against the v1 schema (Property 8); on Kiro CLI 3.7.1 a
+    scratch copy with the generated kit loaded `revival-verify-on-change.json` and ran its command after a file write.
+  - Still needs a human: open a generated kit in Kiro IDE and confirm the two hooks appear in the Hooks panel without a
+    "Legacy hook" label and fire; confirm the `revival` spec lists its tasks in order in the IDE; confirm
+    `revival-verify-after-task.json` (PostTaskExec) fires when a task finishes, in the IDE and in the CLI.
   - _Requirements: 6.1, 6.4, 8.1_
 
 - [ ] 12. Deploy

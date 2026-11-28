@@ -24,6 +24,10 @@ describe('nodeTarget', () => {
     expect(nodeTarget(withNode({ travis: ['0.12'] }))?.cycle).toBe('0.12');
     expect(nodeTarget(withNode({ engine: '>=0.10' }))?.cycle).toBe('0.10');
   });
+  it('flags an engines.node that allows every version as unconstrained', () => {
+    expect(nodeTarget(withNode({ engine: '*' }))?.unconstrained).toBe(true);
+    expect(nodeTarget(withNode({ engine: '>=0.6.0' }))?.unconstrained).toBe(false);
+  });
   it('skips an unreadable engines.node and an alias .nvmrc', () => {
     expect(nodeTarget(withNode({ engine: 'not a range', nvmrc: 'lts/*', travis: ['4'] }))).toMatchObject({ source: '.travis.yml', major: 4 });
   });

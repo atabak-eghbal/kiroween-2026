@@ -1,11 +1,25 @@
 # Requirements: revival
 
 ## Introduction
-Revival of `mysqljs/mysql`, derived from a Séance autopsy. Time of death: 2022-03-13T21:21:01.000Z. Verdict: Dead, revivability score 63/100. Evidence fetched at 2026-11-28T19:57:15.228Z.
+Revival of `mysqljs/mysql`, derived from a Séance autopsy. Time of death: 2022-03-13T21:21:01.000Z. Verdict: Dead, revivability score 55/100. Evidence fetched at 2026-11-28T19:57:15.228Z.
 
 Each requirement below covers one kind of finding and cites the findings it covers.
 
-## Requirement 1: No dependency is deprecated
+## Requirement 1: The repository targets a supported Node.js release
+**User story:** As a maintainer, I want the declared Node.js version to be supported, so that the package installs and runs on current systems.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL declare Node.js 24 in `engines.node` and in `.nvmrc`.
+2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL exit with code 0.
+
+#### Findings
+- `runtime-eol:repo` (major): Node.js 0.6, the version this repository targets, reached end of life by 2016.
+  - Evidence: Declared in engines.node: >= 0.6 (GitHub, https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json)
+  - Evidence: Node.js 0.6 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
+
+_Findings: runtime-eol:repo_
+
+## Requirement 2: No dependency is deprecated
 **User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.
 
 #### Acceptance criteria
@@ -17,7 +31,7 @@ Each requirement below covers one kind of finding and cites the findings it cove
 
 _Findings: deprecated-dependency:eslint_
 
-## Requirement 2: Dependencies are on their latest major version
+## Requirement 3: Dependencies are on their latest major version
 **User story:** As a maintainer, I want current dependencies, so that upgrades stay small.
 
 #### Acceptance criteria
@@ -38,7 +52,7 @@ _Findings: deprecated-dependency:eslint_
 
 _Findings: majors-behind:eslint, majors-behind:bignumber.js, majors-behind:readable-stream_
 
-## Requirement 3: The repository commits a lockfile
+## Requirement 4: The repository commits a lockfile
 **User story:** As a maintainer, I want a committed lockfile, so that installs are reproducible.
 
 #### Acceptance criteria

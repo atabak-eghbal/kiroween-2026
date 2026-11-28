@@ -1,4 +1,6 @@
 import type { Autopsy, Finding, FindingKind, ResolvedDep, Severity, Verdict } from '../../core/types.js';
+import { BadgeSnippet } from '../kit/BadgeSnippet.js';
+import { KitPanel } from '../kit/KitPanel.js';
 import { KIND_LABEL, SEVERITY_LABEL, UNKNOWN_LABEL, formatAge, formatDate, pluralize } from '../lib/format.js';
 
 // Class names are written out in full so Tailwind can see them.
@@ -286,6 +288,9 @@ export function Certificate({ autopsy, recorded = false }: { autopsy: Autopsy; r
         </section>
       </div>
 
+      {/* Keyed so switching between recorded autopsies never shows another repository's confirmation or copy state. */}
+      <KitPanel key={`kit:${repo.owner}/${repo.name}`} autopsy={autopsy} />
+      <BadgeSnippet key={`badge:${repo.owner}/${repo.name}`} autopsy={autopsy} recorded={recorded} />
       <DependencyTable autopsy={autopsy} />
       <SourcesConsulted autopsy={autopsy} />
     </article>

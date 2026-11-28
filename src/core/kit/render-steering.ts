@@ -1,6 +1,6 @@
 import { commandsFor } from './package-manager.js';
 import { code } from './text.js';
-import type { PackageManager } from './types.js';
+import type { PackageManager } from '../types.js';
 
 /** Fixed policy text. It depends only on the repository name and the package manager, never on the findings. */
 export function renderSteering(repoName: string, pm: PackageManager): string {

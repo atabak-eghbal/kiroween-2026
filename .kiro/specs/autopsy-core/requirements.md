@@ -70,7 +70,11 @@ judge how hard a revival will be.
 #### Acceptance criteria
 1. WHEN the declared Node.js target (from `engines.node`, `.nvmrc` or the `node_js` list in `.travis.yml`) maps to a
    release cycle whose end-of-life date is on or before the autopsy date, THE SYSTEM SHALL report a `runtime-eol`
-   finding.
+   finding. WHEN the declared target is below Node.js 4 (Node.js 0.x and io.js 1-3), which endoflife.date does not
+   list and which reached end of life by 2016, THE SYSTEM SHALL report a `runtime-eol` finding without a cycle
+   lookup, even when the endoflife.date data is unknown. Its evidence SHALL name the declared target and link
+   `https://endoflife.date/nodejs`. An `engines.node` range that allows every version (`*`, `>=0`) declares no
+   target.
 2. WHEN an era-resolved version is deprecated, THE SYSTEM SHALL report a `deprecated-dependency` finding that
    quotes the deprecation message; WHEN the package's latest version is also deprecated, the finding SHALL be
    critical, otherwise major.
@@ -95,6 +99,9 @@ judge how hard a revival will be.
     minor.
 12. WHEN the file tree is truncated, THE SYSTEM SHALL NOT report `dead-ci` or `no-lockfile`, and SHALL list the
     tree as an unknown section.
+13. THE SYSTEM SHALL report in the autopsy the package manager of the repository as `packageManager`
+    (`'npm' | 'yarn' | 'pnpm'`), detected from the file paths of the evidence tree: a root-level `pnpm-lock.yaml`
+    means pnpm, otherwise a root-level `yarn.lock` means yarn, otherwise npm.
 
 ## Requirement 5: Revivability score and verdict
 **User story:** As a user, I want one number and a verdict with a visible breakdown, so that I can decide quickly and

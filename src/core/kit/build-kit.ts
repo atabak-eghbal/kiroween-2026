@@ -19,7 +19,7 @@ export const KIT_PATHS = [
 
 /** Pure: the same autopsy and options always give byte-identical files. No clock, no I/O. */
 export function buildKit(autopsy: Autopsy, kitOptions?: KitOptions): Kit {
-  const options = resolveOptions(kitOptions);
+  const options = resolveOptions(autopsy, kitOptions);
   const tasks = planTasks(autopsy, kitOptions);
   const files: Record<string, string> = {
     '.kiro/specs/revival/requirements.md': renderRequirements(autopsy, options),

@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Structure steering sync",
+      "description": "When the agent stops, keep .kiro/steering/structure.md in step with new top-level folders or modules.",
+      "trigger": "Stop",
+      "action": {
+        "type": "agent",
+        "prompt": "Check whether this session added a new top-level folder or a new module (a new file or folder directly under api/, src/, src/core/, src/sources/, src/handlers/, src/web/, scripts/ or fixtures/). If it did and .kiro/steering/structure.md does not list it, update structure.md to list it with a one-line description, keeping its existing format. If nothing new was added, or structure.md is already current, change nothing and say so in one sentence. Touch no other file."
+      }
+    }
+  ]
+}

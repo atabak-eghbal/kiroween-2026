@@ -31,7 +31,7 @@ src/core/
     render-steering.ts       revival-policy.md
     render-hooks.ts          .kiro/hooks/*.json files (current v1 format)
     hook-schema.ts           zod schema of a hook file (used by tests)
-    package-manager.ts       detectPackageManager(treePaths), install/test commands
+    package-manager.ts       install/test commands per package manager (detection is in core/package-manager.ts)
     options.ts               TARGET_NODE_LTS, resolveOptions
     types.ts                 Kit, KitOptions, RevivalTask, Availability
     paths.ts                 isSafeKitPath
@@ -47,7 +47,6 @@ type PackageManager = 'npm' | 'pnpm' | 'yarn';
 type KitOptions = {
   targetNode?: number;                                  // Node.js LTS major for the bump and CI; defaults to TARGET_NODE_LTS (24)
   replacements?: Record<string, Replacement>;           // defaults to the curated table
-  treePaths?: readonly string[];                        // repository file paths (evidence.tree.paths); absent => npm
 };
 type Replacement = { to: string; hint: string };        // e.g. { to: 'sass', hint: 'Same API for most projects; replace require("node-sass") with require("sass").' }
 
@@ -63,16 +62,16 @@ type Availability =
 a constant by decision: the API and UI pass nothing, so the kit always uses it, and bumping it is a code change that
 regenerates every kit and the expected kits in `fixtures/kits/`.
 
-**Package manager.** `detectPackageManager(treePaths)` returns `pnpm` when the root has `pnpm-lock.yaml`, else `yarn`
-when it has `yarn.lock`, else `npm` (also when `treePaths` is absent). Only root-level paths count, as in the
-`no-lockfile` detector. The commands are npm `npm install --no-audit --no-fund` / `npm test`, pnpm `pnpm install` /
+**Package manager.** The kit reads `autopsy.packageManager`, which `diagnose` detects from the evidence tree
+(`src/core/package-manager.ts`: root `pnpm-lock.yaml` is pnpm, else root `yarn.lock` is yarn, else npm; only
+root-level paths count, as in the `no-lockfile` detector). The autopsy schema defaults a missing field to `npm`, so an
+autopsy cached before the field existed still parses. The commands are npm `npm install --no-audit --no-fund` / `npm test`, pnpm `pnpm install` /
 `pnpm test`, yarn `yarn install` / `yarn test`. They appear in the hooks, the policy, the generated `design.md`, every
 task's verification step and the CI task. A repository with a `no-lockfile` finding has no lockfile in its tree, so it
 is npm by construction.
 
-*Known gap:* the `Autopsy` does not carry the tree, so it cannot be the source of the paths. Callers that hold the
-evidence (the fixture script, tests) pass `evidence.tree.paths`; the browser holds only the `Autopsy` and gets npm. Closing
-the gap needs a small `packageManager` field on the `Autopsy` (an autopsy-core change), left for a later decision.
+The earlier gap (the browser holds only the `Autopsy`, which did not carry the tree, so it always got npm) is closed
+by the `packageManager` field on the `Autopsy` (autopsy-core requirement 4.13).
 
 ## Core modules
 - **plan.ts**: `planTasks(autopsy, options): RevivalTask[]`. Turns findings into tasks and sorts them with one
@@ -154,7 +153,7 @@ Trigger names: "after a file is saved" is `PostFileSave` ("File Save" in the doc
 **CLI conclusion.** The documentation says Kiro CLI V3 loads standalone `.kiro/hooks/*.json` files and lists File Save
 and Post Task Execution as supported there ("Activation: Hooks activate automatically when a session starts"). The
 `.kiro/agents/revival.json` workaround is therefore dropped; one set of files serves the IDE and CLI V3. CLI 2.x does
-not load these files and is not supported by the kit. Task 11 re-verifies this on a real install.
+not load these files and is not supported by the kit. Task 11 re-verified this headlessly on Kiro CLI 3.7.1: in a scratch copy with a generated kit, `kiro-cli chat --no-interactive --trust-workspace` loaded `revival-verify-on-change.json` and, after the agent wrote a file, ran `npm install --no-audit --no-fund && npm test` (the test script left a proof file). The IDE check is still manual (see tasks.md, task 11).
 
 Files (the package manager shown is npm):
 ```jsonc
@@ -184,8 +183,9 @@ it. A hook that fires on a repository without matching files is harmless.
 
 ## Zip and download (browser)
 - `src/web/kit/zip.ts`: `buildKitZip(kit): Promise<Uint8Array>` dynamically imports `fflate`, converts each string with
-  `strToU8`, and calls `zipSync(files, { level: 6, mtime: new Date(Date.UTC(1980, 0, 1)) })` so the bytes depend only
-  on the kit. Entries are added in sorted path order.
+  `strToU8`, and calls `zipSync(files, { level: 6, mtime: new Date(1980, 0, 1) })` so the bytes depend only
+  on the kit. The date is built in local time because fflate reads local date fields; a UTC date would fall before 1980
+  (an error) in timezones west of UTC, and local midnight gives the same DOS timestamp everywhere. Entries are added in sorted path order.
 - `downloadKit(autopsy)`: `buildKit` → `buildKitZip` → `Blob` (`application/zip`) → temporary object URL and `<a download>`
   click, then `URL.revokeObjectURL`. The file name is `${sanitize(repo.name)}-revival-kit.zip`.
 - `KitPanel` shows the button, the "How to use it with Kiro" panel and, when the autopsy has unknown sections, an inline
@@ -279,13 +279,13 @@ the badge URL and certificate URL, and decoding their query and path yields the 
 **Validates: 11.1, 11.5**
 
 ## Testing strategy
-Property 15 (package manager detection: pnpm over yarn over npm, npm without paths, and the detected commands appear in
-every hook, the policy and every task) **Validates: 12.1, 12.2, 12.3** is added to the kit properties. Properties 1-12, 14 and 15 are fast-check tests in `src/core/kit/*.property.test.ts` and `src/core/badge.property.test.ts`
+Property 15 (the autopsy's package manager: its commands appear in every hook, the policy and every task; detection itself is
+autopsy-core Property 12) **Validates: 12.1, 12.2, 12.3** is added to the kit properties. Properties 1-12, 14 and 15 are fast-check tests in `src/core/kit/*.property.test.ts` and `src/core/badge.property.test.ts`
 (200 runs each), using a new `kitInputArb` in `src/core/test-arbitraries.ts` that builds an `Autopsy` by running
 `diagnose` on the existing evidence arbitrary (so the findings are realistic) plus `hostileAutopsyArb` (adversarial names) for
 Property 2. Property 13 runs in the web test project with 50 runs. Example tests: a recorded snapshot from
 `fixtures/evidence/` rendered to a full kit and compared with a committed expected kit in `fixtures/kits/`
-(`npm run fixtures:check` is extended to compare it, passing each snapshot's `tree.paths` as `treePaths`); the hook JSON files; the badge for each verdict; the
+(`npm run fixtures:check` is extended to compare it); the hook JSON files; the badge for each verdict; the
 availability messages. Handler tests for `api/badge.ts` use the injected fake `fetch`. Component tests cover the
 confirmation flow and the copy fallback. A manual check, noted in the tasks, opens a generated kit in Kiro IDE and
 Kiro CLI V3 to confirm the hooks load. No test hits the network.

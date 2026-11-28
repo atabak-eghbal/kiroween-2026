@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Gate after each task",
+      "description": "After a spec task finishes, run the type check and the full test suite. Either failing fails the hook.",
+      "trigger": "PostTaskExec",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "npm run typecheck && npm test"
+      }
+    }
+  ]
+}

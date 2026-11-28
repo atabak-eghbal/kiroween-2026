@@ -58,7 +58,9 @@ type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: str
   dependencies: ResolvedDep[]; truncated: { skipped: number } | null;
   findings: Finding[]; agePenalty: number;                 // shown as its own line (5.1)
   score: number; verdict: 'Sleeping'|'Dead'|'Long dead'|'Fossilized';
-  unknownSections: ('packages'|'vulns'|'nodeCycles'|'tree')[]; fetchedAt: string };
+  unknownSections: ('packages'|'vulns'|'nodeCycles'|'tree')[];
+  packageManager: 'npm' | 'yarn' | 'pnpm';                 // from the root lockfile in evidence.tree.paths (4.13)
+  fetchedAt: string };
 ```
 
 ## Core modules
@@ -80,7 +82,16 @@ type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: str
   by `<registry name>@<version>`. `no-lockfile` only counts lockfiles at the repository root. Shared evidence-link
   helpers live in `findings/shared.ts`. Evidence links point at the last commit SHA, not the branch.
 - **node-target.ts**: picks the declared Node target: the minimum version allowed by `engines.node`
-  (`semver.minVersion`), else `.nvmrc`, else the lowest `.travis.yml` version; maps its major to a cycle.
+  (`semver.minVersion`), else `.nvmrc`, else the lowest `.travis.yml` version; maps its major to a cycle. An
+  `engines.node` whose minimum is `0.0.0` (`*`, `>=0`) allows every version and is flagged `unconstrained`: no target.
+- **findings/runtime-eol.ts**: endoflife.date lists Node.js 4 and later only, so a declared target with major below 4
+  (Node.js 0.x, io.js 1-3; all end of life by 2016) is reported as `runtime-eol` by a fixed rule
+  (`OLDEST_LISTED_NODE_MAJOR = 4`), with no cycle lookup and even when `nodeCycles` is unknown. Its evidence has the
+  declared target (file link at the last commit) and a statement with the link `https://endoflife.date/nodejs`. From
+  Node.js 4 on, the cycle data decides (the finding needs a cycle with an end-of-life date on or before now).
+- **package-manager.ts**: `detectPackageManager(treePaths)`: root `pnpm-lock.yaml` is pnpm, else root `yarn.lock` is
+  yarn, else npm (a truncated tree can hide a lockfile; npm is then the default). `diagnose` stores the result as
+  `autopsy.packageManager`. The revival kit reads it from the autopsy, so the browser needs no tree.
 - **score.ts**: assigns deductions and computes the age penalty and the score (below).
 - **diagnose.ts**: resolves dependencies, runs every detector, scores, sorts, assembles the `Autopsy`.
   `now` is a `Date` parameter (clamped so `ageDays` is never negative); `ageDays = floor((now - timeOfDeath) / 1 day)`.
@@ -162,6 +173,15 @@ non-empty source and an `https://` URL. **Validates: 4.9**
 Property 10: Truncation is exact. *For any* package.json with n dependencies, the analyzed count is `min(n, 150)`,
 production dependencies come first, and `truncated.skipped = max(0, n - 150)`. **Validates: 2.2, 2.3**
 
+Property 11: Node targets below 4 are end of life. *For any* declared target below Node.js 4 (in `engines.node`,
+`.nvmrc` or `.travis.yml`), whatever the endoflife.date data, a `runtime-eol` finding exists whose evidence names the
+declared target and links `https://endoflife.date/nodejs`; for targets of 4 and later no finding appears unless the
+cycle data gives a past end-of-life date. **Validates: 4.1**
+
+Property 12: Package manager detection. *For any* list of tree paths, detection returns pnpm when the root has
+`pnpm-lock.yaml`, else yarn when it has `yarn.lock`, else npm, and `diagnose` reports that value as
+`autopsy.packageManager`. **Validates: 4.13**
+
 ## Error handling
 | Case | Response |
 |---|---|
@@ -177,6 +197,6 @@ production dependencies come first, and `truncated.skipped = max(0, n - 150)`. *
 | Any failed request (6.5) | JSON `{ "error": { "code", "message" } }`, not cached, never a 500 for a data-source failure |
 
 ## Testing strategy
-Property tests for Properties 1-10 (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests
+Property tests for Properties 1-12 (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests
 per detector; fetcher tests on recorded HTTP responses in `fixtures/http/`; `npm run fixtures:check` regression over
 `fixtures/evidence/`.

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Related tests on save",
+      "description": "After a TypeScript file under src/ is saved, run the Vitest tests related to it. The saved path is read from the hook's STDIN JSON (file_path); without it, run the whole suite. A failing test fails the hook.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/.*\\.tsx?$",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "f=$(node -e \"let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(String(JSON.parse(s).file_path||''))}catch{}})\"); if [ -n \"$f\" ]; then npx vitest related --run --passWithNoTests \"$f\"; else npm test; fi"
+      }
+    }
+  ]
+}

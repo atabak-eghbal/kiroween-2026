@@ -5,13 +5,15 @@ inclusion: always
 # Repository structure
 
 ```
-.kiro/                  Kiro specs, steering, hooks, agents, settings (committed)
+.kiro/                  Kiro specs, steering, hooks (one JSON file per hook), agents, settings (committed)
 api/                    Vercel Functions (thin HTTP handlers)
   autopsy.ts            GET /api/autopsy?repo=owner/name
+  badge.ts              GET /api/badge?repo=owner/name (SVG)
 src/
   core/                 Pure diagnosis engine (no I/O)
     types.ts            Evidence, Finding, Autopsy, Severity, Verdict
     repo-ref.ts         Parse and normalize GitHub repository references
+    package-manager.ts  Detect npm, yarn or pnpm from the tree paths
     era.ts              Era-resolved version logic
     findings/           One file per finding kind (eol-runtime.ts, deprecated-dep.ts, ...)
     score.ts            Revivability score and verdict bands
@@ -28,6 +30,7 @@ src/
   web/                  React app
     routes/             Landing, certificate (/r/:owner/:repo), not found
     components/
+    kit/                Revival kit download (zip.ts, KitPanel) and README badge snippet
     styles/
 fixtures/
   evidence/             Recorded evidence snapshots (<owner>__<repo>.json)

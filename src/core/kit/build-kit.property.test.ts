@@ -1,7 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { buildKit, KIT_PATHS } from './build-kit.js';
-import { detectPackageManager } from './package-manager.js';
 import { isSafeKitPath } from './paths.js';
 import { hostileAutopsyArb, kitInputArb } from '../test-arbitraries.js';
 import { emptyAutopsy, everyKindAutopsy } from './test-autopsies.js';
@@ -46,9 +45,8 @@ describe('buildKit properties', () => {
         const policy = buildKit(a, oa)['.kiro/steering/revival-policy.md'] as string;
         expect(policy.startsWith('---\ninclusion: always\n---\n')).toBe(true);
         const sameRepo = { ...b, repo: a.repo };
-        const sameOptions = { ...ob, treePaths: oa.treePaths };
-        expect(detectPackageManager(sameOptions.treePaths)).toBe(detectPackageManager(oa.treePaths));
-        expect(buildKit(sameRepo, sameOptions)['.kiro/steering/revival-policy.md']).toBe(policy);
+        const samePm = { ...sameRepo, packageManager: a.packageManager };
+        expect(buildKit(samePm, ob)['.kiro/steering/revival-policy.md']).toBe(policy);
       }),
       { numRuns: 200 },
     );

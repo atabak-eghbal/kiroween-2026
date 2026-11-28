@@ -410,6 +410,27 @@
       "deduction": 0
     },
     {
+      "id": "runtime-eol:repo",
+      "kind": "runtime-eol",
+      "severity": "major",
+      "title": "Node.js 0.10, the version this repository targets, reached end of life by 2016.",
+      "evidence": [
+        {
+          "label": "Declared in engines.node",
+          "value": ">=0.10.0",
+          "source": "GitHub",
+          "url": "https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/package.json"
+        },
+        {
+          "label": "Node.js 0.10 end of life",
+          "value": "Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later",
+          "source": "endoflife.date",
+          "url": "https://endoflife.date/nodejs"
+        }
+      ],
+      "deduction": 8
+    },
+    {
       "id": "vulnerable-dependency:body-parser",
       "kind": "vulnerable-dependency",
       "severity": "major",
@@ -567,8 +588,9 @@
     }
   ],
   "agePenalty": 15,
-  "score": 1,
+  "score": 0,
   "verdict": "Fossilized",
   "unknownSections": [],
+  "packageManager": "npm",
   "fetchedAt": "2026-11-28T19:56:02.655Z"
 }

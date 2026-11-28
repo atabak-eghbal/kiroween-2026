@@ -1,11 +1,25 @@
 # Requirements: revival
 
 ## Introduction
-Revival of `request/request-promise`, derived from a Séance autopsy. Time of death: 2020-07-22T01:36:14.000Z. Verdict: Fossilized, revivability score 1/100. Evidence fetched at 2026-11-28T19:56:02.655Z.
+Revival of `request/request-promise`, derived from a Séance autopsy. Time of death: 2020-07-22T01:36:14.000Z. Verdict: Fossilized, revivability score 0/100. Evidence fetched at 2026-11-28T19:56:02.655Z.
 
 Each requirement below covers one kind of finding and cites the findings it covers.
 
-## Requirement 1: No dependency is deprecated
+## Requirement 1: The repository targets a supported Node.js release
+**User story:** As a maintainer, I want the declared Node.js version to be supported, so that the package installs and runs on current systems.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL declare Node.js 24 in `engines.node` and in `.nvmrc`.
+2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL exit with code 0.
+
+#### Findings
+- `runtime-eol:repo` (major): Node.js 0.10, the version this repository targets, reached end of life by 2016.
+  - Evidence: Declared in engines.node: >=0.10.0 (GitHub, https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/package.json)
+  - Evidence: Node.js 0.10 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
+
+_Findings: runtime-eol:repo_
+
+## Requirement 2: No dependency is deprecated
 **User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.
 
 #### Acceptance criteria
@@ -21,7 +35,7 @@ Each requirement below covers one kind of finding and cites the findings it cove
 
 _Findings: deprecated-dependency:request, deprecated-dependency:rimraf_
 
-## Requirement 2: No dependency has a known vulnerability
+## Requirement 3: No dependency has a known vulnerability
 **User story:** As a maintainer, I want dependencies without known advisories, so that users are not exposed to them.
 
 #### Acceptance criteria
@@ -52,7 +66,7 @@ _Findings: deprecated-dependency:request, deprecated-dependency:rimraf_
 
 _Findings: vulnerable-dependency:lodash, vulnerable-dependency:body-parser, vulnerable-dependency:request, vulnerable-dependency:tough-cookie_
 
-## Requirement 3: Dependencies are on their latest major version
+## Requirement 4: Dependencies are on their latest major version
 **User story:** As a maintainer, I want current dependencies, so that upgrades stay small.
 
 #### Acceptance criteria
@@ -101,7 +115,7 @@ _Findings: vulnerable-dependency:lodash, vulnerable-dependency:body-parser, vuln
 
 _Findings: majors-behind:chai, majors-behind:chalk, majors-behind:gulp-eslint, majors-behind:gulp-mocha, majors-behind:publish-please, majors-behind:rimraf, majors-behind:tough-cookie, majors-behind:body-parser, majors-behind:gulp, majors-behind:run-sequence_
 
-## Requirement 4: Continuous integration runs on a live service
+## Requirement 5: Continuous integration runs on a live service
 **User story:** As a maintainer, I want CI that runs, so that every push is verified.
 
 #### Acceptance criteria
@@ -114,7 +128,7 @@ _Findings: majors-behind:chai, majors-behind:chalk, majors-behind:gulp-eslint, m
 
 _Findings: dead-ci:repo_
 
-## Requirement 5: The repository commits a lockfile
+## Requirement 6: The repository commits a lockfile
 **User story:** As a maintainer, I want a committed lockfile, so that installs are reproducible.
 
 #### Acceptance criteria

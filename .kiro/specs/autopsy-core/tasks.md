@@ -33,6 +33,12 @@
     - _Requirements: 4.6, 4.7, 4.8_
   - [x] 4.5 Example tests for each detector.
     - _Requirements: 4.1-4.9_
+  - [x] 4.6 Node targets below 4 (Node 0.x, io.js 1-3) are end of life without a cycle lookup; example and Property 11
+    tests; expected autopsies and kits regenerated (the evidence snapshots are unchanged).
+    - _Requirements: 4.1_
+  - [x] 4.7 `src/core/package-manager.ts` and `Autopsy.packageManager`; example tests and Property 12; expected
+    autopsies and kits regenerated.
+    - _Requirements: 4.13_
 
 - [x] 5. Score, verdict and diagnose
   - [x] 5.1 Implement `score.ts` with per-kind caps, age penalty and exact deduction split.

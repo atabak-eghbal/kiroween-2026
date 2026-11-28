@@ -7,6 +7,7 @@ import { detect as noLockfile } from './findings/no-lockfile.js';
 import { detect as noTests } from './findings/no-tests.js';
 import { detect as runtimeEol } from './findings/runtime-eol.js';
 import { detect as vulnerableDependency } from './findings/vulnerable-dependency.js';
+import { detectPackageManager } from './package-manager.js';
 import { scoreFindings } from './score.js';
 import { ENGINE_VERSION } from './version.js';
 import type { Autopsy, DetectContext, Evidence, Finding, PackageJson, ResolvedDep, UnknownSection } from './types.js';
@@ -85,6 +86,7 @@ export function diagnose(evidence: Evidence, now: Date): Autopsy {
     score: scored.score,
     verdict: scored.verdict,
     unknownSections,
+    packageManager: detectPackageManager(evidence.tree.paths),
     fetchedAt: evidence.fetchedAt,
   };
 }

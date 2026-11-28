@@ -128,6 +128,27 @@
       "deduction": 8
     },
     {
+      "id": "runtime-eol:repo",
+      "kind": "runtime-eol",
+      "severity": "major",
+      "title": "Node.js 0.6, the version this repository targets, reached end of life by 2016.",
+      "evidence": [
+        {
+          "label": "Declared in engines.node",
+          "value": ">= 0.6",
+          "source": "GitHub",
+          "url": "https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json"
+        },
+        {
+          "label": "Node.js 0.6 end of life",
+          "value": "Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later",
+          "source": "endoflife.date",
+          "url": "https://endoflife.date/nodejs"
+        }
+      ],
+      "deduction": 8
+    },
+    {
       "id": "majors-behind:bignumber.js",
       "kind": "majors-behind",
       "severity": "minor",
@@ -188,8 +209,9 @@
     }
   ],
   "agePenalty": 12,
-  "score": 63,
+  "score": 55,
   "verdict": "Dead",
   "unknownSections": [],
+  "packageManager": "npm",
   "fetchedAt": "2026-11-28T19:57:15.228Z"
 }

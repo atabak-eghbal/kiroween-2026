@@ -139,6 +139,9 @@ export type Finding = z.infer<typeof FindingSchema>;
 export const VERDICTS = ['Sleeping', 'Dead', 'Long dead', 'Fossilized'] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
+export const PACKAGE_MANAGERS = ['npm', 'yarn', 'pnpm'] as const;
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+
 export const UNKNOWN_SECTIONS = ['packages', 'vulns', 'nodeCycles', 'tree'] as const;
 export type UnknownSection = (typeof UNKNOWN_SECTIONS)[number];
 
@@ -154,6 +157,8 @@ export const AutopsySchema = z.object({
   score: z.number().int().min(0).max(100),
   verdict: z.enum(VERDICTS),
   unknownSections: z.array(z.enum(UNKNOWN_SECTIONS)),
+  // Detected from the root lockfile. The default keeps autopsies cached before this field existed readable.
+  packageManager: z.enum(PACKAGE_MANAGERS).default('npm'),
   fetchedAt: IsoDate,
 });
 export type Autopsy = z.infer<typeof AutopsySchema>;
