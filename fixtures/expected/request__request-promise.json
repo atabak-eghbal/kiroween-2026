@@ -1,0 +1,574 @@
+{
+  "engineVersion": "0.0.0",
+  "repo": {
+    "owner": "request",
+    "name": "request-promise",
+    "defaultBranch": "master",
+    "archived": false,
+    "stars": 4706,
+    "forks": 286,
+    "openIssues": 66,
+    "license": "ISC",
+    "htmlUrl": "https://github.com/request/request-promise"
+  },
+  "timeOfDeath": "2020-07-22T01:36:14.000Z",
+  "ageDays": 2320,
+  "dependencies": [
+    {
+      "name": "bluebird",
+      "range": "^3.5.0",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "3.7.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "request-promise-core",
+      "range": "1.1.4",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "1.1.4",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "stealthy-require",
+      "range": "^1.1.1",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "1.1.1",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "tough-cookie",
+      "range": "^2.3.3",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "2.5.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "body-parser",
+      "range": "~1.15.2",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.15.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "chai",
+      "range": "~3.5.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "3.5.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "chalk",
+      "range": "~1.1.3",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.1.3",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "gulp",
+      "range": "~3.9.1",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "3.9.1",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "gulp-coveralls",
+      "range": "~0.1.4",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.1.4",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "gulp-eslint",
+      "range": "~2.1.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "2.1.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "gulp-istanbul",
+      "range": "~1.0.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.0.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "gulp-mocha",
+      "range": "~2.2.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "2.2.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "lodash",
+      "range": "~4.13.1",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "4.13.1",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "publish-please",
+      "range": "~2.1.4",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "2.1.4",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "request",
+      "range": "^2.34.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "2.88.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "rimraf",
+      "range": "~2.5.3",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "2.5.4",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "run-sequence",
+      "range": "~1.2.2",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.2.2",
+      "publishedAfterDeath": false
+    }
+  ],
+  "truncated": null,
+  "findings": [
+    {
+      "id": "deprecated-dependency:request",
+      "kind": "deprecated-dependency",
+      "severity": "critical",
+      "title": "request@2.88.2 is deprecated, and so is its latest version.",
+      "package": "request",
+      "evidence": [
+        {
+          "label": "request@2.88.2 deprecation message",
+          "value": "request has been deprecated, see https://github.com/request/request/issues/3142",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/request/v/2.88.2"
+        },
+        {
+          "label": "request@2.88.2 (latest) deprecation message",
+          "value": "request has been deprecated, see https://github.com/request/request/issues/3142",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/request/v/2.88.2"
+        }
+      ],
+      "deduction": 20
+    },
+    {
+      "id": "vulnerable-dependency:lodash",
+      "kind": "vulnerable-dependency",
+      "severity": "critical",
+      "title": "lodash@4.13.1 has 9 known vulnerabilities.",
+      "package": "lodash",
+      "evidence": [
+        {
+          "label": "GHSA-29mw-wpgm-hmr9 (moderate)",
+          "value": "GHSA-29mw-wpgm-hmr9: Regular Expression Denial of Service (ReDoS) in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9"
+        },
+        {
+          "label": "GHSA-35jh-r3h4-6jhm (high)",
+          "value": "GHSA-35jh-r3h4-6jhm: Command Injection in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm"
+        },
+        {
+          "label": "GHSA-4xc9-xhrj-v574 (high)",
+          "value": "GHSA-4xc9-xhrj-v574: Prototype Pollution in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-4xc9-xhrj-v574"
+        },
+        {
+          "label": "GHSA-fvqr-27wr-82fm (moderate)",
+          "value": "GHSA-fvqr-27wr-82fm: Prototype Pollution in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-fvqr-27wr-82fm"
+        },
+        {
+          "label": "GHSA-jf85-cpcp-j695 (critical)",
+          "value": "GHSA-jf85-cpcp-j695: Prototype Pollution in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-jf85-cpcp-j695"
+        },
+        {
+          "label": "GHSA-p6mc-m468-83gw (high)",
+          "value": "GHSA-p6mc-m468-83gw: Prototype Pollution in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-p6mc-m468-83gw"
+        },
+        {
+          "label": "GHSA-r5fr-rjxr-66jc (high)",
+          "value": "GHSA-r5fr-rjxr-66jc: lodash vulnerable to Code Injection via `_.template` imports key names",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-r5fr-rjxr-66jc"
+        },
+        {
+          "label": "GHSA-x5rq-j2xg-h7qm (moderate)",
+          "value": "GHSA-x5rq-j2xg-h7qm: Regular Expression Denial of Service (ReDoS) in lodash",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-x5rq-j2xg-h7qm"
+        },
+        {
+          "label": "GHSA-xxjr-mmjv-4gpg (moderate)",
+          "value": "GHSA-xxjr-mmjv-4gpg: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-xxjr-mmjv-4gpg"
+        }
+      ],
+      "deduction": 20
+    },
+    {
+      "id": "deprecated-dependency:rimraf",
+      "kind": "deprecated-dependency",
+      "severity": "major",
+      "title": "rimraf@2.5.4 is deprecated.",
+      "package": "rimraf",
+      "evidence": [
+        {
+          "label": "rimraf@2.5.4 deprecation message",
+          "value": "Rimraf versions prior to v4 are no longer supported",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/rimraf/v/2.5.4"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "majors-behind:chai",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "chai is 3 major versions behind (3.5.0 at death, 6.3.0 now).",
+      "package": "chai",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "3.5.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/chai/v/3.5.0"
+        },
+        {
+          "label": "Latest version",
+          "value": "6.3.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/chai/v/6.3.0"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "majors-behind:chalk",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "chalk is 5 major versions behind (1.1.3 at death, 6.0.1 now).",
+      "package": "chalk",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "1.1.3",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/chalk/v/1.1.3"
+        },
+        {
+          "label": "Latest version",
+          "value": "6.0.1",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/chalk/v/6.0.1"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "majors-behind:gulp-eslint",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "gulp-eslint is 4 major versions behind (2.1.0 at death, 6.0.0 now).",
+      "package": "gulp-eslint",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "2.1.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/gulp-eslint/v/2.1.0"
+        },
+        {
+          "label": "Latest version",
+          "value": "6.0.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/gulp-eslint/v/6.0.0"
+        }
+      ],
+      "deduction": 4
+    },
+    {
+      "id": "majors-behind:gulp-mocha",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "gulp-mocha is 8 major versions behind (2.2.0 at death, 10.0.1 now).",
+      "package": "gulp-mocha",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "2.2.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/gulp-mocha/v/2.2.0"
+        },
+        {
+          "label": "Latest version",
+          "value": "10.0.1",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/gulp-mocha/v/10.0.1"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "majors-behind:publish-please",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "publish-please is 3 major versions behind (2.1.4 at death, 5.5.2 now).",
+      "package": "publish-please",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "2.1.4",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/publish-please/v/2.1.4"
+        },
+        {
+          "label": "Latest version",
+          "value": "5.5.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/publish-please/v/5.5.2"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "majors-behind:rimraf",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "rimraf is 4 major versions behind (2.5.4 at death, 6.1.4 now).",
+      "package": "rimraf",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "2.5.4",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/rimraf/v/2.5.4"
+        },
+        {
+          "label": "Latest version",
+          "value": "6.1.4",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/rimraf/v/6.1.4"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "majors-behind:tough-cookie",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "tough-cookie is 4 major versions behind (2.5.0 at death, 6.1.0 now).",
+      "package": "tough-cookie",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "2.5.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/tough-cookie/v/2.5.0"
+        },
+        {
+          "label": "Latest version",
+          "value": "6.1.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/tough-cookie/v/6.1.0"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "vulnerable-dependency:body-parser",
+      "kind": "vulnerable-dependency",
+      "severity": "major",
+      "title": "body-parser@1.15.2 has 3 known vulnerabilities.",
+      "package": "body-parser",
+      "evidence": [
+        {
+          "label": "GHSA-27r3-jxmh-p828 (high)",
+          "value": "GHSA-27r3-jxmh-p828: body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-27r3-jxmh-p828"
+        },
+        {
+          "label": "GHSA-qwcr-r2fm-qrc7 (high)",
+          "value": "GHSA-qwcr-r2fm-qrc7: body-parser vulnerable to denial of service when url encoding is enabled",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-qwcr-r2fm-qrc7"
+        },
+        {
+          "label": "GHSA-v422-hmwv-36x6 (low)",
+          "value": "GHSA-v422-hmwv-36x6: body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-v422-hmwv-36x6"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "vulnerable-dependency:request",
+      "kind": "vulnerable-dependency",
+      "severity": "major",
+      "title": "request@2.88.2 has 1 known vulnerability.",
+      "package": "request",
+      "evidence": [
+        {
+          "label": "GHSA-p8p7-x288-28g6 (moderate)",
+          "value": "GHSA-p8p7-x288-28g6: Server-Side Request Forgery in Request",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-p8p7-x288-28g6"
+        }
+      ],
+      "deduction": 2
+    },
+    {
+      "id": "vulnerable-dependency:tough-cookie",
+      "kind": "vulnerable-dependency",
+      "severity": "major",
+      "title": "tough-cookie@2.5.0 has 1 known vulnerability.",
+      "package": "tough-cookie",
+      "evidence": [
+        {
+          "label": "GHSA-72xf-g2v4-qvf3 (moderate)",
+          "value": "GHSA-72xf-g2v4-qvf3: tough-cookie Prototype Pollution vulnerability",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-72xf-g2v4-qvf3"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "dead-ci:repo",
+      "kind": "dead-ci",
+      "severity": "minor",
+      "title": "CI runs on Travis CI only, and travis-ci.org shut down in 2021.",
+      "evidence": [
+        {
+          "label": "CI configuration",
+          "value": ".travis.yml present, no .github/workflows/ files",
+          "source": "GitHub",
+          "url": "https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/.travis.yml"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "majors-behind:body-parser",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "body-parser is 1 major version behind (1.15.2 at death, 2.4.0 now).",
+      "package": "body-parser",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "1.15.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/body-parser/v/1.15.2"
+        },
+        {
+          "label": "Latest version",
+          "value": "2.4.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/body-parser/v/2.4.0"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "majors-behind:gulp",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "gulp is 2 major versions behind (3.9.1 at death, 5.0.1 now).",
+      "package": "gulp",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "3.9.1",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/gulp/v/3.9.1"
+        },
+        {
+          "label": "Latest version",
+          "value": "5.0.1",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/gulp/v/5.0.1"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "majors-behind:run-sequence",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "run-sequence is 1 major version behind (1.2.2 at death, 2.2.1 now).",
+      "package": "run-sequence",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "1.2.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/run-sequence/v/1.2.2"
+        },
+        {
+          "label": "Latest version",
+          "value": "2.2.1",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/run-sequence/v/2.2.1"
+        }
+      ],
+      "deduction": 0
+    },
+    {
+      "id": "no-lockfile:repo",
+      "kind": "no-lockfile",
+      "severity": "minor",
+      "title": "No lockfile is committed, so installs resolve to whatever is newest today.",
+      "evidence": [
+        {
+          "label": "Lockfiles checked",
+          "value": "package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json",
+          "source": "GitHub",
+          "url": "https://github.com/request/request-promise/tree/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037"
+        }
+      ],
+      "deduction": 3
+    }
+  ],
+  "agePenalty": 15,
+  "score": 1,
+  "verdict": "Fossilized",
+  "unknownSections": [],
+  "fetchedAt": "2026-11-28T19:56:02.655Z"
+}

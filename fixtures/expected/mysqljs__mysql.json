@@ -1,0 +1,195 @@
+{
+  "engineVersion": "0.0.0",
+  "repo": {
+    "owner": "mysqljs",
+    "name": "mysql",
+    "defaultBranch": "master",
+    "archived": false,
+    "stars": 18611,
+    "forks": 2515,
+    "openIssues": 178,
+    "license": "MIT",
+    "htmlUrl": "https://github.com/mysqljs/mysql"
+  },
+  "timeOfDeath": "2022-03-13T21:21:01.000Z",
+  "ageDays": 1720,
+  "dependencies": [
+    {
+      "name": "bignumber.js",
+      "range": "9.0.2",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "9.0.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "readable-stream",
+      "range": "2.3.7",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "2.3.7",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "safe-buffer",
+      "range": "5.2.1",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "5.2.1",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "sqlstring",
+      "range": "2.3.3",
+      "kind": "prod",
+      "status": "resolved",
+      "version": "2.3.3",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "after",
+      "range": "0.8.2",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.8.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "eslint",
+      "range": "7.32.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "7.32.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "seedrandom",
+      "range": "3.0.5",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "3.0.5",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "urun",
+      "range": "0.0.8",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.0.8",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "utest",
+      "range": "0.0.8",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.0.8",
+      "publishedAfterDeath": false
+    }
+  ],
+  "truncated": null,
+  "findings": [
+    {
+      "id": "deprecated-dependency:eslint",
+      "kind": "deprecated-dependency",
+      "severity": "major",
+      "title": "eslint@7.32.0 is deprecated.",
+      "package": "eslint",
+      "evidence": [
+        {
+          "label": "eslint@7.32.0 deprecation message",
+          "value": "This version is no longer supported. Please see https://eslint.org/version-support for other options.",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/eslint/v/7.32.0"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "majors-behind:eslint",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "eslint is 3 major versions behind (7.32.0 at death, 10.16.0 now).",
+      "package": "eslint",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "7.32.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/eslint/v/7.32.0"
+        },
+        {
+          "label": "Latest version",
+          "value": "10.16.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/eslint/v/10.16.0"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "majors-behind:bignumber.js",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "bignumber.js is 2 major versions behind (9.0.2 at death, 11.1.5 now).",
+      "package": "bignumber.js",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "9.0.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/bignumber.js/v/9.0.2"
+        },
+        {
+          "label": "Latest version",
+          "value": "11.1.5",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/bignumber.js/v/11.1.5"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "majors-behind:readable-stream",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "readable-stream is 2 major versions behind (2.3.7 at death, 4.8.0 now).",
+      "package": "readable-stream",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "2.3.7",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/readable-stream/v/2.3.7"
+        },
+        {
+          "label": "Latest version",
+          "value": "4.8.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/readable-stream/v/4.8.0"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "no-lockfile:repo",
+      "kind": "no-lockfile",
+      "severity": "minor",
+      "title": "No lockfile is committed, so installs resolve to whatever is newest today.",
+      "evidence": [
+        {
+          "label": "Lockfiles checked",
+          "value": "package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json",
+          "source": "GitHub",
+          "url": "https://github.com/mysqljs/mysql/tree/dc9c152a87ec51a1f647447268917243d2eab1fd"
+        }
+      ],
+      "deduction": 3
+    }
+  ],
+  "agePenalty": 12,
+  "score": 63,
+  "verdict": "Dead",
+  "unknownSections": [],
+  "fetchedAt": "2026-11-28T19:57:15.228Z"
+}

@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-11-28T19:57:45.453Z",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/kriskowal/seance-no-such-repo"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-ratelimit-limit": "5000",
+          "x-ratelimit-remaining": "4847",
+          "x-ratelimit-reset": "1795897424"
+        },
+        "body": {
+          "message": "Not Found",
+          "documentation_url": "https://docs.github.com/rest/repos/repos#get-a-repository",
+          "status": "404"
+        }
+      }
+    }
+  ]
+}

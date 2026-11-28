@@ -1,4 +1,6 @@
-// Placeholder: GET /api/autopsy?repo=owner/name (spec task 8.1).
-export async function GET(): Promise<Response> {
-  return Response.json({ error: 'Not implemented yet.' }, { status: 501 });
+import { handleAutopsy } from '../src/handlers/autopsy.js';
+
+export async function GET(request: Request): Promise<Response> {
+  const token = process.env.GITHUB_TOKEN;
+  return handleAutopsy(request, { fetch, now: new Date(), ...(token ? { token } : {}) });
 }

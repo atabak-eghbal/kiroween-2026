@@ -42,32 +42,32 @@
   - [x] 5.3 Evidence arbitrary; property tests for Properties 5-10.
     - _Requirements: 2.2, 2.3, 4.9, 4.10, 5.1, 5.2, 6.4_
 
-- [ ] 6. Checkpoint: all core tests green, `npm run typecheck` clean. Ask the user to review the scoring output on
+- [x] 6. Checkpoint: all core tests green, `npm run typecheck` clean. Ask the user to review the scoring output on
   two hand-written evidence examples before continuing.
 
-- [ ] 7. Evidence sources
-  - [ ] 7.1 `sources/github.ts` (repo, last commit, tree, package.json, `.nvmrc`, `.travis.yml`) with error mapping
+- [x] 7. Evidence sources
+  - [x] 7.1 `sources/github.ts` (repo, last commit, tree, package.json, `.nvmrc`, `.travis.yml`) with error mapping
     for 404, private and rate limits.
     - _Requirements: 2.1, 2.6, 2.7, 2.9_
-  - [ ] 7.2 `sources/npm.ts` (packument → `PackageFacts`, scoped names, 404 → missing).
+  - [x] 7.2 `sources/npm.ts` (packument → `PackageFacts`, scoped names, 404 → missing).
     - _Requirements: 2.2, 4.3_
-  - [ ] 7.3 `sources/osv.ts` (querybatch in chunks of 100, vuln details capped at 50) and `sources/endoflife.ts`.
+  - [x] 7.3 `sources/osv.ts` (querybatch in chunks of 100, vuln details capped at 50) and `sources/endoflife.ts`.
     - _Requirements: 2.4, 2.5_
-  - [ ] 7.4 `sources/collect.ts` with the concurrency pool, timeouts and partial results.
+  - [x] 7.4 `sources/collect.ts` with the concurrency pool, timeouts and partial results.
     - _Requirements: 2.1-2.5, 2.8_
-  - [ ] 7.5 Fetcher tests on recorded HTTP responses in `fixtures/http/`.
+  - [x] 7.5 Fetcher tests on recorded HTTP responses in `fixtures/http/`.
     - _Requirements: 2.1-2.9_
 
-- [ ] 8. API
-  - [ ] 8.1 `api/autopsy.ts` with input validation, error mapping and the cache header; `api/health.ts`.
+- [x] 8. API
+  - [x] 8.1 `api/autopsy.ts` with input validation, error mapping and the cache header; `api/health.ts`.
     - _Requirements: 6.1, 6.2, 6.3, 9.2_
-  - [ ] 8.2 Handler tests with an injected fake `fetch` for every row of the error table.
+  - [x] 8.2 Handler tests with an injected fake `fetch` for every row of the error table.
     - _Requirements: 2.6-2.9, 6.1, 6.2_
 
-- [ ] 9. Recorded snapshots
-  - [ ] 9.1 `scripts/record-evidence.ts owner/repo` writing `fixtures/evidence/<owner>__<repo>.json`.
+- [x] 9. Recorded snapshots
+  - [x] 9.1 `scripts/record-evidence.ts owner/repo` writing `fixtures/evidence/<owner>__<repo>.json`.
     - _Requirements: 7.1_
-  - [ ] 9.2 Record three curated dead repositories (the user picks them; each must have a root `package.json`,
+  - [x] 9.2 Record three curated dead repositories (the user picks them; each must have a root `package.json`,
     no commits for 3+ years, and at least two different finding kinds) and store expected autopsies for
     `fixtures:check`.
     - _Requirements: 7.2_

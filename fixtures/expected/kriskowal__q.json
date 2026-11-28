@@ -1,0 +1,282 @@
+{
+  "engineVersion": "0.0.0",
+  "repo": {
+    "owner": "kriskowal",
+    "name": "q",
+    "defaultBranch": "master",
+    "archived": true,
+    "stars": 14980,
+    "forks": 1175,
+    "openIssues": 115,
+    "license": "MIT",
+    "htmlUrl": "https://github.com/kriskowal/q"
+  },
+  "timeOfDeath": "2021-09-15T14:47:43.000Z",
+  "ageDays": 1900,
+  "dependencies": [
+    {
+      "name": "cover",
+      "range": "*",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.2.9",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "grunt",
+      "range": "~0.4.1",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.4.5",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "grunt-cli",
+      "range": "~0.1.9",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.1.13",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "grunt-contrib-uglify",
+      "range": "~0.9.1",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.9.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "jasmine-node",
+      "range": "1.11.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.11.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "jshint",
+      "range": "~2.1.9",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "2.1.11",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "matcha",
+      "range": "~0.2.0",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "0.2.0",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "opener",
+      "range": "*",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.5.2",
+      "publishedAfterDeath": false
+    },
+    {
+      "name": "promises-aplus-tests",
+      "range": "1.x",
+      "kind": "dev",
+      "status": "resolved",
+      "version": "1.3.2",
+      "publishedAfterDeath": false
+    }
+  ],
+  "truncated": null,
+  "findings": [
+    {
+      "id": "deprecated-dependency:jasmine-node",
+      "kind": "deprecated-dependency",
+      "severity": "major",
+      "title": "jasmine-node@1.11.0 is deprecated.",
+      "package": "jasmine-node",
+      "evidence": [
+        {
+          "label": "jasmine-node@1.11.0 deprecation message",
+          "value": "jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/jasmine-node/v/1.11.0"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "majors-behind:grunt-contrib-uglify",
+      "kind": "majors-behind",
+      "severity": "major",
+      "title": "grunt-contrib-uglify is 5 major versions behind (0.9.2 at death, 5.2.2 now).",
+      "package": "grunt-contrib-uglify",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "0.9.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2"
+        },
+        {
+          "label": "Latest version",
+          "value": "5.2.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt-contrib-uglify/v/5.2.2"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "vulnerable-dependency:grunt",
+      "kind": "vulnerable-dependency",
+      "severity": "major",
+      "title": "grunt@0.4.5 has 3 known vulnerabilities.",
+      "package": "grunt",
+      "evidence": [
+        {
+          "label": "GHSA-j383-35pm-c5h4 (moderate)",
+          "value": "GHSA-j383-35pm-c5h4: Path Traversal in Grunt",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-j383-35pm-c5h4"
+        },
+        {
+          "label": "GHSA-m5pj-vjjf-4m3h (high)",
+          "value": "GHSA-m5pj-vjjf-4m3h: Arbitrary Code Execution in grunt",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-m5pj-vjjf-4m3h"
+        },
+        {
+          "label": "GHSA-rm36-94g8-835r (high)",
+          "value": "GHSA-rm36-94g8-835r: Race Condition in Grunt",
+          "source": "OSV.dev",
+          "url": "https://osv.dev/vulnerability/GHSA-rm36-94g8-835r"
+        }
+      ],
+      "deduction": 8
+    },
+    {
+      "id": "dead-ci:repo",
+      "kind": "dead-ci",
+      "severity": "minor",
+      "title": "CI runs on Travis CI only, and travis-ci.org shut down in 2021.",
+      "evidence": [
+        {
+          "label": "CI configuration",
+          "value": ".travis.yml present, no .github/workflows/ files",
+          "source": "GitHub",
+          "url": "https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/.travis.yml"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "majors-behind:grunt",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "grunt is 1 major version behind (0.4.5 at death, 1.6.3 now).",
+      "package": "grunt",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "0.4.5",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt/v/0.4.5"
+        },
+        {
+          "label": "Latest version",
+          "value": "1.6.3",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt/v/1.6.3"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "majors-behind:grunt-cli",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "grunt-cli is 1 major version behind (0.1.13 at death, 1.5.0 now).",
+      "package": "grunt-cli",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "0.1.13",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt-cli/v/0.1.13"
+        },
+        {
+          "label": "Latest version",
+          "value": "1.5.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt-cli/v/1.5.0"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "majors-behind:jasmine-node",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "jasmine-node is 2 major versions behind (1.11.0 at death, 3.0.0 now).",
+      "package": "jasmine-node",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "1.11.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/jasmine-node/v/1.11.0"
+        },
+        {
+          "label": "Latest version",
+          "value": "3.0.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/jasmine-node/v/3.0.0"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "majors-behind:promises-aplus-tests",
+      "kind": "majors-behind",
+      "severity": "minor",
+      "title": "promises-aplus-tests is 1 major version behind (1.3.2 at death, 2.1.2 now).",
+      "package": "promises-aplus-tests",
+      "evidence": [
+        {
+          "label": "Version at time of death",
+          "value": "1.3.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2"
+        },
+        {
+          "label": "Latest version",
+          "value": "2.1.2",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/promises-aplus-tests/v/2.1.2"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "no-lockfile:repo",
+      "kind": "no-lockfile",
+      "severity": "minor",
+      "title": "No lockfile is committed, so installs resolve to whatever is newest today.",
+      "evidence": [
+        {
+          "label": "Lockfiles checked",
+          "value": "package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json",
+          "source": "GitHub",
+          "url": "https://github.com/kriskowal/q/tree/d180f4a0b22499607ac750b56766c8829d6bff43"
+        }
+      ],
+      "deduction": 3
+    }
+  ],
+  "agePenalty": 15,
+  "score": 43,
+  "verdict": "Long dead",
+  "unknownSections": [],
+  "fetchedAt": "2026-11-28T19:57:29.601Z"
+}

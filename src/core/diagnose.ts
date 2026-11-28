@@ -9,7 +9,7 @@ import { detect as runtimeEol } from './findings/runtime-eol.js';
 import { detect as vulnerableDependency } from './findings/vulnerable-dependency.js';
 import { scoreFindings } from './score.js';
 import { ENGINE_VERSION } from './version.js';
-import type { Autopsy, DetectContext, Evidence, Finding, ResolvedDep, UnknownSection } from './types.js';
+import type { Autopsy, DetectContext, Evidence, Finding, PackageJson, ResolvedDep, UnknownSection } from './types.js';
 
 export const MAX_DEPENDENCIES = 150;
 const DAY_MS = 86_400_000;
@@ -38,8 +38,8 @@ function compareFindings(a: Finding, b: Finding): number {
 }
 
 /** Production dependencies first, each group sorted by name; a name in both groups counts once, as production. */
-function declaredDependencies(evidence: Evidence): { name: string; range: string; kind: 'prod' | 'dev' }[] {
-  const { dependencies, devDependencies } = evidence.packageJson;
+export function declaredDependencies(packageJson: PackageJson): { name: string; range: string; kind: 'prod' | 'dev' }[] {
+  const { dependencies, devDependencies } = packageJson;
   const prod = Object.keys(dependencies).sort(compare).map((name) => ({ name, range: dependencies[name] as string, kind: 'prod' as const }));
   const dev = Object.keys(devDependencies)
     .filter((name) => !Object.hasOwn(dependencies, name))
@@ -51,7 +51,7 @@ function declaredDependencies(evidence: Evidence): { name: string; range: string
 /** Pure: the same evidence and `now` always give the same autopsy. */
 export function diagnose(evidence: Evidence, now: Date): Autopsy {
   const timeOfDeath = evidence.lastCommit.date;
-  const declared = declaredDependencies(evidence);
+  const declared = declaredDependencies(evidence.packageJson);
   const analyzed = declared.slice(0, MAX_DEPENDENCIES);
 
   const dependencies: ResolvedDep[] = analyzed.map((dep) => {

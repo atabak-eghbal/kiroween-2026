@@ -1,1 +1,166 @@
+@import "@fontsource/im-fell-english/400.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "tailwindcss";
+
+/* Tokens from design-system.md. Contrast pairs used (WCAG AA):
+   ink/paper 13.3, ink-soft/paper 6.1, bone/night 15.4, bone/fog 13.8, mist/night 9.3, mist/fog 8.3,
+   candle/night 9.5, ecto/night 10.5, ink/rust 4.8, ink/moss 4.8, white/blood 5.1,
+   blood/night 3.8 (large verdict text only, 3:1). candle is never used as text on paper (1.7). */
+:root {
+  --night: #0d0b12;
+  --fog: #1b1824;
+  --paper: #efe7d6;
+  --ink: #231f1a;
+  --bone: #e9e4da;
+  --candle: #f2a541;
+  --ecto: #5fd39a;
+  --blood: #c2413b;
+  --rust: #c9772f;
+  --moss: #8a8f5a;
+  /* Derived, for secondary text only. */
+  --ink-soft: #5b5448;
+  --mist: #b8b2a6;
+}
+
+@theme {
+  --color-night: var(--night);
+  --color-fog: var(--fog);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-bone: var(--bone);
+  --color-mist: var(--mist);
+  --color-candle: var(--candle);
+  --color-ecto: var(--ecto);
+  --color-blood: var(--blood);
+  --color-rust: var(--rust);
+  --color-moss: var(--moss);
+  --font-display: "IM Fell English", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+html {
+  background: var(--night);
+  color: var(--bone);
+  font-family: var(--font-sans);
+  /* Never let a long package name or URL cause horizontal scroll. */
+  overflow-wrap: anywhere;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--night);
+}
+
+/* Candle flicker: background only, behind everything, never over data. */
+.candlelight {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 50% -5%, rgb(242 165 65 / 0.16), transparent 70%),
+    radial-gradient(30rem 24rem at 90% 100%, rgb(242 165 65 / 0.06), transparent 70%);
+  animation: flicker 5s ease-in-out infinite alternate;
+}
+@keyframes flicker {
+  0% { opacity: 0.75; }
+  35% { opacity: 1; }
+  60% { opacity: 0.85; }
+  100% { opacity: 0.95; }
+}
+
+/* The one signature moment: the verdict stamp lands (scale + slight rotation, 300 ms). */
+.stamp {
+  transform: rotate(-4deg);
+  animation: stamp-land 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes stamp-land {
+  from { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+  to { transform: scale(1) rotate(-4deg); opacity: 1; }
+}
+
+/* Spirit-guide ghost: gentle float, stops under reduced motion. */
+.ghost {
+  animation: float 3.2s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candlelight,
+  .stamp,
+  .ghost,
+  .pulse {
+    animation: none;
+  }
+}
+
+.pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% { opacity: 0.35; }
+}
+
+/* Visible focus ring on every interactive element. The dark inner ring keeps it visible on the light paper,
+   where candle alone has a 1.7:1 contrast. */
+:focus-visible {
+  outline: 3px solid var(--candle);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--night);
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 50;
+  background: var(--candle);
+  color: var(--night);
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Dependency table: a real table on wide screens, stacked rows on narrow ones (no horizontal scroll). */
+@media (max-width: 47.99rem) {
+  .dep-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dep-table,
+  .dep-table tbody,
+  .dep-table tr,
+  .dep-table td {
+    display: block;
+  }
+  .dep-table tr {
+    border-top: 1px solid rgb(35 31 26 / 0.25);
+    padding: 0.5rem 0;
+  }
+  .dep-table td {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.125rem 0;
+  }
+  .dep-table td::before {
+    content: attr(data-label);
+    flex: 0 0 6.5rem;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-top: 0.15rem;
+  }
+}
