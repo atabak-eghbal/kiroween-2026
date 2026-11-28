@@ -24,21 +24,30 @@ an afternoon clicking through GitHub, npm and advisories.
 
 #### Acceptance criteria
 1. WHEN an autopsy starts, THE SYSTEM SHALL fetch repository metadata, the last commit on the default branch, the
-   file tree and `package.json` from GitHub.
+   file tree and `package.json` from GitHub, and WHEN the tree contains `.nvmrc` or `.travis.yml` at the root, THE
+   SYSTEM SHALL also fetch that file.
 2. WHEN `package.json` is found, THE SYSTEM SHALL fetch registry data for each dependency in `dependencies` and
-   `devDependencies`, production dependencies first, up to 150 dependencies.
-3. WHEN more than 150 dependencies are declared, THE SYSTEM SHALL analyze the first 150 and mark the autopsy as
-   truncated with the number skipped.
+   `devDependencies`, production dependencies first, up to 150 dependencies. A name declared in both groups counts
+   once, as a production dependency.
+3. WHEN more than 150 dependencies are declared, THE SYSTEM SHALL analyze the first 150 (production dependencies
+   first, each group sorted by name) and mark the autopsy as truncated with the number skipped.
 4. WHEN era-resolved versions are known, THE SYSTEM SHALL query OSV.dev for known vulnerabilities of those versions.
 5. THE SYSTEM SHALL fetch Node.js release-cycle end-of-life dates from endoflife.date.
 6. WHEN the repository does not exist or is private, THE SYSTEM SHALL respond "This repository is private or does
    not exist." with HTTP 404.
 7. WHEN the repository has no root `package.json`, THE SYSTEM SHALL respond "Séance only examines npm projects for
    now: no package.json at the repository root." with HTTP 422.
-8. WHEN the npm registry, OSV.dev or endoflife.date fails or times out, THE SYSTEM SHALL return a partial autopsy
-   that marks the affected sections as unknown, with HTTP 200.
+8. WHEN the npm registry, OSV.dev or endoflife.date fails or times out, OR the overall collection time budget
+   (40 seconds) runs out before every dependency is fetched, THE SYSTEM SHALL return a partial autopsy that marks
+   the affected sections or dependencies as unknown, with HTTP 200.
 9. WHEN GitHub rate-limits the request, THE SYSTEM SHALL respond with HTTP 503 and a plain message that includes
    when to retry.
+10. WHEN the root `package.json` is not valid JSON, THE SYSTEM SHALL respond "package.json at the repository root
+    is not valid JSON." with HTTP 422.
+11. WHEN GitHub fails or times out for any reason other than rate limiting or a missing repository, THE SYSTEM
+    SHALL respond "GitHub did not respond. Try again in a minute." with HTTP 503.
+12. WHEN the repository has no commits, THE SYSTEM SHALL respond "This repository has no commits, so there is no
+    time of death." with HTTP 422.
 
 ## Requirement 3: Era-resolved dependency versions
 **User story:** As a user, I want each dependency resolved to the version the repository would have installed on the
@@ -60,31 +69,40 @@ judge how hard a revival will be.
 
 #### Acceptance criteria
 1. WHEN the declared Node.js target (from `engines.node`, `.nvmrc` or the `node_js` list in `.travis.yml`) maps to a
-   release cycle whose end-of-life date is on or before today, THE SYSTEM SHALL report a `runtime-eol` finding.
+   release cycle whose end-of-life date is on or before the autopsy date, THE SYSTEM SHALL report a `runtime-eol`
+   finding.
 2. WHEN an era-resolved version is deprecated, THE SYSTEM SHALL report a `deprecated-dependency` finding that
    quotes the deprecation message; WHEN the package's latest version is also deprecated, the finding SHALL be
-   critical.
+   critical, otherwise major.
 3. WHEN a dependency returns 404 from the registry, THE SYSTEM SHALL report a critical `missing-dependency` finding.
 4. WHEN the latest major version of a dependency is ahead of its era-resolved major version, THE SYSTEM SHALL report
    a `majors-behind` finding with the number of majors (minor severity for 1-2, major for 3 or more).
 5. WHEN OSV.dev reports vulnerabilities for an era-resolved version, THE SYSTEM SHALL report a
-   `vulnerable-dependency` finding with each advisory ID, summary and link.
-6. WHEN the tree contains `.travis.yml` and no `.github/workflows/` files, THE SYSTEM SHALL report a `dead-ci`
-   finding noting that travis-ci.org shut down in 2021.
-7. WHEN the tree contains no `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` or `npm-shrinkwrap.json`, THE SYSTEM
-   SHALL report a `no-lockfile` finding.
+   `vulnerable-dependency` finding with each advisory ID and link, and the summary when OSV.dev details were fetched
+   for it.
+6. WHEN the complete tree contains `.travis.yml` and no `.github/workflows/` files, THE SYSTEM SHALL report a
+   `dead-ci` finding noting that travis-ci.org shut down in 2021.
+7. WHEN the complete tree contains no `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` or `npm-shrinkwrap.json`,
+   THE SYSTEM SHALL report a `no-lockfile` finding.
 8. WHEN `package.json` has no `test` script or the npm default placeholder, THE SYSTEM SHALL report a `no-tests`
    finding.
 9. THE SYSTEM SHALL attach to every finding at least one evidence item with a source name and URL.
-10. THE SYSTEM SHALL order findings by severity (critical, major, minor), then by kind, then by package name.
+10. THE SYSTEM SHALL order findings by severity (critical, major, minor), then by kind, then by package name,
+    comparing kind and package name by plain code-unit order.
+11. THE SYSTEM SHALL assign severities as follows: `runtime-eol` major; `missing-dependency` critical;
+    `deprecated-dependency` per criterion 2; `majors-behind` per criterion 4; `vulnerable-dependency` critical for
+    a critical advisory, minor when every advisory is low, otherwise major; `dead-ci`, `no-lockfile` and `no-tests`
+    minor.
+12. WHEN the file tree is truncated, THE SYSTEM SHALL NOT report `dead-ci` or `no-lockfile`, and SHALL list the
+    tree as an unknown section.
 
 ## Requirement 5: Revivability score and verdict
 **User story:** As a user, I want one number and a verdict with a visible breakdown, so that I can decide quickly and
 trust how the number was reached.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL compute a revivability score from 0 to 100 using the published formula in the design, and SHALL
-   show each deduction next to the finding that caused it.
+1. THE SYSTEM SHALL compute a revivability score from 0 to 100 using the published formula in the design, SHALL
+   show each deduction next to the finding that caused it, and SHALL show the age penalty as its own line.
 2. THE SYSTEM SHALL map the score to a verdict: 75-100 "Sleeping", 45-74 "Dead", 15-44 "Long dead",
    0-14 "Fossilized".
 3. WHEN a section is unknown because a source failed, THE SYSTEM SHALL say the score may be optimistic.
@@ -100,6 +118,10 @@ clients (kit generator, MCP server) share one source of truth.
    responses.
 3. THE SYSTEM SHALL include the engine version and the evidence fetch time in every autopsy.
 4. THE SYSTEM SHALL produce identical autopsies for identical evidence and the same "now" date.
+5. WHEN a request fails, THE SYSTEM SHALL return JSON `{ "error": { "code", "message" } }` with the plain message
+   from this document, SHALL NOT cache it, and SHALL NOT respond with HTTP 500 for any failure of a data source.
+6. WHEN the `repo` parameter is missing or is not a valid reference, THE SYSTEM SHALL respond with the Requirement
+   1.2 message and HTTP 400.
 
 ## Requirement 7: Recorded snapshots
 **User story:** As a judge opening the site, I want to see a complete autopsy immediately, even if public APIs are slow.
@@ -117,7 +139,8 @@ clients (kit generator, MCP server) share one source of truth.
 1. THE SYSTEM SHALL serve the certificate at `/r/<owner>/<repo>` and run the autopsy when the page is opened directly.
 2. THE SYSTEM SHALL show, above the fold at 1280 px: the repository name, time of death with age, verdict, score and
    the top three causes of death.
-3. WHILE the autopsy runs, THE SYSTEM SHALL show which sources have responded.
+3. WHILE the autopsy runs, THE SYSTEM SHALL show the sources being consulted and, once the response arrives,
+   mark them complete. The page SHALL NOT claim per-source progress that the single API call cannot report.
 4. WHEN the API returns an error, THE SYSTEM SHALL keep the input on screen and show the plain message in a banner.
 5. THE SYSTEM SHALL render correctly at 1440, 1280 and 400 px with no horizontal scroll and full keyboard access.
 
