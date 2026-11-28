@@ -37,6 +37,8 @@ type Evidence = {
   packages: Record<string, PackageFacts | { missing: true } | { unknown: true }>;
   vulns: Record<string /* name@version */, Advisory[]> | { unknown: true };
   nodeCycles: NodeCycle[] | { unknown: true };
+  lockfile?: { file: 'package-lock.json' | 'yarn.lock'; versions: Record<string /* direct dependency name */, string> }
+           | { unknown: true };                            // optional: snapshots recorded before it existed stay valid (2.13)
 };
 type PackageFacts = { versions: Record<string, { published: string; deprecated?: string }>; latest: string };
 type Advisory = { id: string; summary?: string /* only when OSV details were fetched */; severity: 'critical'|'high'|'moderate'|'low'|'unknown'; url: string };
@@ -44,7 +46,8 @@ type NodeCycle = { cycle: string; eol: string | false; released: string };
 
 type ResolvedDep = { name: string; range: string; kind: 'prod' | 'dev';
   status: 'resolved' | 'unresolved' | 'missing' | 'unknown';
-  version?: string; publishedAfterDeath?: boolean; reason?: string };
+  version?: string; publishedAfterDeath?: boolean; reason?: string;
+  versionSource?: 'locked' | 'estimated' };                // set when status is 'resolved'; absent in autopsies cached earlier (read as estimated)
 
 type Severity = 'critical' | 'major' | 'minor';
 type Finding = { id: string;                               // stable: `${kind}:${package ?? 'repo'}`
@@ -60,6 +63,7 @@ type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: str
   score: number; verdict: 'Sleeping'|'Dead'|'Long dead'|'Fossilized';
   unknownSections: ('packages'|'vulns'|'nodeCycles'|'tree')[];
   packageManager: 'npm' | 'yarn' | 'pnpm';                 // from the root lockfile in evidence.tree.paths (4.13)
+  commit?: { sha: string; url: string };                    // last commit (its date is timeOfDeath); optional for cached autopsies
   fetchedAt: string };
 ```
 
@@ -76,11 +80,26 @@ type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: str
   registry fetch); `npm:` aliases map to the aliased package, and a resolved alias carries the reason
   `alias of <pkg>`. Non-`latest` dist-tags, invalid ranges and ranges with no satisfying version are `unresolved`.
   `includePrerelease` only when the range has one.
+- **lockfile.ts**: pure parsers, `parseLockfile(file, text, declared): Record<string, string> | null`, where `declared`
+  is the list of `{ name, range }` direct dependencies. `package-lock.json` (JSON, zod-validated loosely): lockfile
+  version 2 and 3 read `packages["node_modules/<name>"].version`, version 1 (and the legacy `dependencies` map of v2)
+  reads `dependencies[name].version`. `yarn.lock` v1: a hand-written block parser. An entry header is a
+  comma-separated list of `name@specifier` keys (optionally quoted); the entry whose keys include
+  `<name>@<declared range>` gives the `version "x.y.z"` line. A file with a `__metadata:` header (Yarn 2+) returns
+  `null`. Only versions that `semver.valid` accepts are kept (git and `file:` entries are dropped). Returns `null` when
+  the text is not a supported lockfile.
+- **era.ts** `resolveAtDeath(dep, facts, deathDate, locked?)`: when `locked` is a valid version and the dependency
+  resolves from the registry (facts present), the result is `resolved` with `version = locked`,
+  `versionSource: 'locked'` and `publishedAfterDeath` taken from the publish date when known. Otherwise the
+  estimate above, `versionSource: 'estimated'`. `collect.ts` and `diagnose.ts` call the same function, so the OSV
+  queries and the findings always use the same version.
 - **findings/*.ts**: one detector per kind, `detect(evidence, ctx): Finding[]`, each returning findings with
   `deduction: 0`. `ctx = { now: Date, timeOfDeath, dependencies: ResolvedDep[] }` holds the analyzed, era-resolved
   dependencies. `packages` is keyed by registry package name (the aliased package for `npm:` specifiers) and `vulns`
   by `<registry name>@<version>`. `no-lockfile` only counts lockfiles at the repository root. Shared evidence-link
-  helpers live in `findings/shared.ts`. Evidence links point at the last commit SHA, not the branch.
+  helpers live in `findings/shared.ts`. Evidence links point at the last commit SHA, not the branch. `vulnerable-dependency`, `deprecated-dependency` and
+  `majors-behind` end their evidence with a "Version analyzed" item (`shared.versionItem`): locked versions cite the
+  lockfile (`yarn.lock`, `package-lock.json`) at the last commit, estimated ones the declared range (3.8).
 - **node-target.ts**: picks the declared Node target: the minimum version allowed by `engines.node`
   (`semver.minVersion`), else `.nvmrc`, else the lowest `.travis.yml` version; maps its major to a cycle. An
   `engines.node` whose minimum is `0.0.0` (`*`, `>=0`) allows every version and is flagged `unconstrained`: no target.
@@ -128,6 +147,12 @@ code-unit order (Requirement 4.10). When the tree is truncated, `dead-ci` and `n
   `{ unknown: true }` for that part.
 - Collection has an overall 40 s budget (Requirement 2.8). When it runs out, dependencies not yet fetched are stored as
   `{ unknown: true }` and the autopsy is still returned with HTTP 200.
+- **Lockfile.** `fetchGithub` reads the lockfile of the detected package manager (root `yarn.lock` when the root has
+  one, else root `package-lock.json`; none for pnpm) with the same `getFileText` (so a file over 1 MB falls back to
+  the raw media type) and returns its text, or `{ unknown: true }` when the read fails, or `null` when there is none.
+  On a truncated tree both names are tried. `collect.ts` hands the text to `parseLockfile` with the analyzed
+  dependencies and stores only the locked versions of direct dependencies (the evidence stays small). Text over
+  20 MB, a parse failure or an unsupported format becomes `{ unknown: true }`; none of these fails the autopsy.
 - `.travis.yml` is parsed only for `node_js` (string or list) with a tiny YAML subset parser; anything else ignored.
 
 ## API
@@ -182,6 +207,15 @@ Property 12: Package manager detection. *For any* list of tree paths, detection 
 `pnpm-lock.yaml`, else yarn when it has `yarn.lock`, else npm, and `diagnose` reports that value as
 `autopsy.packageManager`. **Validates: 4.13**
 
+Property 13: Locked versions win. *For any* evidence whose lockfile has a valid version for a registry dependency whose
+registry data was fetched, the resolved version equals the locked one and `versionSource` is `locked`; for every
+other resolved dependency the version equals the era-resolved estimate and `versionSource` is `estimated`. The OSV
+query keys that `collect` builds equal the keys `diagnose` reads. **Validates: 3.6, 3.7**
+
+Property 14: Lockfile parsing round trip. *For any* map of dependency names to versions, a generated `package-lock.json`
+(versions 1, 2 and 3) and a generated Yarn 1 `yarn.lock` parse back to the same map; text that is not a supported
+lockfile (Yarn 2+ `__metadata`, invalid JSON, a JSON array) returns `null`. **Validates: 2.13**
+
 ## Error handling
 | Case | Response |
 |---|---|
@@ -190,6 +224,7 @@ Property 12: Package manager detection. *For any* list of tree paths, detection 
 | No root package.json | 422, Requirement 2.7 message |
 | GitHub rate limit (403/429 with `x-ratelimit-remaining: 0`) | 503 with reset time |
 | npm / OSV / endoflife failure, or the 40 s collection budget runs out (2.8) | 200 partial autopsy, affected sections or dependencies unknown |
+| Lockfile missing, unreadable or unsupported (2.13) | 200, versions estimated, no error |
 | Malformed package.json (2.10) | 422 "package.json at the repository root is not valid JSON." |
 | GitHub fails or times out, not rate limit or 404 (2.11) | 503 "GitHub did not respond. Try again in a minute." |
 | No commits (2.12) | 422 "This repository has no commits, so there is no time of death." |
@@ -197,6 +232,6 @@ Property 12: Package manager detection. *For any* list of tree paths, detection 
 | Any failed request (6.5) | JSON `{ "error": { "code", "message" } }`, not cached, never a 500 for a data-source failure |
 
 ## Testing strategy
-Property tests for Properties 1-12 (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests
+Property tests for Properties 1-14 (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests
 per detector; fetcher tests on recorded HTTP responses in `fixtures/http/`; `npm run fixtures:check` regression over
 `fixtures/evidence/`.

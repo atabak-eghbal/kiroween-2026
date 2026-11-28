@@ -123,3 +123,24 @@
   - [x] 13.3 Tests: update Properties 4, 5 and 6 and the plan examples; add Property 16; regenerate `fixtures/kits/` from the
     recorded snapshots with `npm run fixtures:check -- --update`.
     - _Requirements: 3.9, 3.13, 5.2_
+
+- [x] 14. Judge round 1, batch 2: safer, reproducible, consistent kit
+  - [x] 14.1 Hooks run only the test command (command actions); no install anywhere automatic. Baseline task: lifecycle
+    scripts, `--ignore-scripts`, isolated environment; policy and the "How to use it with Kiro" panel say the same.
+    - _Requirements: 6.2, 6.3, 8.1, 13.1, 13.2, 13.3, 13.4_
+  - [x] 14.2 Untrusted text as data: `text.ts` `data()` helper and 200-character cap; used for deprecation messages,
+    evidence and finding titles; policy line.
+    - _Requirements: 14.1, 14.2, 14.3, 14.4_
+  - [x] 14.3 `Autopsy.commit`; design and baseline task record the SHA and tell Kiro to check it out.
+    - _Requirements: 15.1, 15.2, 15.3, 15.4_
+  - [x] 14.4 No-tests consistency: the baseline task is clean install plus smoke test and cites `no-tests:repo`; the
+    safety-net group is gone; Requirement 1 covers it; the policy allows reordering for peer dependencies.
+    - _Requirements: 3.1, 3.2, 3.9, 3.13, 5.2_
+  - [x] 14.5 `render-agent.ts` and `.kiro/agents/reviver.json`; `.kiro/agents/coroner.json` for this repository.
+    - _Requirements: 6.4, 16.1, 16.2, 16.3, 16.4, 16.5_
+  - [x] 14.6 Version sources in `design.md` and the task evidence lines.
+    - _Requirements: 17.1, 17.2_
+  - [x] 14.7 Properties 17 to 22 and the updated Properties 4, 5, 6, 8, 9 and 16; expected kits regenerated with
+    `npm run fixtures:check -- --update`.
+    - _Requirements: 3.1-3.13, 6.1-6.6, 13-17_
+

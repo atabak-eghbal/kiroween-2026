@@ -20,7 +20,8 @@
       "kind": "prod",
       "status": "resolved",
       "version": "9.0.2",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "readable-stream",
@@ -28,7 +29,8 @@
       "kind": "prod",
       "status": "resolved",
       "version": "2.3.7",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "safe-buffer",
@@ -36,7 +38,8 @@
       "kind": "prod",
       "status": "resolved",
       "version": "5.2.1",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "sqlstring",
@@ -44,7 +47,8 @@
       "kind": "prod",
       "status": "resolved",
       "version": "2.3.3",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "after",
@@ -52,7 +56,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.8.2",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "eslint",
@@ -60,7 +65,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "7.32.0",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "seedrandom",
@@ -68,7 +74,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "3.0.5",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "urun",
@@ -76,7 +83,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.0.8",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "utest",
@@ -84,7 +92,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.0.8",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     }
   ],
   "truncated": null,
@@ -99,6 +108,12 @@
         {
           "label": "eslint@7.32.0 deprecation message",
           "value": "This version is no longer supported. Please see https://eslint.org/version-support for other options.",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/eslint/v/7.32.0"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "7.32.0 (estimated from the range 7.32.0 at the time of death)",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/eslint/v/7.32.0"
         }
@@ -123,6 +138,12 @@
           "value": "10.16.0",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/eslint/v/10.16.0"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "7.32.0 (estimated from the range 7.32.0 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/eslint/v/7.32.0"
         }
       ],
       "deduction": 8
@@ -166,6 +187,12 @@
           "value": "11.1.5",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/bignumber.js/v/11.1.5"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "9.0.2 (estimated from the range 9.0.2 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/bignumber.js/v/9.0.2"
         }
       ],
       "deduction": 3
@@ -188,6 +215,12 @@
           "value": "4.8.0",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/readable-stream/v/4.8.0"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "2.3.7 (estimated from the range 2.3.7 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/readable-stream/v/2.3.7"
         }
       ],
       "deduction": 3
@@ -213,5 +246,9 @@
   "verdict": "Dead",
   "unknownSections": [],
   "packageManager": "npm",
+  "commit": {
+    "sha": "dc9c152a87ec51a1f647447268917243d2eab1fd",
+    "url": "https://github.com/mysqljs/mysql/commit/dc9c152a87ec51a1f647447268917243d2eab1fd"
+  },
   "fetchedAt": "2026-11-28T19:57:15.228Z"
 }

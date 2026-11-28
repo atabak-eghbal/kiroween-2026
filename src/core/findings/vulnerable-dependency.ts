@@ -1,5 +1,5 @@
 import type { Advisory, DetectContext, Evidence, Finding, Severity } from '../types.js';
-import { OSV, item, registryName } from './shared.js';
+import { OSV, item, registryName, versionItem } from './shared.js';
 
 function severityOf(advisories: Advisory[]): Severity {
   if (advisories.some((a) => a.severity === 'critical')) return 'critical';
@@ -23,9 +23,12 @@ export function detect(evidence: Evidence, ctx: DetectContext): Finding[] {
       severity: severityOf(sorted),
       title: `${dep.name}@${dep.version} has ${sorted.length} known ${sorted.length === 1 ? 'vulnerability' : 'vulnerabilities'}.`,
       package: dep.name,
-      evidence: sorted.map((a) =>
-        item(`${a.id} (${a.severity})`, a.summary === undefined || a.summary === '' ? a.id : `${a.id}: ${a.summary}`, OSV, a.url),
-      ),
+      evidence: [
+        ...sorted.map((a) =>
+          item(`${a.id} (${a.severity})`, a.summary === undefined || a.summary === '' ? a.id : `${a.id}: ${a.summary}`, OSV, a.url),
+        ),
+        versionItem(evidence, dep, registryName(dep) ?? dep.name),
+      ],
       deduction: 0,
     });
   }

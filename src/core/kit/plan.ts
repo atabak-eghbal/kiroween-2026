@@ -1,7 +1,8 @@
+import { COMMIT_SHA } from '../types.js';
 import type { Autopsy, Finding, FindingKind, PackageManager } from '../types.js';
 import { commandsFor } from './package-manager.js';
 import { lookupReplacement } from './replacements.js';
-import { code, compareText, oneLine } from './text.js';
+import { code, compareText, data } from './text.js';
 import type { KitOptions, ResolvedKitOptions, RevivalTask, TaskGroup } from './types.js';
 import { resolveOptions } from './options.js';
 
@@ -17,8 +18,10 @@ export const REQUIREMENT_ORDER: readonly FindingKind[] = [
   'no-lockfile',
 ];
 
-const GROUP_OF: Record<FindingKind, TaskGroup> = {
-  'no-tests': 'safety-net',
+/** The `no-tests` finding has no task of its own: the baseline task adds the smoke test (Requirement 3.2). */
+type TaskKind = Exclude<FindingKind, 'no-tests'>;
+
+const GROUP_OF: Record<TaskKind, TaskGroup> = {
   'runtime-eol': 'runtime',
   'missing-dependency': 'replace',
   'deprecated-dependency': 'replace',
@@ -27,7 +30,7 @@ const GROUP_OF: Record<FindingKind, TaskGroup> = {
   'dead-ci': 'ci',
   'no-lockfile': 'lockfile',
 };
-export const GROUP_ORDER: readonly TaskGroup[] = ['baseline', 'safety-net', 'runtime', 'replace', 'vulnerable', 'major', 'ci', 'lockfile'];
+export const GROUP_ORDER: readonly TaskGroup[] = ['baseline', 'runtime', 'replace', 'vulnerable', 'major', 'ci', 'lockfile'];
 const SEVERITY_RANK = { critical: 0, major: 1, minor: 2 } as const;
 
 /** Title of task 1 of every kit. */
@@ -35,11 +38,14 @@ export const BASELINE_TITLE = 'Get the patient breathing: establish a green base
 /** Requirement 1 of every generated requirements.md is the baseline; finding kinds are numbered after it. */
 export const BASELINE_REQUIREMENT = 1;
 
-/** Requirement number of each finding kind that is present, in `REQUIREMENT_ORDER`, starting after the baseline. */
+/**
+ * Requirement number of each finding kind that is present, in `REQUIREMENT_ORDER`, starting after the baseline.
+ * `no-tests` has none: generated Requirement 1 covers it.
+ */
 export function requirementNumbers(findings: readonly Finding[]): Map<FindingKind, number> {
   const present = new Set(findings.map((f) => f.kind));
   const numbers = new Map<FindingKind, number>();
-  for (const kind of REQUIREMENT_ORDER) if (present.has(kind)) numbers.set(kind, numbers.size + BASELINE_REQUIREMENT + 1);
+  for (const kind of REQUIREMENT_ORDER) if (kind !== 'no-tests' && present.has(kind)) numbers.set(kind, numbers.size + BASELINE_REQUIREMENT + 1);
   return numbers;
 }
 
@@ -53,7 +59,7 @@ function replacementLines(finding: Finding, options: ResolvedKitOptions): string
   } else {
     // Evidence item 1 is the deprecation message of the version at death (see the deprecated-dependency detector).
     const message = finding.evidence[0]?.value ?? '';
-    lines.push(`npm deprecation message: "${oneLine(message)}"`);
+    lines.push(data('Registry message', message));
   }
   if (entry !== undefined) {
     lines.push(`Suggested replacement: ${entry.to}. ${entry.hint}`);
@@ -73,11 +79,7 @@ function bodyFor(finding: Finding, options: ResolvedKitOptions, alsoReplaced: Re
   const node = options.targetNode;
   switch (finding.kind) {
     case 'no-tests':
-      return [
-        'Add a minimal smoke test that loads the package entry point and checks the shape of its exports.',
-        'Add a `test` script to `package.json` that runs it (`node --test` needs no new dependency).',
-        'Confirm the test passes on the untouched code before any later task changes it.',
-      ];
+      return []; // covered by the baseline task
     case 'runtime-eol':
       return [
         `Set \`engines.node\` in \`package.json\` to \`>=${node}\` and the content of \`.nvmrc\` to \`${node}\`.`,
@@ -117,7 +119,7 @@ function titleFor(finding: Finding, options: ResolvedKitOptions): string {
   const pkg = finding.package === undefined ? '' : code(finding.package);
   switch (finding.kind) {
     case 'no-tests':
-      return 'Add a smoke test and a working test script';
+      return BASELINE_TITLE;
     case 'runtime-eol':
       return `Bump Node.js to ${options.targetNode}`;
     case 'missing-dependency':
@@ -135,18 +137,46 @@ function titleFor(finding: Finding, options: ResolvedKitOptions): string {
   }
 }
 
-function baselineBody(options: ResolvedKitOptions, hasNoTests: boolean): string[] {
+/** The commit SHA the autopsy examined, only when it is safe to write into a command (Requirement 15.4). */
+export function sourceSha(autopsy: Pick<Autopsy, 'commit'>): string | null {
+  const sha = autopsy.commit?.sha;
+  return sha !== undefined && COMMIT_SHA.test(sha) ? sha : null;
+}
+
+function baselineBody(autopsy: Autopsy, options: ResolvedKitOptions, hasNoTests: boolean): string[] {
   const cmd = commandsFor(options.packageManager);
   const node = options.targetNode;
-  const lines = [
+  const sha = sourceSha(autopsy);
+  const lines: string[] = [];
+  if (sha !== null) {
+    lines.push(
+      `First, make sure the working tree is at the source commit ${code(sha)}, the commit this autopsy examined (${autopsy.timeOfDeath}): run ${code('git rev-parse HEAD')}, and if it differs run ${code(`git checkout ${sha}`)}. If the checkout would discard uncommitted work, stop and report.`,
+    );
+  }
+  lines.push(
+    'Work in an isolated checkout or container with no credentials: no tokens, SSH keys or cloud credentials in the environment.',
+    'Before the first install, read the lifecycle scripts in `package.json` (`preinstall`, `install`, `postinstall`, `prepare`, `prepublish`). If they download or run remote code, or touch anything outside the repository, install with `' +
+      cmd.installIgnoringScripts +
+      '` first and decide what to run by hand. Hooks and agent permissions of this kit never install; installing is your decision, once, here.',
+  );
+  if (hasNoTests) {
+    lines.push(
+      `Goal: on Node.js ${node}, a clean \`${cmd.install}\` succeeds and a minimal smoke test passes through \`${cmd.test}\`. This repository has no tests (finding \`no-tests:repo\`), so the smoke test is the baseline.`,
+      'Add a minimal smoke test that loads the package entry point and checks the shape of its exports. Add a `test` script to `package.json` that runs it (`node --test` needs no new dependency).',
+      `Confirm \`${cmd.test}\` passes on the untouched library code. The hooks of this kit run the same test command.`,
+      'Do not delete, skip or weaken any test. Do not change library source unless a Node.js API that was removed forces it.',
+      'Record the smoke test count (the baseline test count) and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.',
+    );
+    return lines;
+  }
+  lines.push(
     `Goal: on Node.js ${node}, a clean \`${cmd.install}\` succeeds and the EXISTING test suite runs and passes. Use the smallest change that works.`,
     'Start by running the install and the tests as they are, and read the first error. If both already succeed, only confirm that and record the test count.',
     'You may replace a dead build or test toolchain (for example gulp or grunt test pipelines) with direct package scripts that run the same test files.',
     'You may upgrade several development tools together when they only work as a set. The one-major-upgrade rule does not apply to this task.',
     'Do not delete, skip or weaken any test. Do not change library source unless a Node.js API that was removed forces it.',
     'Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.',
-  ];
-  if (hasNoTests) lines.push('This repository has no tests (see the `no-tests` finding): a clean install is all that is required here; the next task adds the smoke test.');
+  );
   return lines;
 }
 
@@ -163,10 +193,11 @@ export function planTasks(autopsy: Autopsy, kitOptions?: KitOptions): RevivalTas
       .map((f) => f.package as string),
   );
 
-  const keyed: Keyed[] = autopsy.findings.map((finding) => ({
+  const noTests = autopsy.findings.find((f) => f.kind === 'no-tests');
+  const keyed: Keyed[] = autopsy.findings.filter((f) => f.kind !== 'no-tests').map((finding) => ({
     finding,
     key: [
-      GROUP_ORDER.indexOf(GROUP_OF[finding.kind]),
+      GROUP_ORDER.indexOf(GROUP_OF[finding.kind as TaskKind]),
       finding.kind === 'missing-dependency' ? 0 : finding.kind === 'deprecated-dependency' ? 1 : 0,
       finding.kind === 'vulnerable-dependency' ? SEVERITY_RANK[finding.severity] : 0,
       depKind.get(finding.package ?? '') === 'dev' ? 1 : 0,
@@ -187,14 +218,14 @@ export function planTasks(autopsy: Autopsy, kitOptions?: KitOptions): RevivalTas
     n: 1,
     group: 'baseline',
     title: BASELINE_TITLE,
-    body: baselineBody(options, autopsy.findings.some((f) => f.kind === 'no-tests')),
-    findingIds: [],
-    evidence: [],
+    body: baselineBody(autopsy, options, noTests !== undefined),
+    findingIds: noTests === undefined ? [] : [noTests.id],
+    evidence: noTests === undefined ? [] : noTests.evidence,
     requirement: BASELINE_REQUIREMENT,
   };
   const findingTasks = keyed.map(({ finding }, i) => ({
     n: i + 2,
-    group: GROUP_OF[finding.kind],
+    group: GROUP_OF[finding.kind as TaskKind],
     title: titleFor(finding, options),
     body: bodyFor(finding, options, replaced),
     findingIds: [finding.id],

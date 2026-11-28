@@ -25,6 +25,7 @@ describe('majors-behind', () => {
     expect(run('1.0.0', '2.0.0')[0]?.evidence.map((i) => i.url)).toEqual([
       'https://www.npmjs.com/package/p/v/1.0.0',
       'https://www.npmjs.com/package/p/v/2.0.0',
+      'https://www.npmjs.com/package/p/v/1.0.0', // version analyzed
     ]);
   });
 });

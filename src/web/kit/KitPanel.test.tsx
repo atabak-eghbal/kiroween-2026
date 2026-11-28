@@ -24,6 +24,11 @@ describe('KitPanel', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
+  it('tells the user in one line to work isolated, without credentials, and to read install scripts first', () => {
+    render(<KitPanel autopsy={emptyAutopsy()} download={okDownload()} />);
+    expect(screen.getByText(/isolated checkout or container without credentials, and read the package's install scripts before the first install/)).toBeTruthy();
+  });
+
   it('says so when the kit holds only the baseline task', () => {
     render(<KitPanel autopsy={emptyAutopsy()} download={okDownload()} />);
     expect(screen.getByText('The kit holds 1 revival task: the baseline. No other work was found.')).toBeTruthy();

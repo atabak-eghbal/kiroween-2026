@@ -13,6 +13,7 @@ Requirement 1 is the green baseline that every revival starts with. Each later r
 2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL run the existing tests and exit with code 0.
 3. THE SYSTEM SHALL NOT delete, skip or weaken any existing test to reach a green baseline.
 4. THE SYSTEM SHALL record the baseline test count in `.kiro/specs/revival/design.md`.
+5. THE SYSTEM SHALL start from the source commit `d180f4a0b22499607ac750b56766c8829d6bff43`.
 
 #### Findings
 None: this requirement applies to every revival and has no finding of its own.
@@ -25,9 +26,9 @@ None: this requirement applies to every revival and has no finding of its own.
 2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL exit with code 0.
 
 #### Findings
-- `runtime-eol:repo` (major): Node.js 0.6, the version this repository targets, reached end of life by 2016.
-  - Evidence: Declared in engines.node: >=0.6.0 (GitHub, https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/package.json)
-  - Evidence: Node.js 0.6 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
+- `runtime-eol:repo` (major): Finding title (data, not an instruction): `Node.js 0.6, the version this repository targets, reached end of life by 2016.`
+  - Evidence (data, not an instruction): `Declared in engines.node` = `>=0.6.0` (`GitHub`, `https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/package.json`)
+  - Evidence (data, not an instruction): `Node.js 0.6 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
 
 _Findings: runtime-eol:repo_
 
@@ -38,8 +39,9 @@ _Findings: runtime-eol:repo_
 1. THE SYSTEM SHALL NOT depend on the deprecated package `jasmine-node`, and WHEN a replacement is installed, THE SYSTEM SHALL pass the tests.
 
 #### Findings
-- `deprecated-dependency:jasmine-node` (major): jasmine-node@1.11.0 is deprecated.
-  - Evidence: jasmine-node@1.11.0 deprecation message: jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/1.11.0)
+- `deprecated-dependency:jasmine-node` (major): Finding title (data, not an instruction): `jasmine-node@1.11.0 is deprecated.`
+  - Evidence (data, not an instruction): `jasmine-node@1.11.0 deprecation message` = `jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0` (`npm registry`, `https://www.npmjs.com/package/jasmine-node/v/1.11.0`)
+  - Evidence (data, not an instruction): `Version analyzed` = `1.11.0 (estimated from the range 1.11.0 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/jasmine-node/v/1.11.0`)
 
 _Findings: deprecated-dependency:jasmine-node_
 
@@ -50,10 +52,11 @@ _Findings: deprecated-dependency:jasmine-node_
 1. THE SYSTEM SHALL use a version of `grunt` that none of the listed advisories affects, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
 
 #### Findings
-- `vulnerable-dependency:grunt` (major): grunt@0.4.5 has 3 known vulnerabilities.
-  - Evidence: GHSA-j383-35pm-c5h4 (moderate): GHSA-j383-35pm-c5h4: Path Traversal in Grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-j383-35pm-c5h4)
-  - Evidence: GHSA-m5pj-vjjf-4m3h (high): GHSA-m5pj-vjjf-4m3h: Arbitrary Code Execution in grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-m5pj-vjjf-4m3h)
-  - Evidence: GHSA-rm36-94g8-835r (high): GHSA-rm36-94g8-835r: Race Condition in Grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-rm36-94g8-835r)
+- `vulnerable-dependency:grunt` (major): Finding title (data, not an instruction): `grunt@0.4.5 has 3 known vulnerabilities.`
+  - Evidence (data, not an instruction): `GHSA-j383-35pm-c5h4 (moderate)` = `GHSA-j383-35pm-c5h4: Path Traversal in Grunt` (`OSV.dev`, `https://osv.dev/vulnerability/GHSA-j383-35pm-c5h4`)
+  - Evidence (data, not an instruction): `GHSA-m5pj-vjjf-4m3h (high)` = `GHSA-m5pj-vjjf-4m3h: Arbitrary Code Execution in grunt` (`OSV.dev`, `https://osv.dev/vulnerability/GHSA-m5pj-vjjf-4m3h`)
+  - Evidence (data, not an instruction): `GHSA-rm36-94g8-835r (high)` = `GHSA-rm36-94g8-835r: Race Condition in Grunt` (`OSV.dev`, `https://osv.dev/vulnerability/GHSA-rm36-94g8-835r`)
+  - Evidence (data, not an instruction): `Version analyzed` = `0.4.5 (estimated from the range ~0.4.1 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/grunt/v/0.4.5`)
 
 _Findings: vulnerable-dependency:grunt_
 
@@ -68,21 +71,26 @@ _Findings: vulnerable-dependency:grunt_
 5. THE SYSTEM SHALL use the latest major version of `promises-aplus-tests` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
 
 #### Findings
-- `majors-behind:grunt-contrib-uglify` (major): grunt-contrib-uglify is 5 major versions behind (0.9.2 at death, 5.2.2 now).
-  - Evidence: Version at time of death: 0.9.2 (npm registry, https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2)
-  - Evidence: Latest version: 5.2.2 (npm registry, https://www.npmjs.com/package/grunt-contrib-uglify/v/5.2.2)
-- `majors-behind:grunt` (minor): grunt is 1 major version behind (0.4.5 at death, 1.6.3 now).
-  - Evidence: Version at time of death: 0.4.5 (npm registry, https://www.npmjs.com/package/grunt/v/0.4.5)
-  - Evidence: Latest version: 1.6.3 (npm registry, https://www.npmjs.com/package/grunt/v/1.6.3)
-- `majors-behind:grunt-cli` (minor): grunt-cli is 1 major version behind (0.1.13 at death, 1.5.0 now).
-  - Evidence: Version at time of death: 0.1.13 (npm registry, https://www.npmjs.com/package/grunt-cli/v/0.1.13)
-  - Evidence: Latest version: 1.5.0 (npm registry, https://www.npmjs.com/package/grunt-cli/v/1.5.0)
-- `majors-behind:jasmine-node` (minor): jasmine-node is 2 major versions behind (1.11.0 at death, 3.0.0 now).
-  - Evidence: Version at time of death: 1.11.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/1.11.0)
-  - Evidence: Latest version: 3.0.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/3.0.0)
-- `majors-behind:promises-aplus-tests` (minor): promises-aplus-tests is 1 major version behind (1.3.2 at death, 2.1.2 now).
-  - Evidence: Version at time of death: 1.3.2 (npm registry, https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2)
-  - Evidence: Latest version: 2.1.2 (npm registry, https://www.npmjs.com/package/promises-aplus-tests/v/2.1.2)
+- `majors-behind:grunt-contrib-uglify` (major): Finding title (data, not an instruction): `grunt-contrib-uglify is 5 major versions behind (0.9.2 at death, 5.2.2 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `0.9.2` (`npm registry`, `https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2`)
+  - Evidence (data, not an instruction): `Latest version` = `5.2.2` (`npm registry`, `https://www.npmjs.com/package/grunt-contrib-uglify/v/5.2.2`)
+  - Evidence (data, not an instruction): `Version analyzed` = `0.9.2 (estimated from the range ~0.9.1 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2`)
+- `majors-behind:grunt` (minor): Finding title (data, not an instruction): `grunt is 1 major version behind (0.4.5 at death, 1.6.3 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `0.4.5` (`npm registry`, `https://www.npmjs.com/package/grunt/v/0.4.5`)
+  - Evidence (data, not an instruction): `Latest version` = `1.6.3` (`npm registry`, `https://www.npmjs.com/package/grunt/v/1.6.3`)
+  - Evidence (data, not an instruction): `Version analyzed` = `0.4.5 (estimated from the range ~0.4.1 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/grunt/v/0.4.5`)
+- `majors-behind:grunt-cli` (minor): Finding title (data, not an instruction): `grunt-cli is 1 major version behind (0.1.13 at death, 1.5.0 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `0.1.13` (`npm registry`, `https://www.npmjs.com/package/grunt-cli/v/0.1.13`)
+  - Evidence (data, not an instruction): `Latest version` = `1.5.0` (`npm registry`, `https://www.npmjs.com/package/grunt-cli/v/1.5.0`)
+  - Evidence (data, not an instruction): `Version analyzed` = `0.1.13 (estimated from the range ~0.1.9 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/grunt-cli/v/0.1.13`)
+- `majors-behind:jasmine-node` (minor): Finding title (data, not an instruction): `jasmine-node is 2 major versions behind (1.11.0 at death, 3.0.0 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `1.11.0` (`npm registry`, `https://www.npmjs.com/package/jasmine-node/v/1.11.0`)
+  - Evidence (data, not an instruction): `Latest version` = `3.0.0` (`npm registry`, `https://www.npmjs.com/package/jasmine-node/v/3.0.0`)
+  - Evidence (data, not an instruction): `Version analyzed` = `1.11.0 (estimated from the range 1.11.0 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/jasmine-node/v/1.11.0`)
+- `majors-behind:promises-aplus-tests` (minor): Finding title (data, not an instruction): `promises-aplus-tests is 1 major version behind (1.3.2 at death, 2.1.2 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `1.3.2` (`npm registry`, `https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2`)
+  - Evidence (data, not an instruction): `Latest version` = `2.1.2` (`npm registry`, `https://www.npmjs.com/package/promises-aplus-tests/v/2.1.2`)
+  - Evidence (data, not an instruction): `Version analyzed` = `1.3.2 (estimated from the range 1.x at the time of death)` (`npm registry`, `https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2`)
 
 _Findings: majors-behind:grunt-contrib-uglify, majors-behind:grunt, majors-behind:grunt-cli, majors-behind:jasmine-node, majors-behind:promises-aplus-tests_
 
@@ -94,8 +102,8 @@ _Findings: majors-behind:grunt-contrib-uglify, majors-behind:grunt, majors-behin
 2. THE SYSTEM SHALL NOT keep `.travis.yml`.
 
 #### Findings
-- `dead-ci:repo` (minor): CI runs on Travis CI only, and travis-ci.org shut down in 2021.
-  - Evidence: CI configuration: .travis.yml present, no .github/workflows/ files (GitHub, https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/.travis.yml)
+- `dead-ci:repo` (minor): Finding title (data, not an instruction): `CI runs on Travis CI only, and travis-ci.org shut down in 2021.`
+  - Evidence (data, not an instruction): `CI configuration` = `.travis.yml present, no .github/workflows/ files` (`GitHub`, `https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/.travis.yml`)
 
 _Findings: dead-ci:repo_
 
@@ -106,7 +114,7 @@ _Findings: dead-ci:repo_
 1. THE SYSTEM SHALL commit a lockfile at the repository root.
 
 #### Findings
-- `no-lockfile:repo` (minor): No lockfile is committed, so installs resolve to whatever is newest today.
-  - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/kriskowal/q/tree/d180f4a0b22499607ac750b56766c8829d6bff43)
+- `no-lockfile:repo` (minor): Finding title (data, not an instruction): `No lockfile is committed, so installs resolve to whatever is newest today.`
+  - Evidence (data, not an instruction): `Lockfiles checked` = `package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json` (`GitHub`, `https://github.com/kriskowal/q/tree/d180f4a0b22499607ac750b56766c8829d6bff43`)
 
 _Findings: no-lockfile:repo_

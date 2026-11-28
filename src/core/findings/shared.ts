@@ -1,4 +1,5 @@
 import { registryTarget } from '../era.js';
+import { lockfileNameOf } from '../locked.js';
 import type { Evidence, EvidenceItem, PackageFacts, ResolvedDep } from '../types.js';
 
 export const GITHUB = 'GitHub';
@@ -35,4 +36,13 @@ export function treeUrl(evidence: Evidence): string {
 
 export function item(label: string, value: string, source: string, url: string): EvidenceItem {
   return { label, value, source, url };
+}
+
+/** Which version a finding looked at and where it came from (Requirement 3.8). */
+export function versionItem(evidence: Evidence, dep: ResolvedDep, pkg: string): EvidenceItem {
+  const file = lockfileNameOf(evidence);
+  if (dep.versionSource === 'locked' && file !== null) {
+    return item('Version analyzed', `${dep.version} (locked in ${file})`, GITHUB, fileUrl(evidence, file));
+  }
+  return item('Version analyzed', `${dep.version} (estimated from the range ${dep.range === '' ? '(empty)' : dep.range} at the time of death)`, NPM, npmUrl(pkg, dep.version));
 }

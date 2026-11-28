@@ -20,7 +20,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.2.9",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "grunt",
@@ -28,7 +29,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.4.5",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "grunt-cli",
@@ -36,7 +38,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.1.13",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "grunt-contrib-uglify",
@@ -44,7 +47,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.9.2",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "jasmine-node",
@@ -52,7 +56,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "1.11.0",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "jshint",
@@ -60,7 +65,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "2.1.11",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "matcha",
@@ -68,7 +74,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "0.2.0",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "opener",
@@ -76,7 +83,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "1.5.2",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     },
     {
       "name": "promises-aplus-tests",
@@ -84,7 +92,8 @@
       "kind": "dev",
       "status": "resolved",
       "version": "1.3.2",
-      "publishedAfterDeath": false
+      "publishedAfterDeath": false,
+      "versionSource": "estimated"
     }
   ],
   "truncated": null,
@@ -99,6 +108,12 @@
         {
           "label": "jasmine-node@1.11.0 deprecation message",
           "value": "jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/jasmine-node/v/1.11.0"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "1.11.0 (estimated from the range 1.11.0 at the time of death)",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/jasmine-node/v/1.11.0"
         }
@@ -123,6 +138,12 @@
           "value": "5.2.2",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/grunt-contrib-uglify/v/5.2.2"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "0.9.2 (estimated from the range ~0.9.1 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2"
         }
       ],
       "deduction": 8
@@ -172,6 +193,12 @@
           "value": "GHSA-rm36-94g8-835r: Race Condition in Grunt",
           "source": "OSV.dev",
           "url": "https://osv.dev/vulnerability/GHSA-rm36-94g8-835r"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "0.4.5 (estimated from the range ~0.4.1 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt/v/0.4.5"
         }
       ],
       "deduction": 8
@@ -209,6 +236,12 @@
           "value": "1.6.3",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/grunt/v/1.6.3"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "0.4.5 (estimated from the range ~0.4.1 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt/v/0.4.5"
         }
       ],
       "deduction": 3
@@ -231,6 +264,12 @@
           "value": "1.5.0",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/grunt-cli/v/1.5.0"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "0.1.13 (estimated from the range ~0.1.9 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/grunt-cli/v/0.1.13"
         }
       ],
       "deduction": 3
@@ -253,6 +292,12 @@
           "value": "3.0.0",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/jasmine-node/v/3.0.0"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "1.11.0 (estimated from the range 1.11.0 at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/jasmine-node/v/1.11.0"
         }
       ],
       "deduction": 3
@@ -275,6 +320,12 @@
           "value": "2.1.2",
           "source": "npm registry",
           "url": "https://www.npmjs.com/package/promises-aplus-tests/v/2.1.2"
+        },
+        {
+          "label": "Version analyzed",
+          "value": "1.3.2 (estimated from the range 1.x at the time of death)",
+          "source": "npm registry",
+          "url": "https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2"
         }
       ],
       "deduction": 3
@@ -300,5 +351,9 @@
   "verdict": "Long dead",
   "unknownSections": [],
   "packageManager": "npm",
+  "commit": {
+    "sha": "d180f4a0b22499607ac750b56766c8829d6bff43",
+    "url": "https://github.com/kriskowal/q/commit/d180f4a0b22499607ac750b56766c8829d6bff43"
+  },
   "fetchedAt": "2026-11-28T19:57:29.601Z"
 }

@@ -66,9 +66,10 @@ function rangeHasPrerelease(range: semver.Range): boolean {
  * Resolves a dependency to the highest satisfying version published on or before `deathDate`
  * (ISO 8601). If none was, falls back to the lowest satisfying version and flags it.
  * `facts` is the registry entry for the package named by `registryTarget` (the aliased package
- * for `npm:` specifiers).
+ * for `npm:` specifiers). `locked` is the version the repository's lockfile pins for this direct dependency; when it is
+ * a valid version and the package resolves from the registry it replaces the estimate (Requirement 3.6).
  */
-export function resolveAtDeath(dep: DepInput, facts: PackageLookup, deathDate: string): ResolvedDep {
+export function resolveAtDeath(dep: DepInput, facts: PackageLookup, deathDate: string, locked?: string): ResolvedDep {
   const base = { name: dep.name, range: dep.range, kind: dep.kind };
   const target = registryTarget(dep.name, dep.range);
   if (target.kind === 'unresolved') {
@@ -79,6 +80,19 @@ export function resolveAtDeath(dep: DepInput, facts: PackageLookup, deathDate: s
   }
   if ('unknown' in facts) {
     return { ...base, status: 'unknown', reason: 'Registry data could not be fetched.' };
+  }
+
+  if (locked !== undefined && semver.valid(locked) !== null) {
+    const published = Date.parse(facts.versions[locked]?.published ?? '');
+    const alias = target.aliasOf === undefined ? {} : { reason: `alias of ${target.aliasOf}` };
+    return {
+      ...base,
+      status: 'resolved',
+      version: locked,
+      publishedAfterDeath: published > Date.parse(deathDate),
+      versionSource: 'locked',
+      ...alias,
+    };
   }
 
   let parsed: semver.Range;
@@ -99,11 +113,11 @@ export function resolveAtDeath(dep: DepInput, facts: PackageLookup, deathDate: s
   const alias = target.aliasOf === undefined ? {} : { reason: `alias of ${target.aliasOf}` };
   const best = semver.maxSatisfying(beforeDeath, parsed, { includePrerelease });
   if (best !== null) {
-    return { ...base, status: 'resolved', version: best, publishedAfterDeath: false, ...alias };
+    return { ...base, status: 'resolved', version: best, publishedAfterDeath: false, versionSource: 'estimated', ...alias };
   }
   const fallback = semver.minSatisfying(all, parsed, { includePrerelease });
   if (fallback !== null) {
-    return { ...base, status: 'resolved', version: fallback, publishedAfterDeath: true, ...alias };
+    return { ...base, status: 'resolved', version: fallback, publishedAfterDeath: true, versionSource: 'estimated', ...alias };
   }
   return { ...base, status: 'unresolved', reason: `No published version satisfies "${dep.range}".` };
 }

@@ -16,7 +16,7 @@ describe('deprecated-dependency', () => {
     const e = baseEvidence({ packages: { request: facts({ '2.88.0': d, '2.89.0': d }, '2.89.0') } });
     const [f] = detect(e, ctxFor([resolved('request', '2.88.0')]));
     expect(f?.severity).toBe('critical');
-    expect(f?.evidence).toHaveLength(2);
+    expect(f?.evidence).toHaveLength(3); // both messages and the version analyzed
   });
   it('ignores healthy, unresolved and unfetched dependencies', () => {
     const e = baseEvidence({ packages: { ok: facts({ '1.0.0': T }, '1.0.0') } });

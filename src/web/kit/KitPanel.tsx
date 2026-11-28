@@ -30,6 +30,7 @@ export function KitPanel({ autopsy, download }: { autopsy: Autopsy; download?: D
             <li>Open the repository in Kiro.</li>
             <li>Open the spec named revival and run its tasks, starting from the first one.</li>
           </ol>
+          <p className="mt-2 text-sm">Work in an isolated checkout or container without credentials, and read the package&apos;s install scripts before the first install.</p>
         </div>
       </div>
     </section>

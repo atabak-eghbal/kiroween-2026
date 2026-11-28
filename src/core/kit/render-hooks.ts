@@ -11,16 +11,17 @@ export const AFTER_TASK_HOOK_PATH = '.kiro/hooks/revival-verify-after-task.json'
  */
 export const CHANGE_MATCHER = '^(?!.*(node_modules|\\.git)/).*(\\.(js|jsx|cjs|mjs|ts|tsx)|package\\.json)$';
 
+/** Hooks never install: an install runs the package's lifecycle scripts, which a dead package must not get to do on every save. */
 export function onChangeHook(pm: PackageManager): HookFile {
   return {
     version: 'v1',
     hooks: [
       {
-        name: 'Revival: install and test on change',
-        description: 'Runs install and the tests after package.json or source files are saved.',
+        name: 'Revival: test on change',
+        description: 'Runs the test command (never an install) after package.json or source files are saved.',
         trigger: 'PostFileSave',
         matcher: CHANGE_MATCHER,
-        action: { type: 'command', command: commandsFor(pm).installAndTest },
+        action: { type: 'command', command: commandsFor(pm).test },
         timeout: 600,
       },
     ],
@@ -28,18 +29,15 @@ export function onChangeHook(pm: PackageManager): HookFile {
 }
 
 export function afterTaskHook(pm: PackageManager): HookFile {
-  const { install, test } = commandsFor(pm);
   return {
     version: 'v1',
     hooks: [
       {
-        name: 'Revival: verify after each task',
-        description: 'After a spec task finishes, run install and tests; stop on failure.',
+        name: 'Revival: test after each task',
+        description: 'After a spec task finishes, runs the test command (never an install). A failure fails the hook.',
         trigger: 'PostTaskExec',
-        action: {
-          type: 'agent',
-          prompt: `Run \`${install}\` and \`${test}\`. If either fails, fix the cause inside the task you just finished or stop and report. Do not start the next task until both pass.`,
-        },
+        action: { type: 'command', command: commandsFor(pm).test },
+        timeout: 600,
       },
     ],
   };

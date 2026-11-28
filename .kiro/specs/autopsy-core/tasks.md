@@ -95,3 +95,19 @@
   - Vercel project linked to the GitHub repository, `GITHUB_TOKEN` set, `/api/health` and one live autopsy checked
     on the public URL.
   - _Requirements: 9.1, 9.2_
+
+- [x] 12. Lockfile-pinned versions (judge round 1; bower/bower scanned handlebars 4.7.8 from the range while `yarn.lock` pins 4.5.3)
+  - [x] 12.1 `Evidence.lockfile` (optional), `ResolvedDep.versionSource`, `Autopsy.commit` in `types.ts`; `src/core/lockfile.ts`
+    parsers for `package-lock.json` v1-3 and Yarn 1 `yarn.lock`.
+    - _Requirements: 2.13, 3.7_
+  - [x] 12.2 `resolveAtDeath` takes the locked version; `diagnose` and `collect` pass it, so findings and OSV queries use it;
+    "Version analyzed" evidence in the three version-based detectors.
+    - _Requirements: 3.6, 3.7, 3.8_
+  - [x] 12.3 `fetchGithub` fetches the lockfile of the detected package manager inside the collection budget; `collect`
+    stores the locked versions; failure marks the lockfile unknown.
+    - _Requirements: 2.8, 2.13_
+  - [x] 12.4 Dependency table shows a "Version source" label (`locked` or `estimated`).
+    - _Requirements: 3.7_
+  - [x] 12.5 Properties 13 and 14; example tests including the bower/bower handlebars 4.5.3 case built from a recorded
+    `yarn.lock` snippet (`fixtures/http/`); expected autopsies and kits regenerated from the existing evidence.
+    - _Requirements: 2.13, 3.6, 3.7, 3.8_

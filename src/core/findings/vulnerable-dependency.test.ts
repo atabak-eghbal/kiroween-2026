@@ -27,6 +27,12 @@ describe('vulnerable-dependency', () => {
     expect(f?.evidence).toEqual([
       { label: 'GHSA-1 (moderate)', value: 'GHSA-1: ReDoS', source: 'OSV.dev', url: 'https://osv.dev/vulnerability/GHSA-1' },
       { label: 'GHSA-2 (high)', value: 'GHSA-2', source: 'OSV.dev', url: 'https://osv.dev/vulnerability/GHSA-2' },
+      {
+        label: 'Version analyzed',
+        value: '1.0.0 (estimated from the range ^1.0.0 at the time of death)',
+        source: 'npm registry',
+        url: 'https://www.npmjs.com/package/p/v/1.0.0',
+      },
     ]);
   });
   it('ignores other versions, empty lists and unknown OSV data', () => {

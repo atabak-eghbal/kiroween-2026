@@ -156,8 +156,33 @@ export const evidenceArb: fc.Arbitrary<Evidence> = fc
         : fc
             .array(fc.tuple(fc.constantFrom(...keys), fc.array(advisoryArb, { minLength: 1, maxLength: 3 })), { maxLength: 8 })
             .map((entries) => Object.fromEntries(entries));
-    return vulnsArb.map(
-      (vulns): Evidence => ({
+    // Locked versions are picked from the versions the registry knows, so they can hit the OSV data too.
+    const declaredNames = [...new Set([...Object.keys(deps), ...Object.keys(devDeps)])];
+    const lockArb: fc.Arbitrary<Evidence['lockfile']> = fc.oneof(
+      { weight: 3, arbitrary: fc.constant(undefined) },
+      { weight: 1, arbitrary: fc.constant({ unknown: true as const }) },
+      {
+        weight: 4,
+        arbitrary: fc
+          .tuple(
+            fc.constantFrom('package-lock.json' as const, 'yarn.lock' as const),
+            fc.array(fc.option(fc.nat({ max: 50 }), { nil: null }), { minLength: declaredNames.length, maxLength: declaredNames.length }),
+          )
+          .map(([file, picks]) => ({
+            file,
+            versions: Object.fromEntries(
+              declaredNames.flatMap((name, i) => {
+                const entry = packages[name];
+                const pick = picks[i];
+                const versions = entry !== undefined && 'versions' in entry ? Object.keys(entry.versions) : [];
+                return pick === null || pick === undefined || versions.length === 0 ? [] : [[name, versions[pick % versions.length] as string]];
+              }),
+            ),
+          })),
+      },
+    );
+    return fc.tuple(vulnsArb, lockArb).map(
+      ([vulns, lockfile]): Evidence => ({
         schemaVersion: 1,
         fetchedAt: '2026-01-01T00:00:00.000Z',
         repo: {
@@ -171,7 +196,7 @@ export const evidenceArb: fc.Arbitrary<Evidence> = fc
           license: 'MIT',
           htmlUrl: 'https://github.com/octo/dead-repo',
         },
-        lastCommit: { sha: 'abc123', date: death, url: 'https://github.com/octo/dead-repo/commit/abc123' },
+        lastCommit: { sha: 'abc1234567', date: death, url: 'https://github.com/octo/dead-repo/commit/abc1234567' },
         tree: { paths, truncated },
         packageJson: {
           name: 'dead-repo',
@@ -185,6 +210,7 @@ export const evidenceArb: fc.Arbitrary<Evidence> = fc
         packages,
         vulns,
         nodeCycles,
+        ...(lockfile === undefined ? {} : { lockfile }),
       }),
     );
   });

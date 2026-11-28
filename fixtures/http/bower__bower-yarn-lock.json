@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-06-01T00:00:00.000Z",
+  "note": "Snippet of https://raw.githubusercontent.com/bower/bower/master/yarn.lock (header and the handlebars entry with its two dependencies); package.json there declares handlebars ^4.5.3.",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/bower/bower/contents/yarn.lock?ref=abcdef1234567"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "type": "file",
+          "encoding": "base64",
+          "content": "IyBUSElTIElTIEFOIEFVVE9HRU5FUkFURUQgRklMRS4gRE8gTk9UIEVESVQgVEhJUyBGSUxFIERJUkVDVExZLgojIHlhcm4gbG9ja2ZpbGUgdjEKCmhhbmRsZWJhcnNAXjQuNS4zOgogIHZlcnNpb24gIjQuNS4zIgogIHJlc29sdmVkICJodHRwczovL3JlZ2lzdHJ5Lnlhcm5wa2cuY29tL2hhbmRsZWJhcnMvLS9oYW5kbGViYXJzLTQuNS4zLnRneiM1Y2Y3NWJkODcxNGY3NjA1NzEzNTExYTU2YmU3YzM0OWJlY2IwNDgyIgogIGludGVncml0eSBzaGE1MTItM3lQZWNKb0pISy80YzZhWmhTdnhPeUc0dkpLRHNoVjM2VkhwMGlWQ0RWaDdvOXcydndpM05TbkwyTU1QajNZZGR1cWFCY3U3Y0diZ2dKUU0wYnI5eEE9PQogIGRlcGVuZGVuY2llczoKICAgIG5lby1hc3luYyAiXjIuNi4wIgogICAgb3B0aW1pc3QgIl4wLjYuMSIKICAgIHNvdXJjZS1tYXAgIl4wLjYuMSIKICBvcHRpb25hbERlcGVuZGVuY2llczoKICAgIHVnbGlmeS1qcyAiXjMuMS40IgoKbmVvLWFzeW5jQF4yLjYuMDoKICB2ZXJzaW9uICIyLjYuMSIKICByZXNvbHZlZCAiaHR0cHM6Ly9yZWdpc3RyeS55YXJucGtnLmNvbS9uZW8tYXN5bmMvLS9uZW8tYXN5bmMtMi42LjEudGd6I2FjMjdhZGE2NjE2N2ZhODg0OWE2YWRkZDgzN2Y2YjE4OWFkMjA4MWMiCiAgaW50ZWdyaXR5IHNoYTUxMi1peWFtOGZCdUNVcFdlS1BHcGFOTWV0RW9jTXQzNjRxa0NzZkw5SnVoalhYNmRSbmd1UlZPZmsyR1phRHBQamNPS2lpWENQSU5aQzFHY3pRN2lUcTNadz09CgpvcHRpbWlzdEBeMC42LjE6CiAgdmVyc2lvbiAiMC42LjEiCiAgcmVzb2x2ZWQgImh0dHBzOi8vcmVnaXN0cnkueWFybnBrZy5jb20vb3B0aW1pc3QvLS9vcHRpbWlzdC0wLjYuMS50Z3ojZGEzZWE3NDY4NmZhMjFhMTlhMTExYzMyNmU5MGViMTVhMDE5NjY4NiIKICBpbnRlZ3JpdHkgc2hhMS0yajZuUm9iNklhR2FFUnd5YnBEckZhQVpab1k9CiAgZGVwZW5kZW5jaWVzOgogICAgbWluaW1pc3QgIn4wLjAuMSIKICAgIHdvcmR3cmFwICJ+MC4wLjIiCg=="
+        }
+      }
+    }
+  ]
+}

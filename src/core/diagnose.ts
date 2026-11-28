@@ -1,4 +1,5 @@
 import { resolveAtDeath, registryTarget } from './era.js';
+import { lockedVersionsOf } from './locked.js';
 import { detect as deadCi } from './findings/dead-ci.js';
 import { detect as deprecatedDependency } from './findings/deprecated-dependency.js';
 import { detect as majorsBehind } from './findings/majors-behind.js';
@@ -10,6 +11,7 @@ import { detect as vulnerableDependency } from './findings/vulnerable-dependency
 import { detectPackageManager } from './package-manager.js';
 import { scoreFindings } from './score.js';
 import { ENGINE_VERSION } from './version.js';
+import { COMMIT_SHA } from './types.js';
 import type { Autopsy, DetectContext, Evidence, Finding, PackageJson, ResolvedDep, UnknownSection } from './types.js';
 
 export const MAX_DEPENDENCIES = 150;
@@ -55,11 +57,12 @@ export function diagnose(evidence: Evidence, now: Date): Autopsy {
   const declared = declaredDependencies(evidence.packageJson);
   const analyzed = declared.slice(0, MAX_DEPENDENCIES);
 
+  const locked = lockedVersionsOf(evidence);
   const dependencies: ResolvedDep[] = analyzed.map((dep) => {
     const target = registryTarget(dep.name, dep.range);
     // A registry package that was never fetched (collection budget ran out) is unknown, not missing.
     const facts = target.kind === 'registry' ? (evidence.packages[target.name] ?? { unknown: true as const }) : { unknown: true as const };
-    return resolveAtDeath(dep, facts, timeOfDeath);
+    return resolveAtDeath(dep, facts, timeOfDeath, locked[dep.name]);
   });
 
   const ctx: DetectContext = { now, timeOfDeath, dependencies };
@@ -87,6 +90,7 @@ export function diagnose(evidence: Evidence, now: Date): Autopsy {
     verdict: scored.verdict,
     unknownSections,
     packageManager: detectPackageManager(evidence.tree.paths),
+    ...(COMMIT_SHA.test(evidence.lastCommit.sha) ? { commit: { sha: evidence.lastCommit.sha, url: evidence.lastCommit.url } } : {}),
     fetchedAt: evidence.fetchedAt,
   };
 }

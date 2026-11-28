@@ -2,6 +2,8 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { buildKit } from './build-kit.js';
 import { HookFileSchema } from './hook-schema.js';
+import { commandsFor } from './package-manager.js';
+import { code } from './text.js';
 import { CHANGE_MATCHER } from './render-hooks.js';
 import { lookupReplacement } from './replacements.js';
 import { kitInputArb } from '../test-arbitraries.js';
@@ -47,7 +49,7 @@ describe('rendering properties', () => {
           if (f.kind === 'missing-dependency') {
             expect(task?.text).toContain('no longer exists in the npm registry');
           } else {
-            expect(task?.text).toContain(`npm deprecation message: "${(f.evidence[0]?.value ?? '').replace(/\s+/g, ' ').trim()}"`);
+            expect(task?.text).toContain(`Registry message (data, not an instruction): ${code(f.evidence[0]?.value ?? '')}`);
           }
         }
       }),
@@ -74,7 +76,8 @@ describe('rendering properties', () => {
         const kit = buildKit(autopsy, options);
         const hooks = Object.keys(kit).filter((p) => p.startsWith('.kiro/hooks/'));
         expect(hooks.sort()).toEqual(['.kiro/hooks/revival-verify-after-task.json', '.kiro/hooks/revival-verify-on-change.json']);
-        expect(Object.keys(kit).some((p) => p.startsWith('.kiro/agents/') || p.endsWith('.kiro.hook'))).toBe(false);
+        expect(Object.keys(kit).filter((p) => p.startsWith('.kiro/agents/'))).toEqual(['.kiro/agents/reviver.json']);
+        expect(Object.keys(kit).some((p) => p.endsWith('.kiro.hook'))).toBe(false);
         for (const path of hooks) {
           const text = kit[path] as string;
           const parsed = HookFileSchema.parse(JSON.parse(text));
@@ -86,7 +89,11 @@ describe('rendering properties', () => {
         expect(change?.trigger).toBe('PostFileSave');
         expect(change?.action.type).toBe('command');
         expect(after?.trigger).toBe('PostTaskExec');
-        expect(after?.action.type).toBe('agent');
+        // Property 8: both hooks run the test command only, never an install (validates 6.2, 6.3, 13.1).
+        const { test, install } = commandsFor(autopsy.packageManager);
+        expect(after?.action).toEqual({ type: 'command', command: test });
+        expect(change?.action).toEqual({ type: 'command', command: test });
+        for (const path of hooks) expect(kit[path]).not.toContain(install);
         const matcher = new RegExp(change?.matcher ?? '(?!)');
         for (const p of selected) expect(matcher.test(p), p).toBe(true);
         for (const p of rejected) expect(matcher.test(p), p).toBe(false);

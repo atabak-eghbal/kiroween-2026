@@ -4,6 +4,14 @@ import type { PackageJson, RepoFacts, RepoRef, Result } from '../core/types.js';
 import { readJson, request, statusError } from './http.js';
 import type { SourceDeps, SourceError, SourceErrorKind } from './http.js';
 import { parseTravisNodeVersions } from './travis.js';
+import { detectPackageManager } from '../core/package-manager.js';
+import type { LockfileName } from '../core/types.js';
+
+/** Lockfile text beyond this is not parsed: it would not fit the function's time and memory (Requirement 2.13). */
+export const MAX_LOCKFILE_CHARS = 20_000_000;
+
+/** The lockfile text of the detected package manager, `{ unknown }` when it could not be read, null when there is none. */
+export type LockfileText = { file: LockfileName; text: string } | { unknown: true } | null;
 
 const API = 'https://api.github.com';
 const MINUTE_MS = 60_000;
@@ -18,6 +26,7 @@ export type GithubFacts = {
   packageJson: PackageJson;
   nvmrc: string | null;
   travisNodeVersions: string[];
+  lockfile: LockfileText;
 };
 
 const RepoResponse = z.object({
@@ -172,6 +181,29 @@ function licenseOf(license: z.infer<typeof RepoResponse>['license']): string | n
   return license.name ?? null;
 }
 
+/**
+ * Root yarn.lock when the root has one, else root package-lock.json; none for pnpm. A truncated tree may hide the file,
+ * so both names are tried (a 404 means absent). A failed read is `unknown`, never an error (Requirement 2.13).
+ */
+async function fetchLockfile(base: string, sha: string, tree: { paths: string[]; truncated: boolean }, deps: SourceDeps): Promise<LockfileText> {
+  const manager = detectPackageManager(tree.paths);
+  if (!tree.truncated && manager === 'pnpm') return null;
+  const candidates: LockfileName[] = tree.truncated
+    ? ['yarn.lock', 'package-lock.json']
+    : manager === 'yarn'
+      ? ['yarn.lock']
+      : tree.paths.includes('package-lock.json')
+        ? ['package-lock.json']
+        : [];
+  for (const file of candidates) {
+    const res = await getFileText(base, file, sha, deps);
+    if (!res.ok) return { unknown: true };
+    if (res.value === null) continue;
+    return res.value.length > MAX_LOCKFILE_CHARS ? { unknown: true } : { file, text: res.value };
+  }
+  return null;
+}
+
 const fail = (error: GithubError): Result<never, GithubError> => ({ ok: false, error });
 
 /** Everything Requirement 2.1 asks of GitHub, for one repository, pinned to the last commit. */
@@ -223,13 +255,14 @@ export async function fetchGithub(ref: RepoRef, deps: SourceDeps): Promise<Resul
   const tree = { paths: treeRes.value.tree.filter((e) => e.type === 'blob').map((e) => e.path), truncated: treeRes.value.truncated };
   // On a truncated tree the root listing may be incomplete, so ask for the files directly (a 404 means absent).
   const has = (file: string): boolean => tree.truncated || tree.paths.includes(file);
-  const [nvmrcRes, travisRes] = await Promise.all([
+  const [nvmrcRes, travisRes, lockfile] = await Promise.all([
     has('.nvmrc') ? getFileText(base, '.nvmrc', head.sha, deps) : Promise.resolve({ ok: true as const, value: null }),
     has('.travis.yml') ? getFileText(base, '.travis.yml', head.sha, deps) : Promise.resolve({ ok: true as const, value: null }),
+    fetchLockfile(base, head.sha, tree, deps),
   ]);
   // Optional files: a failed read means "not known to exist", not a failed autopsy.
   const nvmrc = nvmrcRes.ok ? nvmrcRes.value : null;
   const travisNodeVersions = travisRes.ok && travisRes.value !== null ? parseTravisNodeVersions(travisRes.value) : [];
 
-  return { ok: true, value: { repo, lastCommit, tree, packageJson, nvmrc, travisNodeVersions } };
+  return { ok: true, value: { repo, lastCommit, tree, packageJson, nvmrc, travisNodeVersions, lockfile } };
 }

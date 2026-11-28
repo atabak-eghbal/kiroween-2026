@@ -13,13 +13,17 @@ describe('kit package manager properties', () => {
         const pm = autopsy.packageManager;
         const { install, test, installAndTest } = commandsFor(pm);
         const kit = buildKit(autopsy, options);
-        expect(kit['.kiro/hooks/revival-verify-on-change.json']).toContain(JSON.stringify(installAndTest).slice(1, -1));
-        expect(kit['.kiro/hooks/revival-verify-after-task.json']).toContain(install);
+        for (const hook of ['on-change', 'after-task']) {
+          const text = kit[`.kiro/hooks/revival-verify-${hook}.json`] as string;
+          expect(JSON.parse(text).hooks[0].action.command).toBe(test);
+          expect(text).not.toContain(install);
+        }
+        expect(installAndTest).toContain(test);
         expect(kit['.kiro/steering/revival-policy.md']).toContain(`\`${install}\``);
         expect(kit['.kiro/specs/revival/design.md']).toContain(`\`${test}\``);
         for (const task of parseTasks(kit['.kiro/specs/revival/tasks.md'] as string)) {
           // The baseline task (task 1) words its check differently: "a clean `install` succeeds and `test` runs".
-          expect(task.text).toContain(task.n === 1 ? `a clean \`${install}\` succeeds and \`${test}\` runs` : `run \`${install}\` and \`${test}\``);
+          expect(task.text).toContain(task.n === 1 ? `a clean \`${install}\` succeeds and \`${test}\` runs` : `run \`${test}\` (run \`${install}\` first only if`);
         }
         for (const other of (['npm', 'pnpm', 'yarn'] as const).filter((p) => p !== pm)) {
           expect(kit['.kiro/steering/revival-policy.md']).not.toContain(`\`${commandsFor(other).install}\``);

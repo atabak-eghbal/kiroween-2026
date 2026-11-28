@@ -8,8 +8,8 @@ import { parseTasks, requirementNumbers } from './test-helpers.js';
 
 const TASKS = '.kiro/specs/revival/tasks.md';
 const REQUIREMENTS = '.kiro/specs/revival/requirements.md';
+// `no-tests` has no task of its own: the baseline task cites it.
 const GROUP_OF_KIND = {
-  'no-tests': 'safety-net',
   'runtime-eol': 'runtime',
   'missing-dependency': 'replace',
   'deprecated-dependency': 'replace',
@@ -32,7 +32,8 @@ describe('task planning properties', () => {
         const kit = buildKit(autopsy, options);
         const requirements = requirementNumbers(kit[REQUIREMENTS] as string);
         const tasks = parseTasks(kit[TASKS] as string);
-        expect(tasks.filter((t) => t.findingIds.length === 0).map((t) => t.n)).toEqual([1]);
+        expect(tasks.filter((t) => t.findingIds.length === 0 && t.n !== 1)).toEqual([]);
+        expect(tasks[0]?.findingIds).toEqual(autopsy.findings.some((f) => f.kind === 'no-tests') ? ['no-tests:repo'] : []);
         for (const task of tasks) {
           if (task.n !== 1) expect(task.findingIds.length).toBeGreaterThan(0);
           for (const id of task.findingIds) expect(autopsy.findings.map((f) => f.id)).toContain(id);
@@ -44,7 +45,7 @@ describe('task planning properties', () => {
     );
   });
 
-  // Property 5, validates 3.1, 3.2, 3.4, 3.5 and 3.6: group order, and the order inside groups (c), (d) and (e).
+  // Property 5, validates 3.1, 3.4, 3.5 and 3.6: group order, and the order inside groups (c), (d) and (e).
   it('Property 5: task order respects the rule', () => {
     fc.assert(
       fc.property(kitInputArb, ({ autopsy, options }) => {
@@ -54,7 +55,7 @@ describe('task planning properties', () => {
         const depKind = new Map(autopsy.dependencies.map((d) => [d.name, d.kind]));
         const rows = tasks.map((t) => {
           const f = findingsOf(autopsy, t.findingIds)[0] as Finding;
-          return { f, group: GROUP_ORDER.indexOf(GROUP_OF_KIND[f.kind]), dev: depKind.get(f.package ?? '') === 'dev' ? 1 : 0 };
+          return { f, group: GROUP_ORDER.indexOf(GROUP_OF_KIND[f.kind as keyof typeof GROUP_OF_KIND]), dev: depKind.get(f.package ?? '') === 'dev' ? 1 : 0 };
         });
         for (let i = 1; i < rows.length; i++) {
           const a = rows[i - 1]!;
@@ -77,20 +78,19 @@ describe('task planning properties', () => {
           }
           expect(name(a) < name(b)).toBe(true);
         }
-        if (autopsy.findings.some((f) => f.kind === 'no-tests')) expect(tasks[0]?.findingIds).toEqual(['no-tests:repo']);
-        expect(all[0]?.findingIds).toEqual([]);
+        expect(tasks.every((t) => !t.findingIds.includes('no-tests:repo'))).toBe(true);
       }),
       { numRuns: 200 },
     );
   });
 
-  // Property 6, validates 3.2 to 3.8 and 3.13: task presence matches findings, one task per dependency finding.
+  // Property 6, validates 3.2 to 3.8 and 3.13 (the baseline cites no-tests, which has no task of its own): task presence matches findings, one task per dependency finding.
   it('Property 6: task presence matches findings', () => {
     fc.assert(
       fc.property(kitInputArb, ({ autopsy, options }) => {
         const tasks = parseTasks(buildKit(autopsy, options)[TASKS] as string);
         const cited = tasks.flatMap((t) => t.findingIds);
-        expect(tasks.length).toBe(autopsy.findings.length + 1);
+        expect(tasks.length).toBe(autopsy.findings.filter((f) => f.kind !== 'no-tests').length + 1);
         for (const kind of ['no-tests', 'runtime-eol', 'dead-ci', 'no-lockfile'] as const) {
           const has = autopsy.findings.some((f) => f.kind === kind);
           expect(cited.includes(`${kind}:repo`)).toBe(has);
@@ -115,7 +115,10 @@ describe('task planning properties', () => {
         expect(tasks[0]?.requirements).toEqual([1]);
         expect(tasks[0]?.text).toContain('Do not delete, skip or weaken any test');
         expect(tasks.filter((t) => t.title === tasks[0]?.title)).toHaveLength(1);
-        expect(tasks.filter((t) => !/^ {2}- _Findings: /m.test(t.text)).map((t) => t.n)).toEqual([1]);
+        // Only the baseline may lack a findings line, or list just the no-tests finding it covers.
+        expect(tasks.filter((t) => !/^ {2}- _Findings: /m.test(t.text)).map((t) => t.n)).toEqual(
+          autopsy.findings.some((f) => f.kind === 'no-tests') ? [] : [1],
+        );
         expect((kit[REQUIREMENTS] as string).split('\n')).toContain('## Requirement 1: The repository has a green baseline on Node.js 24'.replace('24', String(options?.targetNode ?? 24)));
         const policy = kit['.kiro/steering/revival-policy.md'] as string;
         expect(policy).toContain('Until that task is done, the rules "one major');

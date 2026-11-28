@@ -1,5 +1,5 @@
 import type { DetectContext, Evidence, Finding } from '../types.js';
-import { NPM, factsFor, item, npmUrl, registryName } from './shared.js';
+import { NPM, factsFor, item, npmUrl, registryName, versionItem } from './shared.js';
 
 export function detect(evidence: Evidence, ctx: DetectContext): Finding[] {
   const findings: Finding[] = [];
@@ -16,6 +16,7 @@ export function detect(evidence: Evidence, ctx: DetectContext): Finding[] {
     if (latestIsDeprecated) {
       evidenceItems.push(item(`${pkg}@${facts.latest} (latest) deprecation message`, latestDeprecated, NPM, npmUrl(pkg, facts.latest)));
     }
+    evidenceItems.push(versionItem(evidence, dep, pkg));
     findings.push({
       id: `deprecated-dependency:${dep.name}`,
       kind: 'deprecated-dependency',

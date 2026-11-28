@@ -14,11 +14,13 @@ src/
     types.ts            Evidence, Finding, Autopsy, Severity, Verdict
     repo-ref.ts         Parse and normalize GitHub repository references
     package-manager.ts  Detect npm, yarn or pnpm from the tree paths
+    lockfile.ts         Parse package-lock.json (v1-3) and yarn.lock (v1) into locked versions of direct dependencies
+    locked.ts           Locked versions and lockfile name read from an evidence snapshot
     era.ts              Era-resolved version logic
     findings/           One file per finding kind (eol-runtime.ts, deprecated-dep.ts, ...)
     score.ts            Revivability score and verdict bands
     diagnose.ts         Evidence -> Autopsy
-    kit/                Revival kit generator (pure): plan, render-spec/steering/hooks, build-kit
+    kit/                Revival kit generator (pure): plan, render-spec/steering/hooks/agent, build-kit
     badge.ts            Revivability badge SVG
   sources/              Evidence fetchers (injected fetch, zod-validated)
     github.ts

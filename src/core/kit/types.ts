@@ -19,14 +19,14 @@ export type ResolvedKitOptions = {
   packageManager: PackageManager;
 };
 
-export type TaskGroup = 'baseline' | 'safety-net' | 'runtime' | 'replace' | 'vulnerable' | 'major' | 'ci' | 'lockfile';
+export type TaskGroup = 'baseline' | 'runtime' | 'replace' | 'vulnerable' | 'major' | 'ci' | 'lockfile';
 
 export type RevivalTask = {
   n: number;
   group: TaskGroup;
   title: string;
   body: string[];
-  /** Empty for the baseline task only: it exists in every kit and has no finding of its own. */
+  /** Empty for the baseline task, except `no-tests:repo` when that finding exists (the baseline adds the smoke test). */
   findingIds: string[];
   evidence: EvidenceItem[];
   /** Number in the generated requirements.md. */

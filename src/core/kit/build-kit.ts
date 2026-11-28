@@ -1,6 +1,7 @@
 import type { Autopsy } from '../types.js';
 import { resolveOptions } from './options.js';
 import { planTasks } from './plan.js';
+import { renderAgent } from './render-agent.js';
 import { renderHooks } from './render-hooks.js';
 import { renderDesign, renderRequirements, renderTasks } from './render-spec.js';
 import { renderSteering } from './render-steering.js';
@@ -9,6 +10,7 @@ import type { Kit, KitOptions } from './types.js';
 
 /** Fixed list of kit files (Requirement 2.1); every path is a literal, so user data cannot reach a path. */
 export const KIT_PATHS = [
+  '.kiro/agents/reviver.json',
   '.kiro/hooks/revival-verify-after-task.json',
   '.kiro/hooks/revival-verify-on-change.json',
   '.kiro/specs/revival/design.md',
@@ -27,6 +29,7 @@ export function buildKit(autopsy: Autopsy, kitOptions?: KitOptions): Kit {
     '.kiro/specs/revival/tasks.md': renderTasks(tasks, options),
     '.kiro/steering/revival-policy.md': renderSteering(`${autopsy.repo.owner}/${autopsy.repo.name}`, options.packageManager),
     ...renderHooks(options.packageManager),
+    ...renderAgent(`${autopsy.repo.owner}/${autopsy.repo.name}`, options.packageManager),
   };
   const sorted = Object.keys(files).sort(compareText);
   return Object.freeze(Object.fromEntries(sorted.map((path) => [path, finalizeText(files[path] as string)])));

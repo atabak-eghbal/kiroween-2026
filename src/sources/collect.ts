@@ -1,5 +1,6 @@
 import { resolveAtDeath, registryTarget } from '../core/era.js';
 import { MAX_DEPENDENCIES, declaredDependencies } from '../core/diagnose.js';
+import { parseLockfile } from '../core/lockfile.js';
 import { EvidenceSchema } from '../core/types.js';
 import type { Advisory, Evidence, RepoRef, Result } from '../core/types.js';
 import { fetchNodeCycles } from './endoflife.js';
@@ -78,6 +79,13 @@ export async function collect(ref: RepoRef, options: CollectDeps): Promise<Resul
     ),
   ].sort();
 
+  // Only direct dependencies are read from the lockfile; the evidence keeps just their locked versions.
+  let lockfile: Evidence['lockfile'];
+  if (facts.lockfile !== null) {
+    const parsed = 'text' in facts.lockfile ? parseLockfile(facts.lockfile.file, facts.lockfile.text, declared) : null;
+    lockfile = parsed === null || !('text' in facts.lockfile) ? { unknown: true } : { file: facts.lockfile.file, versions: parsed };
+  }
+
   const fetched = await mapPool(names, MAX_IN_FLIGHT, (name) => fetchPackageFacts(name, deps), expired);
   const packages: Evidence['packages'] = {};
   names.forEach((name, i) => {
@@ -91,7 +99,7 @@ export async function collect(ref: RepoRef, options: CollectDeps): Promise<Resul
     const target = registryTarget(dep.name, dep.range);
     if (target.kind !== 'registry') continue;
     const lookup = packages[target.name] ?? { unknown: true as const };
-    const resolved = resolveAtDeath(dep, lookup, facts.lastCommit.date);
+    const resolved = resolveAtDeath(dep, lookup, facts.lastCommit.date, lockfile !== undefined && 'versions' in lockfile ? lockfile.versions[dep.name] : undefined);
     if (resolved.status === 'resolved' && resolved.version !== undefined) {
       queries.set(`${target.name}@${resolved.version}`, { name: target.name, version: resolved.version });
     }
@@ -112,6 +120,7 @@ export async function collect(ref: RepoRef, options: CollectDeps): Promise<Resul
     packages,
     vulns,
     nodeCycles: cycles.ok ? cycles.value : { unknown: true },
+    ...(lockfile === undefined ? {} : { lockfile }),
   };
   const checked = EvidenceSchema.safeParse(evidence);
   // GitHub data that cannot form a valid snapshot is treated like an unusable GitHub response.

@@ -1,6 +1,6 @@
 import * as semver from 'semver';
 import type { DetectContext, Evidence, Finding } from '../types.js';
-import { NPM, factsFor, item, npmUrl, registryName } from './shared.js';
+import { NPM, factsFor, item, npmUrl, registryName, versionItem } from './shared.js';
 
 export function detect(evidence: Evidence, ctx: DetectContext): Finding[] {
   const findings: Finding[] = [];
@@ -21,6 +21,7 @@ export function detect(evidence: Evidence, ctx: DetectContext): Finding[] {
       evidence: [
         item('Version at time of death', dep.version, NPM, npmUrl(pkg, dep.version)),
         item('Latest version', facts.latest, NPM, npmUrl(pkg, facts.latest)),
+        versionItem(evidence, dep, pkg),
       ],
       deduction: 0,
     });

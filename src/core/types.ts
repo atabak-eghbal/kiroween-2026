@@ -13,6 +13,8 @@ export type PackageFacts = {
   latest: string;
 };
 
+export type VersionSource = 'locked' | 'estimated';
+
 export type ResolvedDep = {
   name: string;
   range: string;
@@ -21,6 +23,8 @@ export type ResolvedDep = {
   version?: string;
   publishedAfterDeath?: boolean;
   reason?: string;
+  /** Where `version` came from. Absent in autopsies cached before the field existed; read as `estimated`. */
+  versionSource?: VersionSource;
 };
 
 export const RepoRefSchema: z.ZodType<RepoRef> = z.object({
@@ -44,7 +48,11 @@ export const ResolvedDepSchema: z.ZodType<ResolvedDep> = z.object({
   version: z.string().optional(),
   publishedAfterDeath: z.boolean().optional(),
   reason: z.string().optional(),
+  versionSource: z.enum(['locked', 'estimated']).optional(),
 });
+
+/** 7 to 64 hexadecimal characters: abbreviated or full SHA-1 or SHA-256 object names. */
+export const COMMIT_SHA = /^[0-9a-f]{7,64}$/i;
 
 const IsoDate = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Expected an ISO 8601 date');
 const HttpsUrl = z.string().regex(/^https:\/\//, 'Expected an https:// URL');
@@ -88,6 +96,16 @@ export const PackageJsonSchema = z.object({
 });
 export type PackageJson = z.infer<typeof PackageJsonSchema>;
 
+export const LOCKFILE_NAMES = ['package-lock.json', 'yarn.lock'] as const;
+export type LockfileName = (typeof LOCKFILE_NAMES)[number];
+
+// Only the locked versions of direct dependencies are kept, so a snapshot stays small (Requirement 2.13).
+export const LockfileEvidenceSchema = z.union([
+  z.object({ file: z.enum(LOCKFILE_NAMES), versions: z.record(z.string(), z.string()) }),
+  Unknown,
+]);
+export type LockfileEvidence = z.infer<typeof LockfileEvidenceSchema>;
+
 export const EvidenceSchema = z.object({
   schemaVersion: z.literal(1),
   fetchedAt: IsoDate,
@@ -102,6 +120,8 @@ export const EvidenceSchema = z.object({
   // Keyed by `name@version` of the registry package.
   vulns: z.union([z.record(z.string(), z.array(AdvisorySchema)), Unknown]),
   nodeCycles: z.union([z.array(NodeCycleSchema), Unknown]),
+  // Optional: snapshots recorded before lockfiles were read stay valid. Absent means no usable lockfile.
+  lockfile: LockfileEvidenceSchema.optional(),
 });
 export type Evidence = z.infer<typeof EvidenceSchema>;
 
@@ -159,6 +179,8 @@ export const AutopsySchema = z.object({
   unknownSections: z.array(z.enum(UNKNOWN_SECTIONS)),
   // Detected from the root lockfile. The default keeps autopsies cached before this field existed readable.
   packageManager: z.enum(PACKAGE_MANAGERS).default('npm'),
+  // The last commit examined; optional so autopsies cached before this field existed still parse.
+  commit: z.object({ sha: z.string().regex(COMMIT_SHA), url: HttpsUrl }).optional(),
   fetchedAt: IsoDate,
 });
 export type Autopsy = z.infer<typeof AutopsySchema>;

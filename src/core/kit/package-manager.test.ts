@@ -13,12 +13,12 @@ describe('commandsFor', () => {
 
 describe('kit for the autopsy package manager', () => {
   it.each([
-    ['pnpm', 'pnpm install && pnpm test'],
-    ['yarn', 'yarn install && yarn test'],
-    ['npm', 'npm install --no-audit --no-fund && npm test'],
+    ['pnpm', 'pnpm test'],
+    ['yarn', 'yarn test'],
+    ['npm', 'npm test'],
   ] as const)('uses %s from the autopsy alone, with no tree', (packageManager, command) => {
     const kit = buildKit({ ...everyKindAutopsy(), packageManager });
-    expect(kit['.kiro/hooks/revival-verify-on-change.json']).toContain(command);
+    expect(JSON.parse(kit['.kiro/hooks/revival-verify-on-change.json'] as string).hooks[0].action.command).toBe(command);
     expect(kit['.kiro/specs/revival/design.md']).toContain(`- Package manager: ${packageManager}`);
   });
 });

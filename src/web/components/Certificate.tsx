@@ -146,7 +146,7 @@ function DependencyTable({ autopsy }: { autopsy: Autopsy }) {
         Dependencies at the time of death
       </h2>
       <p className="mt-1 text-sm text-ink-soft">
-        Each range resolved to the highest version published on or before {formatDate(autopsy.timeOfDeath)}. Versions are estimated from publish dates.
+        A version marked locked is pinned by the repository's lockfile. Otherwise the range resolved to the highest version published on or before {formatDate(autopsy.timeOfDeath)}, marked estimated.
       </p>
       {autopsy.truncated !== null && (
         <p className="mt-2 rounded-sm border border-ink/40 bg-paper p-2 text-sm" role="note">
@@ -155,14 +155,13 @@ function DependencyTable({ autopsy }: { autopsy: Autopsy }) {
         </p>
       )}
       <table className="dep-table mt-3 w-full text-left text-sm">
-        <caption className="sr-only">Dependencies, their declared ranges and the versions they resolved to at the time of death</caption>
+        <caption className="sr-only">Dependencies, their declared ranges and the versions analyzed and whether each was locked or estimated</caption>
         <thead>
           <tr className="border-b-2 border-ink text-xs uppercase tracking-wide text-ink-soft">
             <th scope="col" className="py-1 pr-3 font-semibold">Package</th>
             <th scope="col" className="py-1 pr-3 font-semibold">Declared</th>
-            <th scope="col" className="py-1 pr-3 font-semibold">
-              At death <span className="block font-normal normal-case tracking-normal">estimated from publish dates</span>
-            </th>
+            <th scope="col" className="py-1 pr-3 font-semibold">Version</th>
+            <th scope="col" className="py-1 pr-3 font-semibold">Version source</th>
             <th scope="col" className="py-1 font-semibold">Notes</th>
           </tr>
         </thead>
@@ -173,8 +172,11 @@ function DependencyTable({ autopsy }: { autopsy: Autopsy }) {
                 {dep.name} <span className="font-sans text-xs text-ink-soft">{dep.kind === 'prod' ? 'prod' : 'dev'}</span>
               </td>
               <td data-label="Declared" className="py-1 pr-3 font-mono">{dep.range === '' ? '(empty)' : dep.range}</td>
-              <td data-label="At death (estimated from publish dates)" className="py-1 pr-3 font-mono">
+              <td data-label="Version" className="py-1 pr-3 font-mono">
                 {dep.status === 'resolved' && dep.version !== undefined ? dep.version : <span className="font-sans text-ink-soft">{dep.status}</span>}
+              </td>
+              <td data-label="Version source" className="py-1 pr-3">
+                {dep.status === 'resolved' ? (dep.versionSource ?? 'estimated') : <span className="text-ink-soft">n/a</span>}
               </td>
               <td data-label="Notes" className="py-1">{depNote(dep)}</td>
             </tr>

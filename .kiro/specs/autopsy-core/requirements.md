@@ -48,6 +48,13 @@ an afternoon clicking through GitHub, npm and advisories.
     SHALL respond "GitHub did not respond. Try again in a minute." with HTTP 503.
 12. WHEN the repository has no commits, THE SYSTEM SHALL respond "This repository has no commits, so there is no
     time of death." with HTTP 422.
+13. WHEN the repository has a root `package-lock.json` (lockfile version 1, 2 or 3) or a root `yarn.lock` in the
+    Yarn 1 (classic) format, THE SYSTEM SHALL fetch it at the last commit and record the locked version of each
+    direct dependency in the evidence. For a repository with a root `pnpm-lock.yaml`, or a `yarn.lock` in another
+    format, THE SYSTEM SHALL record no locked versions. WHEN the lockfile cannot be fetched or parsed, THE SYSTEM
+    SHALL mark the lockfile unknown and continue with estimated versions, with HTTP 200. The lockfile fetch SHALL
+    share the 40-second collection budget (criterion 8). Evidence snapshots recorded before this field existed
+    remain valid.
 
 ## Requirement 3: Era-resolved dependency versions
 **User story:** As a user, I want each dependency resolved to the version the repository would have installed on the
@@ -62,6 +69,15 @@ day it died, so that the diagnosis reflects the code as it was, not today's regi
 4. WHEN the specifier is a git URL, tarball URL, `file:`, `link:` or `workspace:` specifier, THE SYSTEM SHALL mark
    the dependency unresolved with the reason and SHALL NOT fetch registry data for it.
 5. THE SYSTEM SHALL exclude prerelease versions unless the declared range itself contains a prerelease.
+6. WHEN the evidence holds a locked version for a direct dependency that resolves from the registry, THE SYSTEM SHALL
+   use that locked version instead of the era-resolved estimate, for the findings and for the OSV.dev queries.
+   WHEN there is no lock entry for the dependency, or no usable lockfile, THE SYSTEM SHALL use the era-resolved
+   estimate (criteria 1 and 2).
+7. THE SYSTEM SHALL record for every resolved dependency whether its version is `locked` or `estimated`
+   (`versionSource`), and SHALL show that label in the dependency table of the certificate and in the revival kit.
+8. THE SYSTEM SHALL cite, in the evidence of `vulnerable-dependency`, `deprecated-dependency` and `majors-behind`
+   findings, the version analyzed and its source: the lockfile with a link to it at the last commit, or the estimate
+   with the declared range.
 
 ## Requirement 4: Causes of death
 **User story:** As a user, I want a ranked list of what killed the repository, each backed by evidence, so that I can
@@ -129,6 +145,8 @@ clients (kit generator, MCP server) share one source of truth.
    from this document, SHALL NOT cache it, and SHALL NOT respond with HTTP 500 for any failure of a data source.
 6. WHEN the `repo` parameter is missing or is not a valid reference, THE SYSTEM SHALL respond with the Requirement
    1.2 message and HTTP 400.
+7. THE SYSTEM SHALL report in the autopsy the last commit it examined (`commit`: SHA and URL), so that a revival kit
+   can name the exact source it was generated from. A SHA that is not 7 to 64 hexadecimal characters is not reported.
 
 ## Requirement 7: Recorded snapshots
 **User story:** As a judge opening the site, I want to see a complete autopsy immediately, even if public APIs are slow.

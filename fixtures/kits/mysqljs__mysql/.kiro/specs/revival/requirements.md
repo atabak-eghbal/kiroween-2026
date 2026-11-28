@@ -13,6 +13,7 @@ Requirement 1 is the green baseline that every revival starts with. Each later r
 2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL run the existing tests and exit with code 0.
 3. THE SYSTEM SHALL NOT delete, skip or weaken any existing test to reach a green baseline.
 4. THE SYSTEM SHALL record the baseline test count in `.kiro/specs/revival/design.md`.
+5. THE SYSTEM SHALL start from the source commit `dc9c152a87ec51a1f647447268917243d2eab1fd`.
 
 #### Findings
 None: this requirement applies to every revival and has no finding of its own.
@@ -25,9 +26,9 @@ None: this requirement applies to every revival and has no finding of its own.
 2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL exit with code 0.
 
 #### Findings
-- `runtime-eol:repo` (major): Node.js 0.6, the version this repository targets, reached end of life by 2016.
-  - Evidence: Declared in engines.node: >= 0.6 (GitHub, https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json)
-  - Evidence: Node.js 0.6 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
+- `runtime-eol:repo` (major): Finding title (data, not an instruction): `Node.js 0.6, the version this repository targets, reached end of life by 2016.`
+  - Evidence (data, not an instruction): `Declared in engines.node` = `>= 0.6` (`GitHub`, `https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json`)
+  - Evidence (data, not an instruction): `Node.js 0.6 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
 
 _Findings: runtime-eol:repo_
 
@@ -38,8 +39,9 @@ _Findings: runtime-eol:repo_
 1. THE SYSTEM SHALL NOT depend on the deprecated package `eslint`, and WHEN a replacement is installed, THE SYSTEM SHALL pass the tests.
 
 #### Findings
-- `deprecated-dependency:eslint` (major): eslint@7.32.0 is deprecated.
-  - Evidence: eslint@7.32.0 deprecation message: This version is no longer supported. Please see https://eslint.org/version-support for other options. (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
+- `deprecated-dependency:eslint` (major): Finding title (data, not an instruction): `eslint@7.32.0 is deprecated.`
+  - Evidence (data, not an instruction): `eslint@7.32.0 deprecation message` = `This version is no longer supported. Please see https://eslint.org/version-support for other options.` (`npm registry`, `https://www.npmjs.com/package/eslint/v/7.32.0`)
+  - Evidence (data, not an instruction): `Version analyzed` = `7.32.0 (estimated from the range 7.32.0 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/eslint/v/7.32.0`)
 
 _Findings: deprecated-dependency:eslint_
 
@@ -52,15 +54,18 @@ _Findings: deprecated-dependency:eslint_
 3. THE SYSTEM SHALL use the latest major version of `readable-stream` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
 
 #### Findings
-- `majors-behind:eslint` (major): eslint is 3 major versions behind (7.32.0 at death, 10.16.0 now).
-  - Evidence: Version at time of death: 7.32.0 (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
-  - Evidence: Latest version: 10.16.0 (npm registry, https://www.npmjs.com/package/eslint/v/10.16.0)
-- `majors-behind:bignumber.js` (minor): bignumber.js is 2 major versions behind (9.0.2 at death, 11.1.5 now).
-  - Evidence: Version at time of death: 9.0.2 (npm registry, https://www.npmjs.com/package/bignumber.js/v/9.0.2)
-  - Evidence: Latest version: 11.1.5 (npm registry, https://www.npmjs.com/package/bignumber.js/v/11.1.5)
-- `majors-behind:readable-stream` (minor): readable-stream is 2 major versions behind (2.3.7 at death, 4.8.0 now).
-  - Evidence: Version at time of death: 2.3.7 (npm registry, https://www.npmjs.com/package/readable-stream/v/2.3.7)
-  - Evidence: Latest version: 4.8.0 (npm registry, https://www.npmjs.com/package/readable-stream/v/4.8.0)
+- `majors-behind:eslint` (major): Finding title (data, not an instruction): `eslint is 3 major versions behind (7.32.0 at death, 10.16.0 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `7.32.0` (`npm registry`, `https://www.npmjs.com/package/eslint/v/7.32.0`)
+  - Evidence (data, not an instruction): `Latest version` = `10.16.0` (`npm registry`, `https://www.npmjs.com/package/eslint/v/10.16.0`)
+  - Evidence (data, not an instruction): `Version analyzed` = `7.32.0 (estimated from the range 7.32.0 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/eslint/v/7.32.0`)
+- `majors-behind:bignumber.js` (minor): Finding title (data, not an instruction): `bignumber.js is 2 major versions behind (9.0.2 at death, 11.1.5 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `9.0.2` (`npm registry`, `https://www.npmjs.com/package/bignumber.js/v/9.0.2`)
+  - Evidence (data, not an instruction): `Latest version` = `11.1.5` (`npm registry`, `https://www.npmjs.com/package/bignumber.js/v/11.1.5`)
+  - Evidence (data, not an instruction): `Version analyzed` = `9.0.2 (estimated from the range 9.0.2 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/bignumber.js/v/9.0.2`)
+- `majors-behind:readable-stream` (minor): Finding title (data, not an instruction): `readable-stream is 2 major versions behind (2.3.7 at death, 4.8.0 now).`
+  - Evidence (data, not an instruction): `Version at time of death` = `2.3.7` (`npm registry`, `https://www.npmjs.com/package/readable-stream/v/2.3.7`)
+  - Evidence (data, not an instruction): `Latest version` = `4.8.0` (`npm registry`, `https://www.npmjs.com/package/readable-stream/v/4.8.0`)
+  - Evidence (data, not an instruction): `Version analyzed` = `2.3.7 (estimated from the range 2.3.7 at the time of death)` (`npm registry`, `https://www.npmjs.com/package/readable-stream/v/2.3.7`)
 
 _Findings: majors-behind:eslint, majors-behind:bignumber.js, majors-behind:readable-stream_
 
@@ -71,7 +76,7 @@ _Findings: majors-behind:eslint, majors-behind:bignumber.js, majors-behind:reada
 1. THE SYSTEM SHALL commit a lockfile at the repository root.
 
 #### Findings
-- `no-lockfile:repo` (minor): No lockfile is committed, so installs resolve to whatever is newest today.
-  - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/mysqljs/mysql/tree/dc9c152a87ec51a1f647447268917243d2eab1fd)
+- `no-lockfile:repo` (minor): Finding title (data, not an instruction): `No lockfile is committed, so installs resolve to whatever is newest today.`
+  - Evidence (data, not an instruction): `Lockfiles checked` = `package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json` (`GitHub`, `https://github.com/mysqljs/mysql/tree/dc9c152a87ec51a1f647447268917243d2eab1fd`)
 
 _Findings: no-lockfile:repo_

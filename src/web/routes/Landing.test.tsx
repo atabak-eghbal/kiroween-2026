@@ -68,6 +68,7 @@ describe('Landing', () => {
     expect(screen.getAllByText(/Revivability heuristic/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Higher means fewer known problems were found/)).toBeTruthy();
     expect(screen.getByText(/Deductions add up to −\d+, so the heuristic stops at 0\./)).toBeTruthy();
-    expect(screen.getAllByText(/estimated from publish dates/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('columnheader', { name: 'Version source' })).toBeTruthy();
+    expect(screen.getAllByText('estimated').length).toBeGreaterThan(0);
   });
 });

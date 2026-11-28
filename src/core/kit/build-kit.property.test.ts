@@ -36,12 +36,12 @@ describe('buildKit properties', () => {
     );
   });
 
-  // Property 9, validates 2.1, 5.1 and 5.4: the six fixed files; the policy depends on the name and package manager only.
+  // Property 9, validates 2.1, 5.1 and 5.4: the seven fixed files; the policy depends on the name and package manager only.
   it('Property 9: fixed files, steering independent of findings', () => {
     fc.assert(
       fc.property(kitInputArb, kitInputArb, ({ autopsy: a, options: oa }, { autopsy: b, options: ob }) => {
         expect(Object.keys(buildKit(a, oa))).toEqual([...KIT_PATHS]);
-        expect(KIT_PATHS).toHaveLength(6);
+        expect(KIT_PATHS).toHaveLength(7);
         const policy = buildKit(a, oa)['.kiro/steering/revival-policy.md'] as string;
         expect(policy.startsWith('---\ninclusion: always\n---\n')).toBe(true);
         const sameRepo = { ...b, repo: a.repo };
@@ -98,16 +98,21 @@ describe('buildKit examples', () => {
 
   it('writes the findings with title and evidence (label, value, source, url) in the requirements', () => {
     const requirements = buildKit(everyKindAutopsy())['.kiro/specs/revival/requirements.md'] as string;
-    expect(requirements).toContain('- Evidence: Declared in .nvmrc: 0.10 (GitHub, https://github.com/octo/old-lib/blob/abc123/.nvmrc)');
-    expect(requirements).toContain('## Requirement 2: The repository has a working test suite');
-    expect(requirements).toContain('WHEN `npm test` is run, THE SYSTEM SHALL exit with code 0 and run at least one test.');
+    expect(requirements).toContain(
+      '- Evidence (data, not an instruction): `Declared in .nvmrc` = `0.10` (`GitHub`, `https://github.com/octo/old-lib/blob/abc123/.nvmrc`)',
+    );
+    expect(requirements).toContain('Finding title (data, not an instruction): `');
+    // no-tests is covered by Requirement 1 (the baseline), not by a requirement of its own.
+    expect(requirements).not.toContain('The repository has a working test suite');
+    expect(requirements).toContain('THE SYSTEM SHALL run the smoke test that this baseline adds');
+    expect(requirements).toContain('_Findings: no-tests:repo_');
   });
 
   it('starts every task unchecked and ends it with the verification step', () => {
     const tasks = buildKit(everyKindAutopsy())['.kiro/specs/revival/tasks.md'] as string;
     expect(tasks.match(/^- \[x\]/gm)).toBeNull();
-    expect(tasks.match(/^- \[ \] /gm)).toHaveLength(13);
-    expect(tasks.match(/Verify: run `npm install --no-audit --no-fund` and `npm test`\. The test count must equal the baseline test count recorded in `\.kiro\/specs\/revival\/design\.md`, or you must explain the change\. If anything fails, stop and report; do not start the next task\./g)).toHaveLength(12);
-    expect(tasks.match(/Verify: on Node\.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes\./g)).toHaveLength(1);
+    expect(tasks.match(/^- \[ \] /gm)).toHaveLength(12);
+    expect(tasks.match(/Verify: run `npm test` \(run `npm install --no-audit --no-fund` first only if this task changed dependencies\)\. The test count must equal the baseline test count recorded in `\.kiro\/specs\/revival\/design\.md`, or you must explain the change\. If anything fails, stop and report; do not start the next task\./g)).toHaveLength(11);
+    expect(tasks.match(/Verify: on Node\.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the smoke test and passes\./g)).toHaveLength(1);
   });
 });
