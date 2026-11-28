@@ -31,12 +31,14 @@ src/
     routes/             Landing, certificate (/r/:owner/:repo), not found
     components/
     kit/                Revival kit download (zip.ts, KitPanel) and README badge snippet
+    resurrections.ts    Zod-validated loader for fixtures/resurrections (used by components/Resurrections.tsx)
     styles/
 fixtures/
   evidence/             Recorded evidence snapshots (<owner>__<repo>.json)
   expected/             Expected autopsies for fixtures:check
   kits/                 Expected revival kits for fixtures:check
   http/                 Recorded raw HTTP responses for source tests
+  resurrections/        Recorded facts of real resurrections (<owner>__<repo>.json), shown on the landing page
 scripts/
   record-evidence.ts    Records an evidence snapshot for a repository
 ```

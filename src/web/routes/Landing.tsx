@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Certificate } from '../components/Certificate.js';
 import { Ghost } from '../components/Ghost.js';
 import { Layout } from '../components/Layout.js';
+import { Resurrections } from '../components/Resurrections.js';
 import { SearchForm } from '../components/SearchForm.js';
 import { SNAPSHOTS, featuredSnapshot } from '../snapshots.js';
 
 export default function Landing() {
-  const [key, setKey] = useState(() => featuredSnapshot()?.key);
-  const shown = SNAPSHOTS.find((s) => s.key === key);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('autopsy');
+  // The address bar is the single source of truth, so the "Raised from the dead" links can select a certificate.
+  const shown = SNAPSHOTS.find((s) => s.key === requested) ?? featuredSnapshot();
+  const key = shown?.key;
+  const recordedRef = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const scrollTo = (location.state as { scrollToRecorded?: boolean } | null)?.scrollToRecorded === true;
+
+  // Only links from the "Raised from the dead" section scroll; the switcher buttons stay where they are.
+  useEffect(() => {
+    if (scrollTo) recordedRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, [scrollTo, location.key]);
+
   return (
     <Layout>
       <section className="py-6 sm:py-10" aria-labelledby="hero-title">
@@ -27,7 +41,7 @@ export default function Landing() {
       </section>
 
       {shown !== undefined && (
-        <section aria-labelledby="recorded-title" className="mt-4">
+        <section ref={recordedRef} aria-labelledby="recorded-title" className="mt-4 scroll-mt-4">
           <h2 id="recorded-title" className="font-display text-2xl">
             See one first
           </h2>
@@ -38,7 +52,7 @@ export default function Landing() {
                 key={s.key}
                 type="button"
                 aria-pressed={s.key === key}
-                onClick={() => setKey(s.key)}
+                onClick={() => setParams({ autopsy: s.key }, { replace: true })}
                 className={`rounded-sm border px-3 py-1.5 font-mono text-sm ${
                   s.key === key ? 'border-candle bg-candle text-night' : 'border-mist bg-fog text-bone hover:border-candle'
                 }`}
@@ -50,6 +64,7 @@ export default function Landing() {
           <Certificate autopsy={shown.autopsy} recorded />
         </section>
       )}
+      <Resurrections />
     </Layout>
   );
 }

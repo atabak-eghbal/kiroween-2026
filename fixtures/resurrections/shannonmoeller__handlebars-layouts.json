@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "repo": "shannonmoeller/handlebars-layouts",
+  "upstreamUrl": "https://github.com/shannonmoeller/handlebars-layouts",
+  "lastUpstreamCommit": { "sha": "50b533b", "date": "2018-01-20" },
+  "autopsy": {
+    "snapshot": "fixtures/evidence/shannonmoeller__handlebars-layouts.json",
+    "score": 0,
+    "verdict": "Fossilized",
+    "findings": 21
+  },
+  "before": {
+    "node": "v24.22.3",
+    "install": { "exitCode": 1 },
+    "test": { "exitCode": 1, "error": "ReferenceError: primordials is not defined" }
+  },
+  "revival": {
+    "agent": "Kiro (kiro-cli 3.7.1, headless) following the Séance revival kit",
+    "tasks": 22,
+    "commits": 22,
+    "firstAttempt": "Stalled at task 1: the kit's policy demanded passing tests after every task, which a fully broken repo cannot meet. The generator gained a first 'Get the patient breathing' baseline task.",
+    "testsBefore": 17,
+    "testsAfter": 17
+  },
+  "after": {
+    "node": "v24.22.3",
+    "install": { "exitCode": 0 },
+    "test": { "exitCode": 0, "passing": 17 },
+    "fork": "https://github.com/atabak-eghbal/handlebars-layouts/tree/seance-revival",
+    "ciRun": {
+      "url": "https://github.com/atabak-eghbal/handlebars-layouts/actions/runs/46199051912",
+      "conclusion": "success"
+    }
+  },
+  "recordedAt": "2026-11-28"
+}
