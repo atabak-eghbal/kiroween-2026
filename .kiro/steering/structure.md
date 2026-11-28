@@ -43,6 +43,8 @@ fixtures/
   resurrections/        Recorded facts of real resurrections (<owner>__<repo>.json), shown on the landing page
 scripts/
   record-evidence.ts    Records an evidence snapshot for a repository
+docs/
+  how-we-used-kiro.md   Public narrative of how Kiro was used to build Séance (linked from README.md)
 ```
 
 ## Conventions
