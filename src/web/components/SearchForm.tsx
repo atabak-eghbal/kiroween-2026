@@ -2,6 +2,10 @@ import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { parseRepoRef } from '../../core/repo-ref.js';
+import { guidanceFor } from '../lib/guidance.js';
+import { Ghost } from './Ghost.js';
+
+const EXAMPLE = 'github.com/owner/repo';
 
 /** The input stays on screen on every page, so a failed autopsy never costs the user their place (Requirement 8.4). */
 export function SearchForm({ initial = '', compact = false }: { initial?: string; compact?: boolean }) {
@@ -24,7 +28,7 @@ export function SearchForm({ initial = '', compact = false }: { initial?: string
   return (
     <form onSubmit={submit} noValidate className="w-full" aria-label="Start an autopsy">
       <label htmlFor={id} className={compact ? 'sr-only' : 'mb-1 block text-sm font-medium text-bone'}>
-        GitHub repository
+        Public GitHub npm repository
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -34,7 +38,7 @@ export function SearchForm({ initial = '', compact = false }: { initial?: string
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          placeholder="github.com/owner/repo"
+          placeholder={EXAMPLE}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           aria-invalid={error !== null}
@@ -46,9 +50,16 @@ export function SearchForm({ initial = '', compact = false }: { initial?: string
         </button>
       </div>
       {error !== null && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-bone">
-          {error}
-        </p>
+        <div role="alert" id={`${id}-error`} className="mt-3 flex items-start gap-3 rounded-sm border border-candle bg-fog p-3">
+          {compact && <Ghost />}
+          <div className="min-w-0">
+            <p className="font-display text-xl text-bone">{guidanceFor('invalid_repo').headline}</p>
+            <p className="mt-1 text-sm text-bone">{error}</p>
+            <p className="mt-1 text-sm text-mist">
+              Valid example: <code className="font-mono text-bone">{EXAMPLE}</code>
+            </p>
+          </div>
+        </div>
       )}
     </form>
   );

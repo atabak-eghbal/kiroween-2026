@@ -1,5 +1,6 @@
 import type { Autopsy, Finding, FindingKind, ResolvedDep, Severity, Verdict } from '../../core/types.js';
 import { BadgeSnippet } from '../kit/BadgeSnippet.js';
+import { KitDownload } from '../kit/KitDownload.js';
 import { KitPanel } from '../kit/KitPanel.js';
 import { KIND_LABEL, SEVERITY_LABEL, UNKNOWN_LABEL, formatAge, formatDate, pluralize } from '../lib/format.js';
 
@@ -41,6 +42,9 @@ function VerdictStamp({ verdict }: { verdict: Verdict }) {
   );
 }
 
+/** Findings plus age penalty before the floor at 0, so a score of 0 can show how far past zero the repository fell. */
+const rawDeductions = (autopsy: Autopsy): number => autopsy.findings.reduce((sum, f) => sum + f.deduction, 0) + autopsy.agePenalty;
+
 function ScoreBreakdown({ autopsy }: { autopsy: Autopsy }) {
   const byKind = new Map<FindingKind, { count: number; points: number }>();
   for (const f of autopsy.findings) {
@@ -68,7 +72,7 @@ function ScoreBreakdown({ autopsy }: { autopsy: Autopsy }) {
         </tr>
         <tr className="border-t-2 border-ink font-semibold">
           <th scope="row" className="py-1 pr-2 text-left">
-            Revivability score
+            Revivability heuristic
           </th>
           <td className="py-1 text-right font-mono">{autopsy.score}</td>
         </tr>
@@ -142,7 +146,7 @@ function DependencyTable({ autopsy }: { autopsy: Autopsy }) {
         Dependencies at the time of death
       </h2>
       <p className="mt-1 text-sm text-ink-soft">
-        Each range resolved to the highest version published on or before {formatDate(autopsy.timeOfDeath)}.
+        Each range resolved to the highest version published on or before {formatDate(autopsy.timeOfDeath)}. Versions are estimated from publish dates.
       </p>
       {autopsy.truncated !== null && (
         <p className="mt-2 rounded-sm border border-ink/40 bg-paper p-2 text-sm" role="note">
@@ -156,7 +160,9 @@ function DependencyTable({ autopsy }: { autopsy: Autopsy }) {
           <tr className="border-b-2 border-ink text-xs uppercase tracking-wide text-ink-soft">
             <th scope="col" className="py-1 pr-3 font-semibold">Package</th>
             <th scope="col" className="py-1 pr-3 font-semibold">Declared</th>
-            <th scope="col" className="py-1 pr-3 font-semibold">At death</th>
+            <th scope="col" className="py-1 pr-3 font-semibold">
+              At death <span className="block font-normal normal-case tracking-normal">estimated from publish dates</span>
+            </th>
             <th scope="col" className="py-1 font-semibold">Notes</th>
           </tr>
         </thead>
@@ -167,7 +173,7 @@ function DependencyTable({ autopsy }: { autopsy: Autopsy }) {
                 {dep.name} <span className="font-sans text-xs text-ink-soft">{dep.kind === 'prod' ? 'prod' : 'dev'}</span>
               </td>
               <td data-label="Declared" className="py-1 pr-3 font-mono">{dep.range === '' ? '(empty)' : dep.range}</td>
-              <td data-label="At death" className="py-1 pr-3 font-mono">
+              <td data-label="At death (estimated from publish dates)" className="py-1 pr-3 font-mono">
                 {dep.status === 'resolved' && dep.version !== undefined ? dep.version : <span className="font-sans text-ink-soft">{dep.status}</span>}
               </td>
               <td data-label="Notes" className="py-1">{depNote(dep)}</td>
@@ -247,14 +253,18 @@ export function Certificate({ autopsy, recorded = false }: { autopsy: Autopsy; r
           </div>
 
           <div className="mt-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft">Revivability score</p>
+            <KitDownload key={`kit-top:${repo.owner}/${repo.name}`} autopsy={autopsy} label="Download the Kiro revival kit" />
+          </div>
+
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft">Revivability heuristic</p>
             <p className="font-display text-5xl leading-none">
               {autopsy.score}
               <span className="font-sans text-lg text-ink-soft"> / 100</span>
             </p>
             <div
               role="meter"
-              aria-label="Revivability score"
+              aria-label="Revivability heuristic"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={autopsy.score}
@@ -262,7 +272,12 @@ export function Certificate({ autopsy, recorded = false }: { autopsy: Autopsy; r
             >
               <div className="h-full bg-ink" style={{ width: `${autopsy.score}%` }} />
             </div>
-            <p className="mt-1 text-sm text-ink-soft">Higher means easier to revive.</p>
+            <p className="mt-1 text-sm text-ink-soft">Higher means fewer known problems were found.</p>
+            <p className="text-sm text-ink-soft">
+              {autopsy.score === 0
+                ? `Deductions add up to −${rawDeductions(autopsy)}, so the heuristic stops at 0.`
+                : 'The heuristic never drops below 0.'}
+            </p>
             {autopsy.unknownSections.length > 0 && (
               <p role="note" className="mt-3 rounded-sm border-2 border-ink p-2 text-sm">
                 Some evidence could not be fetched: {autopsy.unknownSections.map((s) => UNKNOWN_LABEL[s]).join('; ')}. The score may be optimistic.

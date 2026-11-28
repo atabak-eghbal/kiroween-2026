@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { Certificate } from '../components/Certificate.js';
 import { Ghost } from '../components/Ghost.js';
 import { Layout } from '../components/Layout.js';
+import { ProofStrip } from '../components/ProofStrip.js';
 import { Resurrections } from '../components/Resurrections.js';
 import { SearchForm } from '../components/SearchForm.js';
 import { SNAPSHOTS, featuredSnapshot } from '../snapshots.js';
@@ -26,18 +27,16 @@ export default function Landing() {
     <Layout>
       <section className="py-6 sm:py-10" aria-labelledby="hero-title">
         <h1 id="hero-title" className="max-w-3xl font-display text-4xl leading-tight sm:text-6xl">
-          Raise an abandoned repository from the dead.
+          Inherited an abandoned npm dependency?
         </h1>
-        <p className="mt-3 max-w-2xl text-lg text-mist">
-          Paste a GitHub repository. Séance reads the public evidence, issues a death certificate with a revivability score, and
-          every cause of death links to its source.
-        </p>
-        <div className="mt-6 flex max-w-3xl items-end gap-4">
-          <div className="min-w-0 flex-1">
+        <p className="mt-3 max-w-2xl text-lg text-mist">Séance performs an autopsy from public data, then hands Kiro a revival plan.</p>
+        <div className="mt-6 flex max-w-3xl flex-col items-end gap-2 sm:flex-row sm:items-end sm:gap-4">
+          <div className="w-full min-w-0 flex-1">
             <SearchForm />
           </div>
-          <Ghost className="hidden sm:block" />
+          <Ghost />
         </div>
+        <ProofStrip />
       </section>
 
       {shown !== undefined && (
