@@ -1,0 +1,51 @@
+# Requirements: revival
+
+## Introduction
+Revival of `mysqljs/mysql`, derived from a Séance autopsy. Time of death: 2022-03-13T21:21:01.000Z. Verdict: Dead, revivability score 63/100. Evidence fetched at 2026-11-28T19:57:15.228Z.
+
+Each requirement below covers one kind of finding and cites the findings it covers.
+
+## Requirement 1: No dependency is deprecated
+**User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL NOT depend on the deprecated package `eslint`, and WHEN a replacement is installed, THE SYSTEM SHALL pass the tests.
+
+#### Findings
+- `deprecated-dependency:eslint` (major): eslint@7.32.0 is deprecated.
+  - Evidence: eslint@7.32.0 deprecation message: This version is no longer supported. Please see https://eslint.org/version-support for other options. (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
+
+_Findings: deprecated-dependency:eslint_
+
+## Requirement 2: Dependencies are on their latest major version
+**User story:** As a maintainer, I want current dependencies, so that upgrades stay small.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL use the latest major version of `eslint` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+2. THE SYSTEM SHALL use the latest major version of `bignumber.js` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+3. THE SYSTEM SHALL use the latest major version of `readable-stream` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+
+#### Findings
+- `majors-behind:eslint` (major): eslint is 3 major versions behind (7.32.0 at death, 10.16.0 now).
+  - Evidence: Version at time of death: 7.32.0 (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
+  - Evidence: Latest version: 10.16.0 (npm registry, https://www.npmjs.com/package/eslint/v/10.16.0)
+- `majors-behind:bignumber.js` (minor): bignumber.js is 2 major versions behind (9.0.2 at death, 11.1.5 now).
+  - Evidence: Version at time of death: 9.0.2 (npm registry, https://www.npmjs.com/package/bignumber.js/v/9.0.2)
+  - Evidence: Latest version: 11.1.5 (npm registry, https://www.npmjs.com/package/bignumber.js/v/11.1.5)
+- `majors-behind:readable-stream` (minor): readable-stream is 2 major versions behind (2.3.7 at death, 4.8.0 now).
+  - Evidence: Version at time of death: 2.3.7 (npm registry, https://www.npmjs.com/package/readable-stream/v/2.3.7)
+  - Evidence: Latest version: 4.8.0 (npm registry, https://www.npmjs.com/package/readable-stream/v/4.8.0)
+
+_Findings: majors-behind:eslint, majors-behind:bignumber.js, majors-behind:readable-stream_
+
+## Requirement 3: The repository commits a lockfile
+**User story:** As a maintainer, I want a committed lockfile, so that installs are reproducible.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL commit a lockfile at the repository root.
+
+#### Findings
+- `no-lockfile:repo` (minor): No lockfile is committed, so installs resolve to whatever is newest today.
+  - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/mysqljs/mysql/tree/dc9c152a87ec51a1f647447268917243d2eab1fd)
+
+_Findings: no-lockfile:repo_

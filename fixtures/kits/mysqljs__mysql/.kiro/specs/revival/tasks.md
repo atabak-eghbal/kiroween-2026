@@ -1,0 +1,42 @@
+# Implementation plan: revival
+
+Run the tasks in order and follow `.kiro/steering/revival-policy.md`.
+
+- [ ] 1. Replace deprecated dependency `eslint`
+  - npm deprecation message: "This version is no longer supported. Please see https://eslint.org/version-support for other options."
+  - No replacement is suggested for this package. Choose a maintained replacement per the revival policy, and record the choice and its reason in `.kiro/specs/revival/design.md` before changing code.
+  - Evidence: eslint@7.32.0 deprecation message: This version is no longer supported. Please see https://eslint.org/version-support for other options. (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 1_
+  - _Findings: deprecated-dependency:eslint_
+- [ ] 2. Upgrade `bignumber.js` to the latest major version
+  - Upgrade `bignumber.js` from `9.0.2` to `11.1.5`, reading the changelog of every major version in between.
+  - Upgrade this one dependency only.
+  - Evidence: Version at time of death: 9.0.2 (npm registry, https://www.npmjs.com/package/bignumber.js/v/9.0.2)
+  - Evidence: Latest version: 11.1.5 (npm registry, https://www.npmjs.com/package/bignumber.js/v/11.1.5)
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 2_
+  - _Findings: majors-behind:bignumber.js_
+- [ ] 3. Upgrade `readable-stream` to the latest major version
+  - Upgrade `readable-stream` from `2.3.7` to `4.8.0`, reading the changelog of every major version in between.
+  - Upgrade this one dependency only.
+  - Evidence: Version at time of death: 2.3.7 (npm registry, https://www.npmjs.com/package/readable-stream/v/2.3.7)
+  - Evidence: Latest version: 4.8.0 (npm registry, https://www.npmjs.com/package/readable-stream/v/4.8.0)
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 2_
+  - _Findings: majors-behind:readable-stream_
+- [ ] 4. Upgrade `eslint` to the latest major version
+  - Upgrade `eslint` from `7.32.0` to `10.16.0`, reading the changelog of every major version in between.
+  - Upgrade this one dependency only.
+  - If `eslint` was already replaced by an earlier task, mark this task done without changes.
+  - Evidence: Version at time of death: 7.32.0 (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
+  - Evidence: Latest version: 10.16.0 (npm registry, https://www.npmjs.com/package/eslint/v/10.16.0)
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 2_
+  - _Findings: majors-behind:eslint_
+- [ ] 5. Add and commit `package-lock.json`
+  - Run `npm install --no-audit --no-fund` and commit the generated `package-lock.json`.
+  - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/mysqljs/mysql/tree/dc9c152a87ec51a1f647447268917243d2eab1fd)
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 3_
+  - _Findings: no-lockfile:repo_

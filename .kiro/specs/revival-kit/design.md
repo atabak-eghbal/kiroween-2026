@@ -29,7 +29,11 @@ src/core/
     replacements.ts          curated replacement table
     render-spec.ts           requirements.md, design.md, tasks.md text
     render-steering.ts       revival-policy.md
-    render-hooks.ts          *.kiro.hook files and agents/revival.json
+    render-hooks.ts          .kiro/hooks/*.json files (current v1 format)
+    hook-schema.ts           zod schema of a hook file (used by tests)
+    package-manager.ts       detectPackageManager(treePaths), install/test commands
+    options.ts               TARGET_NODE_LTS, resolveOptions
+    types.ts                 Kit, KitOptions, RevivalTask, Availability
     paths.ts                 isSafeKitPath
 src/web/kit/                 zip.ts (fflate), KitPanel.tsx (button, how-to panel, confirmation), BadgeSnippet.tsx
 ```
@@ -39,9 +43,11 @@ src/web/kit/                 zip.ts (fflate), KitPanel.tsx (button, how-to panel
 ```ts
 type Kit = Readonly<Record<string, string>>;            // kit path -> UTF-8 text; keys are inserted in sorted order
 
+type PackageManager = 'npm' | 'pnpm' | 'yarn';
 type KitOptions = {
-  targetNode: number;                                   // supported Node.js LTS major for the bump and CI; default TARGET_NODE_LTS (24)
+  targetNode?: number;                                  // Node.js LTS major for the bump and CI; defaults to TARGET_NODE_LTS (24)
   replacements?: Record<string, Replacement>;           // defaults to the curated table
+  treePaths?: readonly string[];                        // repository file paths (evidence.tree.paths); absent => npm
 };
 type Replacement = { to: string; hint: string };        // e.g. { to: 'sass', hint: 'Same API for most projects; replace require("node-sass") with require("sass").' }
 
@@ -53,8 +59,20 @@ type Availability =
   | { status: 'ready' }
   | { status: 'needs-confirmation'; unknown: UnknownSection[] };
 ```
-`TARGET_NODE_LTS` is a constant in the core, not read from the clock or the network (the core is pure). The API
-and UI pass nothing, so the kit always uses the constant. Bumping it is a code change that regenerates every kit.
+`TARGET_NODE_LTS` is a constant (24) in the core, not read from the clock or the network (the core is pure). It stays
+a constant by decision: the API and UI pass nothing, so the kit always uses it, and bumping it is a code change that
+regenerates every kit and the expected kits in `fixtures/kits/`.
+
+**Package manager.** `detectPackageManager(treePaths)` returns `pnpm` when the root has `pnpm-lock.yaml`, else `yarn`
+when it has `yarn.lock`, else `npm` (also when `treePaths` is absent). Only root-level paths count, as in the
+`no-lockfile` detector. The commands are npm `npm install --no-audit --no-fund` / `npm test`, pnpm `pnpm install` /
+`pnpm test`, yarn `yarn install` / `yarn test`. They appear in the hooks, the policy, the generated `design.md`, every
+task's verification step and the CI task. A repository with a `no-lockfile` finding has no lockfile in its tree, so it
+is npm by construction.
+
+*Known gap:* the `Autopsy` does not carry the tree, so it cannot be the source of the paths. Callers that hold the
+evidence (the fixture script, tests) pass `evidence.tree.paths`; the browser holds only the `Autopsy` and gets npm. Closing
+the gap needs a small `packageManager` field on the `Autopsy` (an autopsy-core change), left for a later decision.
 
 ## Core modules
 - **plan.ts**: `planTasks(autopsy, options): RevivalTask[]`. Turns findings into tasks and sorts them with one
@@ -79,21 +97,22 @@ and UI pass nothing, so the kit always uses the constant. Bumping it is a code c
   - `requirements.md`: introduction (repository, time of death, verdict, score), then one requirement per present
     finding kind, numbered in group order: `no-tests`, `runtime-eol`, `missing-dependency`,
     `deprecated-dependency`, `vulnerable-dependency`, `majors-behind`, `dead-ci`, `no-lockfile`. Each has a user
-    story, EARS criteria (`WHEN ... THE SYSTEM SHALL ...`), and a line `_Findings:_` with the ids.
+    story, EARS criteria (`WHEN ... THE SYSTEM SHALL ...`), and a line `_Findings: ..._` with the ids.
     Example: `WHEN npm run test is executed, THE SYSTEM SHALL exit with code 0 and run at least one test.`
   - `design.md`: summary, Node target, replacement decisions (table entries or "to be decided by Kiro; record the
     choice here"), "Not examined" list, truncation note, verification commands.
   - `tasks.md`: `- [ ] N. Title` with indented body bullets, then
-    `_Requirements:_ R` and `_Findings:_ id, id`. Every task ends with the verification bullet
-    "Run `npm install` and `npm test`. If anything fails, stop and report; do not start the next task."
-- **render-steering.ts**: the fixed policy text; the only input is the repository name.
-- **render-hooks.ts**: builds the hook objects and serializes them with `JSON.stringify(obj, null, 2) + '\n'`.
+    `_Requirements: R_` and `_Findings: id, id_`. Every task ends with the verification bullet
+    "Run `<install>` and `<test>`. If anything fails, stop and report; do not start the next task." with the commands
+    of the detected package manager.
+- **render-steering.ts**: the fixed policy text; the only inputs are the repository name and the package manager.
+- **render-hooks.ts**: builds the hook objects for the detected package manager and serializes them with
+  `JSON.stringify(obj, null, 2) + '\n'`.
 - **availability.ts**: `kitAvailability(autopsy): Availability`; `describeUnknown(sections): string[]` using the plain
   names from Requirement 9.5. Returns `needs-confirmation` when `unknownSections.length > 0`.
 - **paths.ts**: `isSafeKitPath(path)`: starts with `.kiro/`, no empty, `.` or `..` segment, no `\`, no NUL. `buildKit`
-  asserts it for every key through a single `addFile` helper that returns a `Result` and drops nothing silently; a
-  unit test and Property 2 cover that no builder produces an unsafe path. Repository names never become path
-  segments, so user data cannot cause an escape.
+  Every kit path is a literal constant and repository or package names never become path segments, so user data
+  cannot cause an escape; a unit test and Property 2 check every produced key with `isSafeKitPath`.
 - **build-kit.ts**: calls the renderers, inserts files in sorted path order and returns the frozen `Kit`.
 - **badge.ts**: `renderBadge(score, verdict): string`, `unknownBadge(): string`, `badgeText(score, verdict)`
   (`revivability 62 · Dead`), `badgeMarkdown(origin, owner, repo)`, and `escapeXml`.
@@ -107,63 +126,61 @@ and UI pass nothing, so the kit always uses the constant. Bumping it is a code c
 | replace | `deprecated-dependency:<pkg>` | Quote the deprecation message; suggested replacement from the table, otherwise choose a maintained one and record it in `design.md`. |
 | vulnerable | `vulnerable-dependency:<pkg>` | Upgrade to the smallest version that fixes the listed advisories (IDs and links quoted); no major jump unless required. |
 | major | `majors-behind:<pkg>` | Upgrade this one dependency from the version at death to the latest, reading its changelog; skip if already replaced. |
-| ci | `dead-ci:repo` | Add `.github/workflows/ci.yml` (checkout, setup-node with the target LTS, `npm ci` or `npm install`, `npm test`); remove `.travis.yml`. |
+| ci | `dead-ci:repo` | Add `.github/workflows/ci.yml` (checkout, setup-node with the target LTS, the package manager's install, then its test command); remove `.travis.yml`. |
 | lockfile | `no-lockfile:repo` | Run `npm install`, commit `package-lock.json`. |
 All tasks also carry an evidence line for each evidence item (label, value, source URL).
 
 ## Hook file format
-Kiro IDE loads every file in `.kiro/hooks/` whose name ends in `.kiro.hook`. Each is one JSON object. Kiro CLI does
-not read these files; it reads hooks from agent configuration, so the kit also ships a CLI agent
-(`.kiro/agents/revival.json`).
+Decision (checked against the Kiro hooks documentation, kiro.dev/docs/hooks and /docs/hooks/types, and the installed
+Kiro IDE 1.5.49, which labels `.kiro/hooks/*.kiro.hook` files "Legacy hook (.kiro.hook format)" and migrates them): the
+kit writes only the current format, `.kiro/hooks/<name>.json`.
 
-IDE hook schema (the kit only uses the values listed; the IDE supports more events):
 ```ts
-type KiroHook = {
-  name: string;                       // shown in the Hooks panel
-  description: string;
-  version: '1';
-  enabled: true;
-  when:
-    | { type: 'fileEdited'; patterns: string[] }          // glob patterns, relative to the workspace root
-    | { type: 'postTaskExecution' };
-  then:
-    | { type: 'runCommand'; command: string }
-    | { type: 'askAgent'; prompt: string };
+type KiroHookFile = {
+  version: 'v1';
+  hooks: {
+    name: string;
+    description: string;                                  // documentation only
+    trigger: 'PostFileSave' | 'PostTaskExec';        // PascalCase; the kit uses only these two
+    matcher?: string;                                     // file events: regex against the file path
+    action: { type: 'command'; command: string } | { type: 'agent'; prompt: string };
+    timeout?: number;                                     // seconds, command actions only (default 60)
+  }[];
 };
 ```
-Files:
-```jsonc
-// .kiro/hooks/revival-verify-on-change.kiro.hook
-{ "name": "Revival: install and test on change",
-  "description": "Runs install and the tests after source or package.json edits.",
-  "version": "1", "enabled": true,
-  "when": { "type": "fileEdited",
-            "patterns": ["package.json", "src/**/*", "lib/**/*", "test/**/*", "tests/**/*", "index.js"] },
-  "then": { "type": "runCommand", "command": "npm install --no-audit --no-fund && npm test" } }
+Trigger names: "after a file is saved" is `PostFileSave` ("File Save" in the docs table, IDE and CLI V3);
+"after a spec task finishes" is `PostTaskExec` ("Post Task Execution", IDE and CLI V3).
 
-// .kiro/hooks/revival-verify-after-task.kiro.hook
-{ "name": "Revival: verify after each task",
-  "description": "After a spec task finishes, run install and tests; stop on failure.",
-  "version": "1", "enabled": true,
-  "when": { "type": "postTaskExecution" },
-  "then": { "type": "askAgent",
-            "prompt": "Run `npm install --no-audit --no-fund` and `npm test`. If either fails, fix the cause inside the task you just finished or stop and report. Do not start the next task until both pass." } }
-```
-The change hook does not watch the lockfile or `node_modules` (Requirement 6.6), because `npm install` rewrites the
-lockfile and would retrigger the hook. Patterns that match nothing in a given repository are harmless.
+**CLI conclusion.** The documentation says Kiro CLI V3 loads standalone `.kiro/hooks/*.json` files and lists File Save
+and Post Task Execution as supported there ("Activation: Hooks activate automatically when a session starts"). The
+`.kiro/agents/revival.json` workaround is therefore dropped; one set of files serves the IDE and CLI V3. CLI 2.x does
+not load these files and is not supported by the kit. Task 11 re-verifies this on a real install.
 
-Kiro CLI agent (`.kiro/agents/revival.json`), using the CLI's agent-config hooks:
+Files (the package manager shown is npm):
 ```jsonc
-{ "name": "revival",
-  "description": "Revives this repository by following the revival spec and policy.",
-  "prompt": "Follow .kiro/steering/revival-policy.md and execute the tasks in .kiro/specs/revival/tasks.md in order.",
-  "tools": ["*"],
-  "resources": ["file://.kiro/steering/revival-policy.md", "file://.kiro/specs/revival/**/*.md"],
-  "hooks": { "stop": [ { "command": "npm install --no-audit --no-fund && npm test" } ] } }
+// .kiro/hooks/revival-verify-on-change.json
+{ "version": "v1",
+  "hooks": [{
+    "name": "Revival: install and test on change",
+    "description": "Runs install and the tests after package.json or source files are saved.",
+    "trigger": "PostFileSave",
+    "matcher": "^(?!.*(node_modules|\\.git)/).*(\\.(js|jsx|cjs|mjs|ts|tsx)|package\\.json)$",
+    "action": { "type": "command", "command": "npm install --no-audit --no-fund && npm test" },
+    "timeout": 600 }] }
+
+// .kiro/hooks/revival-verify-after-task.json
+{ "version": "v1",
+  "hooks": [{
+    "name": "Revival: verify after each task",
+    "description": "After a spec task finishes, run install and tests; stop on failure.",
+    "trigger": "PostTaskExec",
+    "action": { "type": "agent",
+                "prompt": "Run `npm install --no-audit --no-fund` and `npm test`. If either fails, fix the cause inside the task you just finished or stop and report. Do not start the next task until both pass." } }] }
 ```
-The format claims above come from Kiro's documented hook and agent formats as the author knows them; the first
-task of the implementation re-checks them against the current docs and a real Kiro install before the schemas are
-frozen (see Open questions in the summary).
+The matcher is a regex against the saved path (anchoring and relative-versus-absolute form are not documented, so the
+pattern works for both). It never selects a lockfile (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` do not end in
+a source extension or in `package.json`), `node_modules` or `.git` (Requirement 6.6), so an install cannot retrigger
+it. A hook that fires on a repository without matching files is harmless.
 
 ## Zip and download (browser)
 - `src/web/kit/zip.ts`: `buildKitZip(kit): Promise<Uint8Array>` dynamically imports `fflate`, converts each string with
@@ -215,7 +232,7 @@ Property 2: Paths stay inside `.kiro/`. *For any* autopsy, including repository 
 `/`, `\`, unicode or very long strings, every kit path satisfies `isSafeKitPath`, and every zip entry name equals a
 kit path. **Validates: 1.4, 7.3**
 
-Property 3: Every finding is covered. *For any* autopsy, each finding id appears in the `_Findings:_` line of at least
+Property 3: Every finding is covered. *For any* autopsy, each finding id appears in the `_Findings: ..._` line of at least
 one task of the generated `tasks.md`, and in the generated `requirements.md`. **Validates: 2.2, 3.10**
 
 Property 4: Every task cites an existing finding. *For any* autopsy, each task of the generated `tasks.md` cites at
@@ -235,13 +252,14 @@ Property 7: Replacement guidance. *For any* `missing-dependency` or `deprecated-
 the table replacement when the package is in the table, and otherwise quotes the deprecation message from the
 finding's evidence (or the missing-from-registry statement). **Validates: 4.2, 4.3, 4.4**
 
-Property 8: Hook files are valid. *For any* autopsy, every `.kiro/hooks/*.kiro.hook` file parses as JSON and
-validates against the hook schema, and `.kiro/agents/revival.json` parses and has `hooks.stop` with one command;
-no file contains an unreplaced placeholder; the change hook's patterns include neither a lockfile nor `node_modules`.
-**Validates: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6**
+Property 8: Hook files are valid. *For any* autopsy and package manager, the kit has exactly two files under
+`.kiro/hooks/`, both named `*.json` (none ending in `.kiro.hook`), each parsing as JSON and validating against the hook
+schema (`version: 'v1'`, triggers `PostFileSave` and `PostTaskExec`); there is no `.kiro/agents/` file; no file
+contains an unreplaced placeholder; and the `PostFileSave` matcher matches `package.json` and source paths but no
+lockfile, `node_modules` or `.git` path. **Validates: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6**
 
-Property 9: Fixed files. *For any* autopsy, the kit contains exactly the seven files of Requirement 2.1, and the
-steering file is identical for any two autopsies of the same repository name. **Validates: 2.1, 5.1, 5.4**
+Property 9: Fixed files. *For any* autopsy, the kit contains exactly the six files of Requirement 2.1, and the steering
+file is identical for any two autopsies with the same repository name and package manager. **Validates: 2.1, 5.1, 5.4**
 
 Property 10: Availability gate. *For any* autopsy, `kitAvailability` is `ready` iff `unknownSections` is empty, and
 otherwise lists exactly those sections with their plain names. **Validates: 9.1, 9.2, 9.5**
@@ -261,12 +279,13 @@ the badge URL and certificate URL, and decoding their query and path yields the 
 **Validates: 11.1, 11.5**
 
 ## Testing strategy
-Properties 1-12 and 14 are fast-check tests in `src/core/kit/*.property.test.ts` and `src/core/badge.property.test.ts`
-(200 runs each), using a new `autopsyArbitrary` in `src/core/test-arbitraries.ts` that builds an `Autopsy` by running
-`diagnose` on the existing evidence arbitrary (so the findings are realistic) plus an adversarial-names variant for
+Property 15 (package manager detection: pnpm over yarn over npm, npm without paths, and the detected commands appear in
+every hook, the policy and every task) **Validates: 12.1, 12.2, 12.3** is added to the kit properties. Properties 1-12, 14 and 15 are fast-check tests in `src/core/kit/*.property.test.ts` and `src/core/badge.property.test.ts`
+(200 runs each), using a new `kitInputArb` in `src/core/test-arbitraries.ts` that builds an `Autopsy` by running
+`diagnose` on the existing evidence arbitrary (so the findings are realistic) plus `hostileAutopsyArb` (adversarial names) for
 Property 2. Property 13 runs in the web test project with 50 runs. Example tests: a recorded snapshot from
 `fixtures/evidence/` rendered to a full kit and compared with a committed expected kit in `fixtures/kits/`
-(`npm run fixtures:check` is extended to compare it); the hook JSON files; the badge for each verdict; the
+(`npm run fixtures:check` is extended to compare it, passing each snapshot's `tree.paths` as `treePaths`); the hook JSON files; the badge for each verdict; the
 availability messages. Handler tests for `api/badge.ts` use the injected fake `fetch`. Component tests cover the
 confirmation flow and the copy fallback. A manual check, noted in the tasks, opens a generated kit in Kiro IDE and
-Kiro CLI to confirm the hooks load. No test hits the network.
+Kiro CLI V3 to confirm the hooks load. No test hits the network.

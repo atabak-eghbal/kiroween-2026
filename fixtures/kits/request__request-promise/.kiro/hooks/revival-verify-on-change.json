@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Revival: install and test on change",
+      "description": "Runs install and the tests after package.json or source files are saved.",
+      "trigger": "PostFileSave",
+      "matcher": "^(?!.*(node_modules|\\.git)/).*(\\.(js|jsx|cjs|mjs|ts|tsx)|package\\.json)$",
+      "action": {
+        "type": "command",
+        "command": "npm install --no-audit --no-fund && npm test"
+      },
+      "timeout": 600
+    }
+  ]
+}

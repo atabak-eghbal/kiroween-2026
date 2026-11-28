@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Revival: verify after each task",
+      "description": "After a spec task finishes, run install and tests; stop on failure.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "Run `npm install --no-audit --no-fund` and `npm test`. If either fails, fix the cause inside the task you just finished or stop and report. Do not start the next task until both pass."
+      }
+    }
+  ]
+}

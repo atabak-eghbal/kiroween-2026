@@ -36,8 +36,8 @@ it and trust it.
 #### Acceptance criteria
 1. THE SYSTEM SHALL include these files in every kit:
    `.kiro/specs/revival/requirements.md`, `.kiro/specs/revival/design.md`, `.kiro/specs/revival/tasks.md`,
-   `.kiro/steering/revival-policy.md`, `.kiro/hooks/revival-verify-on-change.kiro.hook`,
-   `.kiro/hooks/revival-verify-after-task.kiro.hook` and `.kiro/agents/revival.json`.
+   `.kiro/steering/revival-policy.md`, `.kiro/hooks/revival-verify-on-change.json` and
+   `.kiro/hooks/revival-verify-after-task.json`.
 2. THE SYSTEM SHALL write the generated `requirements.md` in the same format as the autopsy-core spec: numbered
    requirements, each with a user story and EARS acceptance criteria. It SHALL derive one requirement for each
    finding kind that is present in the autopsy, and SHALL cite in each requirement the ids of the findings it covers.
@@ -77,16 +77,18 @@ every step is justified and low risk.
    development dependencies, each by package name. Each such task SHALL upgrade exactly one dependency across the
    major versions in question.
 7. WHEN the autopsy has a `dead-ci` finding, THE SYSTEM SHALL emit a group (f) task that adds a GitHub Actions
-   workflow running install and tests on the supported Node.js LTS and removes `.travis.yml`.
+   workflow running install and tests, with the detected package manager (Requirement 12), on the supported Node.js
+   LTS and removes `.travis.yml`.
 8. WHEN the autopsy has a `no-lockfile` finding, THE SYSTEM SHALL emit a group (g) task that creates and commits a
    `package-lock.json`.
-9. THE SYSTEM SHALL cite in every generated task the id of the finding that caused it (`_Findings:_`) and the
-   generated requirement it satisfies (`_Requirements:_`), and SHALL NOT emit a task that cites no finding.
+9. THE SYSTEM SHALL cite in every generated task the id of the finding that caused it (a `_Findings: ..._` line) and
+   the generated requirement it satisfies (a `_Requirements: ..._` line), and SHALL NOT emit a task that cites no
+   finding.
 10. THE SYSTEM SHALL cover every finding of the autopsy with at least one task.
 11. WHEN a dependency has both a replacement task (group c) and a `majors-behind` task, THE SYSTEM SHALL tell Kiro in
     the group (e) task to mark it done without changes if the dependency was already replaced.
-12. THE SYSTEM SHALL end each task with its own verification step: install and run the tests, and stop and report
-    when they fail instead of continuing.
+12. THE SYSTEM SHALL end each task with its own verification step: install and run the tests with the detected
+    package manager (Requirement 12), and stop and report when they fail instead of continuing.
 
 ## Requirement 4: Replacement table
 **User story:** As a user, I want known-dead packages replaced with known-good ones, so that Kiro does not guess.
@@ -114,27 +116,31 @@ reviewable.
 2. THE SYSTEM SHALL state in the policy: one major upgrade per task; keep the public API unchanged (exports,
    CLI flags, documented options); the tests must pass after each task; prefer maintained replacements over
    re-implementing; do not touch files unrelated to the task; stop and report on a failing test.
-3. THE SYSTEM SHALL name the repository and the verification commands (`npm install`, `npm test`) in the policy.
+3. THE SYSTEM SHALL name the repository and the verification commands (install and test, for the detected package
+   manager) in the policy.
 4. THE SYSTEM SHALL NOT include anything in the steering that depends on the findings, so the policy is the same
-   for every repository except for its name.
+   for every repository with the same name and package manager.
 
 ## Requirement 6: Verification hooks
 **User story:** As a user, I want Kiro to run install and tests automatically, so that a broken change is caught at
 once.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL write the IDE hooks as JSON files named `*.kiro.hook` under `.kiro/hooks/`, using the schema in
-   the design (`name`, `description`, `version`, `enabled`, `when`, `then`).
-2. THE SYSTEM SHALL provide a hook on the `fileEdited` event, for `package.json` and source files, that runs
-   `npm install --no-audit --no-fund && npm test`.
-3. THE SYSTEM SHALL provide a hook on the `postTaskExecution` event that asks the agent to run install and tests and
-   to stop and report when they fail.
-4. THE SYSTEM SHALL write `.kiro/agents/revival.json`, a Kiro CLI agent whose `stop` hook runs the same command, so
-   the CLI user gets the same verification.
+1. THE SYSTEM SHALL write hooks only in the current Kiro hook format: JSON files named `<name>.json` under
+   `.kiro/hooks/`, each with top-level `"version": "v1"` and a `hooks` array whose items have `name`, `description`,
+   `trigger` and `action`, and optionally `matcher` and `timeout` (schema in the design). THE SYSTEM SHALL NOT write
+   `*.kiro.hook` files, which Kiro IDE labels a legacy format.
+2. THE SYSTEM SHALL provide a hook on the `PostFileSave` trigger, with a `matcher` that selects `package.json` and
+   source files, whose command action installs and runs the tests with the detected package manager (for npm:
+   `npm install --no-audit --no-fund && npm test`).
+3. THE SYSTEM SHALL provide a hook on the `PostTaskExec` trigger whose agent action asks the agent to run
+   install and tests with the detected package manager and to stop and report when they fail.
+4. THE SYSTEM SHALL NOT ship a `.kiro/agents/` file: Kiro CLI V3 loads the same `.kiro/hooks/*.json` files, so one
+   set of hooks serves the IDE and the CLI (conclusion and sources in the design).
 5. THE SYSTEM SHALL produce hook files that parse as JSON and validate against the hook schema in the design, with
    no placeholders left.
-6. THE SYSTEM SHALL NOT make the change hook watch lockfiles or `node_modules`, so that `npm install` cannot
-   trigger it again.
+6. THE SYSTEM SHALL NOT let the `PostFileSave` matcher select lockfiles, `node_modules` or `.git`, so that an install
+   cannot trigger the hook again.
 
 ## Requirement 7: Download in the browser
 **User story:** As a user, I want a one-click download of the kit, so that I can start the revival right away.
@@ -214,3 +220,18 @@ part of the evidence.
 4. WHEN the certificate is a recorded snapshot, THE SYSTEM SHALL NOT load the preview, since the endpoint would run
    a new autopsy and the page must work with no network calls; it SHALL still show the snippet.
 5. THE SYSTEM SHALL build the snippet with the owner and repository as the autopsy reports them, URL-encoded.
+
+## Requirement 12: Package manager detection
+**User story:** As a user of a pnpm or Yarn repository, I want the kit to use my package manager, so that Kiro does not
+create a second lockfile.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL detect the package manager from the repository file paths given in the kit options
+   (`treePaths`, the autopsy evidence's tree): a root-level `pnpm-lock.yaml` means pnpm, otherwise a root-level
+   `yarn.lock` means yarn, otherwise npm.
+2. WHEN no tree paths are given (the `Autopsy` itself does not carry the tree), THE SYSTEM SHALL use npm.
+3. THE SYSTEM SHALL use the detected package manager's install and test commands in the hooks, the policy, the
+   generated `design.md` and every task's verification step and CI step: npm `npm install --no-audit --no-fund` and
+   `npm test`; pnpm `pnpm install` and `pnpm test`; yarn `yarn install` and `yarn test`.
+4. THE SYSTEM SHALL keep the Node.js LTS target a constant of the core (`TARGET_NODE_LTS`, 24), changed only by a code
+   change, so that kits stay deterministic and need no clock or network.

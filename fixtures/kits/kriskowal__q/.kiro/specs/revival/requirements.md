@@ -1,0 +1,86 @@
+# Requirements: revival
+
+## Introduction
+Revival of `kriskowal/q`, derived from a Séance autopsy. Time of death: 2021-09-15T14:47:43.000Z. Verdict: Long dead, revivability score 43/100. Evidence fetched at 2026-11-28T19:57:29.601Z.
+
+Each requirement below covers one kind of finding and cites the findings it covers.
+
+## Requirement 1: No dependency is deprecated
+**User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL NOT depend on the deprecated package `jasmine-node`, and WHEN a replacement is installed, THE SYSTEM SHALL pass the tests.
+
+#### Findings
+- `deprecated-dependency:jasmine-node` (major): jasmine-node@1.11.0 is deprecated.
+  - Evidence: jasmine-node@1.11.0 deprecation message: jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/1.11.0)
+
+_Findings: deprecated-dependency:jasmine-node_
+
+## Requirement 2: No dependency has a known vulnerability
+**User story:** As a maintainer, I want dependencies without known advisories, so that users are not exposed to them.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL use a version of `grunt` that none of the listed advisories affects, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+
+#### Findings
+- `vulnerable-dependency:grunt` (major): grunt@0.4.5 has 3 known vulnerabilities.
+  - Evidence: GHSA-j383-35pm-c5h4 (moderate): GHSA-j383-35pm-c5h4: Path Traversal in Grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-j383-35pm-c5h4)
+  - Evidence: GHSA-m5pj-vjjf-4m3h (high): GHSA-m5pj-vjjf-4m3h: Arbitrary Code Execution in grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-m5pj-vjjf-4m3h)
+  - Evidence: GHSA-rm36-94g8-835r (high): GHSA-rm36-94g8-835r: Race Condition in Grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-rm36-94g8-835r)
+
+_Findings: vulnerable-dependency:grunt_
+
+## Requirement 3: Dependencies are on their latest major version
+**User story:** As a maintainer, I want current dependencies, so that upgrades stay small.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL use the latest major version of `grunt-contrib-uglify` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+2. THE SYSTEM SHALL use the latest major version of `grunt` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+3. THE SYSTEM SHALL use the latest major version of `grunt-cli` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+4. THE SYSTEM SHALL use the latest major version of `jasmine-node` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+5. THE SYSTEM SHALL use the latest major version of `promises-aplus-tests` unless it was replaced, and WHEN it is upgraded, THE SYSTEM SHALL pass the tests.
+
+#### Findings
+- `majors-behind:grunt-contrib-uglify` (major): grunt-contrib-uglify is 5 major versions behind (0.9.2 at death, 5.2.2 now).
+  - Evidence: Version at time of death: 0.9.2 (npm registry, https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2)
+  - Evidence: Latest version: 5.2.2 (npm registry, https://www.npmjs.com/package/grunt-contrib-uglify/v/5.2.2)
+- `majors-behind:grunt` (minor): grunt is 1 major version behind (0.4.5 at death, 1.6.3 now).
+  - Evidence: Version at time of death: 0.4.5 (npm registry, https://www.npmjs.com/package/grunt/v/0.4.5)
+  - Evidence: Latest version: 1.6.3 (npm registry, https://www.npmjs.com/package/grunt/v/1.6.3)
+- `majors-behind:grunt-cli` (minor): grunt-cli is 1 major version behind (0.1.13 at death, 1.5.0 now).
+  - Evidence: Version at time of death: 0.1.13 (npm registry, https://www.npmjs.com/package/grunt-cli/v/0.1.13)
+  - Evidence: Latest version: 1.5.0 (npm registry, https://www.npmjs.com/package/grunt-cli/v/1.5.0)
+- `majors-behind:jasmine-node` (minor): jasmine-node is 2 major versions behind (1.11.0 at death, 3.0.0 now).
+  - Evidence: Version at time of death: 1.11.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/1.11.0)
+  - Evidence: Latest version: 3.0.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/3.0.0)
+- `majors-behind:promises-aplus-tests` (minor): promises-aplus-tests is 1 major version behind (1.3.2 at death, 2.1.2 now).
+  - Evidence: Version at time of death: 1.3.2 (npm registry, https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2)
+  - Evidence: Latest version: 2.1.2 (npm registry, https://www.npmjs.com/package/promises-aplus-tests/v/2.1.2)
+
+_Findings: majors-behind:grunt-contrib-uglify, majors-behind:grunt, majors-behind:grunt-cli, majors-behind:jasmine-node, majors-behind:promises-aplus-tests_
+
+## Requirement 4: Continuous integration runs on a live service
+**User story:** As a maintainer, I want CI that runs, so that every push is verified.
+
+#### Acceptance criteria
+1. WHEN a commit is pushed, THE SYSTEM SHALL run install and `npm test` in GitHub Actions on Node.js 24.
+2. THE SYSTEM SHALL NOT keep `.travis.yml`.
+
+#### Findings
+- `dead-ci:repo` (minor): CI runs on Travis CI only, and travis-ci.org shut down in 2021.
+  - Evidence: CI configuration: .travis.yml present, no .github/workflows/ files (GitHub, https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/.travis.yml)
+
+_Findings: dead-ci:repo_
+
+## Requirement 5: The repository commits a lockfile
+**User story:** As a maintainer, I want a committed lockfile, so that installs are reproducible.
+
+#### Acceptance criteria
+1. THE SYSTEM SHALL commit a lockfile at the repository root.
+
+#### Findings
+- `no-lockfile:repo` (minor): No lockfile is committed, so installs resolve to whatever is newest today.
+  - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/kriskowal/q/tree/d180f4a0b22499607ac750b56766c8829d6bff43)
+
+_Findings: no-lockfile:repo_

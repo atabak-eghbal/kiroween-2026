@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import * as semver from 'semver';
-import { FINDING_KINDS, type Advisory, type Evidence, type Finding, type NodeCycle, type PackageFacts } from './types.js';
+import { diagnose } from './diagnose.js';
+import type { KitOptions } from './kit/types.js';
+import { FINDING_KINDS, type Advisory, type Autopsy, type Evidence, type Finding, type NodeCycle, type PackageFacts } from './types.js';
 
 const OWNER_CHARS = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'];
 const REPO_CHARS = [...OWNER_CHARS, '.', '_'];
@@ -224,3 +226,61 @@ export const findingArb: fc.Arbitrary<Finding> = fc
     evidence: [{ label: 'x', value: 'y', source: 'GitHub', url: 'https://github.com/octo/dead-repo' }],
     deduction: 0,
   }));
+
+// ---- Revival kit inputs (kit properties) ----
+
+const REPLACEMENT_POOL = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', '@scope/golf', 'hotel'];
+const KIT_NOW = new Date('2026-06-01T00:00:00.000Z');
+
+export type KitInput = { autopsy: Autopsy; options: KitOptions };
+
+/** A realistic autopsy (through `diagnose`) with the tree paths of its evidence and a random replacement table. */
+export const kitInputArb: fc.Arbitrary<KitInput> = fc
+  .tuple(evidenceArb, fc.subarray(REPLACEMENT_POOL), fc.option(fc.constantFrom(18, 20, 22, 24), { nil: undefined }))
+  .map(([evidence, replaced, targetNode]) => ({
+    autopsy: diagnose(evidence, KIT_NOW),
+    options: {
+      treePaths: evidence.tree.paths,
+      replacements: Object.fromEntries(replaced.map((name) => [name, { to: `\`new-${name}\``, hint: `Swap ${name} for new-${name}.` }])),
+      ...(targetNode === undefined ? {} : { targetNode }),
+    },
+  }));
+
+/** Names that try to break paths, Markdown lines and code spans. */
+export const hostileNameArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom(
+    '..',
+    '../../etc/passwd',
+    'a/b',
+    'a\\b',
+    '.kiro/../x',
+    'nul\u0000byte',
+    'ghost 👻 é',
+    'line1\nline2',
+    'cr\r\nlf',
+    'tick`s`',
+    '| pipe |',
+    '- [ ] 9. fake task',
+    '_Findings: x_',
+    '"quoted"',
+  ),
+  fc.string({ maxLength: 20 }),
+  fc.string({ minLength: 200, maxLength: 300 }),
+);
+
+/** A realistic autopsy whose repository and package names are replaced by hostile strings. */
+export const hostileAutopsyArb: fc.Arbitrary<Autopsy> = fc.tuple(kitInputArb, hostileNameArb, hostileNameArb, hostileNameArb).map(([{ autopsy }, owner, name, pkg]) => ({
+  ...autopsy,
+  repo: { ...autopsy.repo, owner, name },
+  dependencies: autopsy.dependencies.map((d) => ({ ...d, name: `${pkg}-${d.name}` })),
+  findings: autopsy.findings.map((f) => {
+    const renamed = f.package === undefined ? undefined : `${pkg}-${f.package}`;
+    return {
+      ...f,
+      ...(renamed === undefined ? {} : { package: renamed }),
+      id: renamed === undefined ? f.id : `${f.kind}:${renamed}`,
+      title: `${pkg} ${f.title}`,
+      evidence: f.evidence.map((e) => ({ ...e, label: `${pkg} ${e.label}`, value: `${pkg}\n${e.value}` })),
+    };
+  }),
+}));

@@ -1,13 +1,13 @@
 // Usage: npm run record -- owner/repo [--http]
 // Writes fixtures/evidence/<owner>__<repo>.json (every fetched fact plus the fetch time) and the expected autopsy in
-// fixtures/expected/. With --http it also stores the raw HTTP exchanges in fixtures/http/ for the fetcher tests.
+// fixtures/expected/ and its revival kit in fixtures/kits/. With --http it also stores the raw HTTP exchanges in fixtures/http/ for the fetcher tests.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRepoRef } from '../src/core/repo-ref.js';
 import { collect } from '../src/sources/collect.js';
 import { recordingFetch } from '../src/sources/http-fixture.js';
 import type { HttpFixture, RecordedExchange } from '../src/sources/http-fixture.js';
-import { EVIDENCE_DIR, EXPECTED_DIR, HTTP_DIR, expectedAutopsy, fixtureName, toJson } from './fixture-files.js';
+import { EVIDENCE_DIR, EXPECTED_DIR, HTTP_DIR, expectedAutopsy, expectedKit, fixtureName, toJson, writeKitDir } from './fixture-files.js';
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
@@ -53,6 +53,7 @@ async function main(): Promise<number> {
   }
   for (const dir of [EVIDENCE_DIR, EXPECTED_DIR, ...(withHttp ? [HTTP_DIR] : [])]) mkdirSync(dir, { recursive: true });
   for (const [path, text] of files) writeFileSync(path, text);
+  writeKitDir(name, expectedKit(evidence));
   const autopsy = expectedAutopsy(evidence);
   console.log(`Recorded ${name}: score ${autopsy.score} (${autopsy.verdict}), ${autopsy.findings.length} findings`);
   return 0;

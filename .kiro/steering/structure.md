@@ -16,18 +16,23 @@ src/
     findings/           One file per finding kind (eol-runtime.ts, deprecated-dep.ts, ...)
     score.ts            Revivability score and verdict bands
     diagnose.ts         Evidence -> Autopsy
+    kit/                Revival kit generator (pure): plan, render-spec/steering/hooks, build-kit
+    badge.ts            Revivability badge SVG
   sources/              Evidence fetchers (injected fetch, zod-validated)
     github.ts
     npm.ts
     osv.ts
     endoflife.ts
     collect.ts          Gathers all evidence for one repository
+  handlers/             HTTP handler logic called by api/ (kept out of api/ so tests are not deployed)
   web/                  React app
     routes/             Landing, certificate (/r/:owner/:repo), not found
     components/
     styles/
 fixtures/
   evidence/             Recorded evidence snapshots (<owner>__<repo>.json)
+  expected/             Expected autopsies for fixtures:check
+  kits/                 Expected revival kits for fixtures:check
   http/                 Recorded raw HTTP responses for source tests
 scripts/
   record-evidence.ts    Records an evidence snapshot for a repository

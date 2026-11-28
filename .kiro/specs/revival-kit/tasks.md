@@ -1,57 +1,66 @@
 # Implementation plan: revival-kit
 
-- [ ] 1. Verify formats and add the dependency
-  - Re-check the Kiro IDE `.kiro.hook` schema and the Kiro CLI agent `hooks` format against the current Kiro docs;
-    fix `design.md` if they differ. Add `fflate` with `npm install fflate`.
-  - Update `structure.md` with the new folders (`src/core/kit/`, `src/core/badge.ts`, `api/badge.ts`, `src/web/kit/`,
-    `fixtures/kits/`).
-  - _Requirements: 6.1, 6.4, 7.2_
+- [x] 1. Verify formats and add the dependency
+  - [x] 1.1 Hook format: current v1 JSON in `.kiro/hooks/<name>.json`, triggers `PostFileSave` and `PostTaskExec`,
+    no `.kiro/agents/` file (decision and sources are in `design.md`).
+    - _Requirements: 6.1, 6.4_
+  - [x] 1.2 Add `fflate` with `npm install fflate`.
+    - _Requirements: 7.2_
+  - [x] 1.3 Update `structure.md` with the new folders (`src/core/kit/`, `src/core/badge.ts`, `api/badge.ts`,
+    `src/web/kit/`, `fixtures/kits/`). Not done in the first pass: the instructions for that pass said not to edit
+    steering files, so the user applies it.
+    - _Requirements: 1.1_
 
-- [ ] 2. Kit scaffolding and paths
-  - [ ] 2.1 `src/core/kit/paths.ts` (`isSafeKitPath`) and the `Kit`, `KitOptions`, `RevivalTask` types.
+- [x] 2. Kit scaffolding and paths
+  - [x] 2.1 `src/core/kit/paths.ts` (`isSafeKitPath`) and the `Kit`, `KitOptions`, `RevivalTask` types.
     - _Requirements: 1.1, 1.4_
-  - [ ] 2.2 `autopsyArbitrary` (realistic, through `diagnose`) and an adversarial-names variant in
+  - [x] 2.2 `kitInputArb` (realistic, through `diagnose`, with tree paths and a random replacement table) and `hostileAutopsyArb` (adversarial names) in
     `src/core/test-arbitraries.ts`.
     - _Requirements: 1.2_
+  - [x] 2.3 `src/core/kit/package-manager.ts` (`detectPackageManager`, install/test commands) and
+    `src/core/kit/options.ts` (`TARGET_NODE_LTS`, `resolveOptions`); example tests and Property 15.
+    - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-- [ ] 3. Task planning
-  - [ ] 3.1 `src/core/kit/replacements.ts` with the four curated entries.
+- [x] 3. Task planning
+  - [x] 3.1 `src/core/kit/replacements.ts` with the four curated entries.
     - _Requirements: 4.1, 4.5_
-  - [ ] 3.2 `src/core/kit/plan.ts`: one task per finding, composite sort key, numbering, requirement numbers.
+  - [x] 3.2 `src/core/kit/plan.ts`: one task per finding, composite sort key, numbering, requirement numbers.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11_
-  - [ ] 3.3 Property tests for Properties 4, 5 and 6; example tests per group, including a repository that has every
+  - [x] 3.3 Property tests for Properties 4, 5 and 6; example tests per group, including a repository that has every
     finding kind and one with no findings.
     - _Requirements: 3.1-3.10, 2.5_
 
-- [ ] 4. Renderers
-  - [ ] 4.1 `render-spec.ts`: `requirements.md`, `design.md`, `tasks.md` (evidence lines, "Not examined", truncation
+- [x] 4. Renderers
+  - [x] 4.1 `render-spec.ts`: `requirements.md`, `design.md`, `tasks.md` (evidence lines, "Not examined", truncation
     note, verification step in every task, replacement guidance).
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.12, 4.2, 4.3, 4.4_
-  - [ ] 4.2 `render-steering.ts` with the revival policy.
+  - [x] 4.2 `render-steering.ts` with the revival policy.
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
-  - [ ] 4.3 `render-hooks.ts`: two IDE hooks and the CLI agent; zod schema for the hook files used in tests.
+  - [x] 4.3 `render-hooks.ts`: two hooks in the v1 JSON format (`PostFileSave`, `PostTaskExec`) for the detected
+    package manager; `hook-schema.ts` (zod) for the hook files used in tests.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
-  - [ ] 4.4 Property tests for Properties 3, 7 and 8; example test for each hook file's exact JSON.
+  - [x] 4.4 Property tests for Properties 3, 7 and 8; example test for each hook file's exact JSON.
     - _Requirements: 2.2, 3.9, 3.10, 4.2-4.4, 6.1-6.6_
 
-- [ ] 5. `buildKit`
-  - [ ] 5.1 `src/core/kit/build-kit.ts`: assemble, sort paths, LF endings and trailing newline, frozen result.
+- [x] 5. `buildKit`
+  - [x] 5.1 `src/core/kit/build-kit.ts`: assemble, sort paths, LF endings and trailing newline, frozen result.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 2.1_
-  - [ ] 5.2 Property tests for Properties 1, 2 and 9.
+  - [x] 5.2 Property tests for Properties 1, 2 and 9.
     - _Requirements: 1.2, 1.3, 1.4, 1.6, 2.1, 5.1, 5.4_
-  - [ ] 5.3 Availability: `kitAvailability` and `describeUnknown`; property test for Property 10.
+  - [x] 5.3 Availability: `kitAvailability` and `describeUnknown`; property test for Property 10.
     - _Requirements: 9.1, 9.2, 9.5_
 
-- [ ] 6. Badge core
-  - [ ] 6.1 `src/core/badge.ts`: `renderBadge`, `unknownBadge`, `badgeText`, `badgeMarkdown`, `escapeXml`; colour contrast
+- [x] 6. Badge core
+  - [x] 6.1 `src/core/badge.ts`: `renderBadge`, `unknownBadge`, `badgeText`, `badgeMarkdown`, `escapeXml`; colour contrast
     test for the four verdict colours.
     - _Requirements: 10.2, 10.3, 10.6, 11.1, 11.5_
-  - [ ] 6.2 Property tests for Properties 11, 12 and 14.
+  - [x] 6.2 Property tests for Properties 11, 12 and 14.
     - _Requirements: 10.2, 10.3, 10.6, 11.1, 11.5_
 
-- [ ] 7. Checkpoint: all core tests green, `npm run typecheck` and `npm run lint` clean. Generate the kit for each
+- [x] 7. Checkpoint: all core tests green, `npm run typecheck` and `npm run lint` clean. Generate the kit for each
   recorded snapshot and store it in `fixtures/kits/`; extend `fixtures:check` to compare. Ask the user to read one
-  generated `tasks.md` and the hook files, and to confirm the task order and wording before continuing.
+  generated `tasks.md` and the hook files, and to confirm the task order and wording before continuing (the review
+  is still pending; implementation stops here until it happens).
   - _Requirements: 1.2, 2.1-2.8, 3.1-3.12_
 
 - [ ] 8. Badge API
@@ -87,8 +96,8 @@
 
 - [ ] 11. Manual end-to-end check
   - Generate a kit for one recorded snapshot, unzip it into a copy of that repository, open it in Kiro IDE and Kiro CLI,
-    confirm the hooks load and the `revival` spec lists its tasks in the expected order. Record any format
-    difference in `design.md`.
+    confirm the hooks load (CLI V3 for the CLI) and the `revival` spec lists its tasks in the expected order. Record
+    any format difference in `design.md`.
   - _Requirements: 6.1, 6.4, 8.1_
 
 - [ ] 12. Deploy
