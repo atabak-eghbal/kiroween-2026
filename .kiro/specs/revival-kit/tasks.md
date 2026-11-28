@@ -1,0 +1,97 @@
+# Implementation plan: revival-kit
+
+- [ ] 1. Verify formats and add the dependency
+  - Re-check the Kiro IDE `.kiro.hook` schema and the Kiro CLI agent `hooks` format against the current Kiro docs;
+    fix `design.md` if they differ. Add `fflate` with `npm install fflate`.
+  - Update `structure.md` with the new folders (`src/core/kit/`, `src/core/badge.ts`, `api/badge.ts`, `src/web/kit/`,
+    `fixtures/kits/`).
+  - _Requirements: 6.1, 6.4, 7.2_
+
+- [ ] 2. Kit scaffolding and paths
+  - [ ] 2.1 `src/core/kit/paths.ts` (`isSafeKitPath`) and the `Kit`, `KitOptions`, `RevivalTask` types.
+    - _Requirements: 1.1, 1.4_
+  - [ ] 2.2 `autopsyArbitrary` (realistic, through `diagnose`) and an adversarial-names variant in
+    `src/core/test-arbitraries.ts`.
+    - _Requirements: 1.2_
+
+- [ ] 3. Task planning
+  - [ ] 3.1 `src/core/kit/replacements.ts` with the four curated entries.
+    - _Requirements: 4.1, 4.5_
+  - [ ] 3.2 `src/core/kit/plan.ts`: one task per finding, composite sort key, numbering, requirement numbers.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11_
+  - [ ] 3.3 Property tests for Properties 4, 5 and 6; example tests per group, including a repository that has every
+    finding kind and one with no findings.
+    - _Requirements: 3.1-3.10, 2.5_
+
+- [ ] 4. Renderers
+  - [ ] 4.1 `render-spec.ts`: `requirements.md`, `design.md`, `tasks.md` (evidence lines, "Not examined", truncation
+    note, verification step in every task, replacement guidance).
+    - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.12, 4.2, 4.3, 4.4_
+  - [ ] 4.2 `render-steering.ts` with the revival policy.
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [ ] 4.3 `render-hooks.ts`: two IDE hooks and the CLI agent; zod schema for the hook files used in tests.
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
+  - [ ] 4.4 Property tests for Properties 3, 7 and 8; example test for each hook file's exact JSON.
+    - _Requirements: 2.2, 3.9, 3.10, 4.2-4.4, 6.1-6.6_
+
+- [ ] 5. `buildKit`
+  - [ ] 5.1 `src/core/kit/build-kit.ts`: assemble, sort paths, LF endings and trailing newline, frozen result.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 2.1_
+  - [ ] 5.2 Property tests for Properties 1, 2 and 9.
+    - _Requirements: 1.2, 1.3, 1.4, 1.6, 2.1, 5.1, 5.4_
+  - [ ] 5.3 Availability: `kitAvailability` and `describeUnknown`; property test for Property 10.
+    - _Requirements: 9.1, 9.2, 9.5_
+
+- [ ] 6. Badge core
+  - [ ] 6.1 `src/core/badge.ts`: `renderBadge`, `unknownBadge`, `badgeText`, `badgeMarkdown`, `escapeXml`; colour contrast
+    test for the four verdict colours.
+    - _Requirements: 10.2, 10.3, 10.6, 11.1, 11.5_
+  - [ ] 6.2 Property tests for Properties 11, 12 and 14.
+    - _Requirements: 10.2, 10.3, 10.6, 11.1, 11.5_
+
+- [ ] 7. Checkpoint: all core tests green, `npm run typecheck` and `npm run lint` clean. Generate the kit for each
+  recorded snapshot and store it in `fixtures/kits/`; extend `fixtures:check` to compare. Ask the user to read one
+  generated `tasks.md` and the hook files, and to confirm the task order and wording before continuing.
+  - _Requirements: 1.2, 2.1-2.8, 3.1-3.12_
+
+- [ ] 8. Badge API
+  - [ ] 8.1 `api/badge.ts`: validate, collect, diagnose, render; headers and the grey badge for every error row. `.js`
+    import specifiers.
+    - _Requirements: 10.1, 10.4, 10.5, 10.7_
+  - [ ] 8.2 Handler tests with an injected fake `fetch` for success, invalid `repo`, private repository, no
+    `package.json`, GitHub failure and partial autopsy; assert headers and status codes.
+    - _Requirements: 10.1-10.7_
+
+- [ ] 9. Zip and download
+  - [ ] 9.1 `src/web/kit/zip.ts` with dynamic `fflate` import, fixed mtime and sorted entries; `downloadKit`.
+    - _Requirements: 7.1, 7.2, 7.3, 7.4_
+  - [ ] 9.2 Property test for Property 13 and a determinism check of the zip bytes (Property 1).
+    - _Requirements: 7.3, 7.4_
+
+- [ ] 10. Certificate UI
+  - [ ] 10.1 `KitPanel`: "Download revival kit" button, "How to use it with Kiro" panel with the task count, tokens from
+    `design-system.md`, keyboard focus ring.
+    - _Requirements: 7.1, 7.7, 8.1, 8.2, 8.3_
+  - [ ] 10.2 Unknown-section confirmation and the zip-failure message in the "headline, sentence, next action" style; optional
+    spirit-guide ghost pointing at the button, still under reduced motion.
+    - _Requirements: 7.6, 9.1, 9.2, 9.3, 9.4, 9.6_
+  - [ ] 10.3 `BadgeSnippet`: Markdown snippet, Copy button with live-region feedback and the blocked-clipboard fallback,
+    badge preview for live certificates only.
+    - _Requirements: 11.1, 11.2, 11.3, 11.4_
+  - [ ] 10.4 Mount both on the certificate and on the landing page's recorded certificate; check 1440, 1280 and 400 px, keyboard
+    navigation and reduced motion.
+    - _Requirements: 7.5, 8.4_
+  - [ ] 10.5 Component tests: download calls the builder, confirmation appears for an autopsy with unknown sections and
+    "Cancel" builds nothing, copy fallback.
+    - _Requirements: 7.1, 9.2, 9.3, 11.3_
+
+- [ ] 11. Manual end-to-end check
+  - Generate a kit for one recorded snapshot, unzip it into a copy of that repository, open it in Kiro IDE and Kiro CLI,
+    confirm the hooks load and the `revival` spec lists its tasks in the expected order. Record any format
+    difference in `design.md`.
+  - _Requirements: 6.1, 6.4, 8.1_
+
+- [ ] 12. Deploy
+  - Push to `main`, check `/api/badge?repo=...` on the public URL (headers, image renders inside a README preview), and
+    one kit download on the live certificate.
+  - _Requirements: 7.1, 10.1, 10.4_
