@@ -84,13 +84,19 @@ day it died, so that the diagnosis reflects the code as it was, not today's regi
 judge how hard a revival will be.
 
 #### Acceptance criteria
-1. WHEN the declared Node.js target (from `engines.node`, `.nvmrc` or the `node_js` list in `.travis.yml`) maps to a
-   release cycle whose end-of-life date is on or before the autopsy date, THE SYSTEM SHALL report a `runtime-eol`
-   finding. WHEN the declared target is below Node.js 4 (Node.js 0.x and io.js 1-3), which endoflife.date does not
-   list and which reached end of life by 2016, THE SYSTEM SHALL report a `runtime-eol` finding without a cycle
-   lookup, even when the endoflife.date data is unknown. Its evidence SHALL name the declared target and link
-   `https://endoflife.date/nodejs`. An `engines.node` range that allows every version (`*`, `>=0`) declares no
-   target.
+1. WHEN the declared Node.js target excludes every currently supported Node.js release line, THE SYSTEM SHALL report a
+   `runtime-eol` finding. The target excludes them when `engines.node` is a range that no supported release cycle
+   satisfies, or `.nvmrc` pins an end-of-life version, or every `node_js` entry of `.travis.yml` is end of life.
+   Versions below Node.js 4 (Node.js 0.x and io.js 1-3) count as end of life: endoflife.date does not list them and
+   they reached end of life by 2016, so they need no cycle lookup, and an `engines.node` range that allows no version
+   from Node.js 4 on is reported even when the endoflife.date data is unknown. The evidence SHALL name the declared
+   target and link `https://endoflife.date/nodejs`. An `engines.node` range that allows every version (`*`, `>=0`)
+   declares no target.
+   1a. WHEN `engines.node` allows at least one supported release line but its minimum version is end of life (for
+   example `>=0.6.0`), THE SYSTEM SHALL report a minor `obsolete-node-floor` finding instead, with one plain sentence
+   ("The declared minimum, Node 0.6, reached end of life long ago; current Node still satisfies the range.") and
+   evidence naming the declared range and linking `https://endoflife.date/nodejs`. `runtime-eol` and
+   `obsolete-node-floor` SHALL NOT both be reported.
 2. WHEN an era-resolved version is deprecated, THE SYSTEM SHALL report a `deprecated-dependency` finding that
    quotes the deprecation message; WHEN the package's latest version is also deprecated, the finding SHALL be
    critical, otherwise major.
@@ -111,8 +117,8 @@ judge how hard a revival will be.
     comparing kind and package name by plain code-unit order.
 11. THE SYSTEM SHALL assign severities as follows: `runtime-eol` major; `missing-dependency` critical;
     `deprecated-dependency` per criterion 2; `majors-behind` per criterion 4; `vulnerable-dependency` critical for
-    a critical advisory, minor when every advisory is low, otherwise major; `dead-ci`, `no-lockfile` and `no-tests`
-    minor.
+    a critical advisory, minor when every advisory is low, otherwise major; `obsolete-node-floor`, `dead-ci`,
+    `no-lockfile` and `no-tests` minor.
 12. WHEN the file tree is truncated, THE SYSTEM SHALL NOT report `dead-ci` or `no-lockfile`, and SHALL list the
     tree as an unknown section.
 13. THE SYSTEM SHALL report in the autopsy the package manager of the repository as `packageManager`

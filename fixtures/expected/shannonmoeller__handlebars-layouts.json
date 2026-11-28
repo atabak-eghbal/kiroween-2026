@@ -493,27 +493,6 @@
       "deduction": 0
     },
     {
-      "id": "runtime-eol:repo",
-      "kind": "runtime-eol",
-      "severity": "major",
-      "title": "Node.js 0.10, the version this repository targets, reached end of life by 2016.",
-      "evidence": [
-        {
-          "label": "Declared in engines.node",
-          "value": ">= 0.10",
-          "source": "GitHub",
-          "url": "https://github.com/shannonmoeller/handlebars-layouts/blob/50b533b0c02b47d57a6ee4f81531c9e52213b10c/package.json"
-        },
-        {
-          "label": "Node.js 0.10 end of life",
-          "value": "Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later",
-          "source": "endoflife.date",
-          "url": "https://endoflife.date/nodejs"
-        }
-      ],
-      "deduction": 8
-    },
-    {
       "id": "vulnerable-dependency:express",
       "kind": "vulnerable-dependency",
       "severity": "major",
@@ -763,6 +742,27 @@
           "value": "package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json",
           "source": "GitHub",
           "url": "https://github.com/shannonmoeller/handlebars-layouts/tree/50b533b0c02b47d57a6ee4f81531c9e52213b10c"
+        }
+      ],
+      "deduction": 3
+    },
+    {
+      "id": "obsolete-node-floor:repo",
+      "kind": "obsolete-node-floor",
+      "severity": "minor",
+      "title": "The declared minimum, Node 0.10, reached end of life long ago; current Node still satisfies the range.",
+      "evidence": [
+        {
+          "label": "Declared in engines.node",
+          "value": ">= 0.10",
+          "source": "GitHub",
+          "url": "https://github.com/shannonmoeller/handlebars-layouts/blob/50b533b0c02b47d57a6ee4f81531c9e52213b10c/package.json"
+        },
+        {
+          "label": "Node 0.10 end of life",
+          "value": "Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later",
+          "source": "endoflife.date",
+          "url": "https://endoflife.date/nodejs"
         }
       ],
       "deduction": 3

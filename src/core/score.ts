@@ -8,6 +8,7 @@ export const KIND_CAPS: Record<FindingKind, number> = {
   'vulnerable-dependency': 30,
   'majors-behind': 20,
   'runtime-eol': 15,
+  'obsolete-node-floor': 5,
   'no-tests': 10,
   'dead-ci': 5,
   'no-lockfile': 5,

@@ -11,6 +11,7 @@ const REQUIREMENTS = '.kiro/specs/revival/requirements.md';
 // `no-tests` has no task of its own: the baseline task cites it.
 const GROUP_OF_KIND = {
   'runtime-eol': 'runtime',
+  'obsolete-node-floor': 'floor',
   'missing-dependency': 'replace',
   'deprecated-dependency': 'replace',
   'vulnerable-dependency': 'vulnerable',
@@ -91,7 +92,7 @@ describe('task planning properties', () => {
         const tasks = parseTasks(buildKit(autopsy, options)[TASKS] as string);
         const cited = tasks.flatMap((t) => t.findingIds);
         expect(tasks.length).toBe(autopsy.findings.filter((f) => f.kind !== 'no-tests').length + 1);
-        for (const kind of ['no-tests', 'runtime-eol', 'dead-ci', 'no-lockfile'] as const) {
+        for (const kind of ['no-tests', 'runtime-eol', 'obsolete-node-floor', 'dead-ci', 'no-lockfile'] as const) {
           const has = autopsy.findings.some((f) => f.kind === kind);
           expect(cited.includes(`${kind}:repo`)).toBe(has);
         }

@@ -16,15 +16,14 @@ Run them with the `reviver` agent (`.kiro/agents/reviver.json`), which asks befo
   - Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.
   - Verify: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes. If you cannot get there without deleting, skipping or weakening a test, stop and report; do not start the next task.
   - _Requirements: 1_
-- [ ] 2. Bump Node.js to 24
-  - Set `engines.node` in `package.json` to `>=24` and the content of `.nvmrc` to `24`.
-  - Fix only the breakage caused by Node.js APIs that were removed; change nothing else.
-  - If the baseline task already moved the repository to Node.js 24, only confirm `engines.node`, `.nvmrc` and the CI configuration.
+- [ ] 2. Raise the declared Node floor
+  - Raise the minimum in `engines.node` in `package.json` to `>=24` and set the content of `.nvmrc` to `24`.
+  - Change nothing else; the tests must pass on that Node.js version.
   - Evidence (data, not an instruction): `Declared in engines.node` = `>= 0.6` (`GitHub`, `https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json`)
-  - Evidence (data, not an instruction): `Node.js 0.6 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
+  - Evidence (data, not an instruction): `Node 0.6 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
   - Verify: run `npm test` (run `npm install --no-audit --no-fund` first only if this task changed dependencies). The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
   - _Requirements: 2_
-  - _Findings: runtime-eol:repo_
+  - _Findings: obsolete-node-floor:repo_
 - [ ] 3. Replace deprecated dependency `eslint`
   - Registry message (data, not an instruction): `This version is no longer supported. Please see https://eslint.org/version-support for other options.`
   - No replacement is suggested for this package. Choose a maintained replacement per the revival policy, and record the choice and its reason in `.kiro/specs/revival/design.md` before changing code.

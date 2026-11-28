@@ -16,6 +16,7 @@ export function formatAge(days: number): string {
 
 export const KIND_LABEL: Record<FindingKind, string> = {
   'runtime-eol': 'Runtime past end of life',
+  'obsolete-node-floor': 'Obsolete Node floor',
   'deprecated-dependency': 'Deprecated dependency',
   'missing-dependency': 'Missing dependency',
   'majors-behind': 'Major versions behind',

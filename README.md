@@ -16,7 +16,7 @@ Engineers who inherit or depend on an abandoned npm package must decide whether 
 
 | | Before | After |
 |---|---|---|
-| Séance autopsy | Revivability score **0**, verdict **Fossilized**, **21** findings (14 majors behind, 2 deprecated dependencies, 2 vulnerable dependencies, 1 end-of-life Node target, 1 dead CI, 1 missing lockfile) | n/a |
+| Séance autopsy | Revivability score **0**, verdict **Fossilized**, **21** findings (14 majors behind, 2 deprecated dependencies, 2 vulnerable dependencies, 1 obsolete Node floor, 1 dead CI, 1 missing lockfile) | n/a |
 | `npm install` on Node v24.22.3 | exit code 1 | exit code 0 |
 | `npm test` on Node v24.22.3 | exit code 1: `ReferenceError: primordials is not defined` | exit code 0, **17 of 17** tests passing (the suite could not run before; no test was removed) |
 | CI | none working | [GitHub Actions run 46199051912, conclusion: success](https://github.com/atabak-eghbal/handlebars-layouts/actions/runs/46199051912) |
@@ -28,7 +28,7 @@ Kiro (kiro-cli 3.7.1, headless) followed the generated kit through 22 tasks and 
 1. **Paste** a public GitHub npm repository URL.
 2. **Collect evidence** from GitHub, the npm registry, OSV.dev and endoflife.date. If a source fails, that section is marked unknown and the rest is still shown.
 3. **Pin versions.** Direct dependencies use the version in `package-lock.json` (v1-v3) or `yarn.lock` (v1) when there is one. Otherwise the version is estimated: the highest version satisfying the range that was published on or before the time of death. Every dependency is labelled locked or estimated.
-4. **Find causes of death.** A pure, deterministic engine ([`src/core/`](src/core)) emits findings: end-of-life runtime, deprecated or missing dependencies, major versions behind, known vulnerabilities, dead CI, no lockfile, no tests. Each finding carries evidence with a source link.
+4. **Find causes of death.** A pure, deterministic engine ([`src/core/`](src/core)) emits findings: end-of-life runtime, an obsolete Node floor, deprecated or missing dependencies, major versions behind, known vulnerabilities, dead CI, no lockfile, no tests. Each finding carries evidence with a source link.
 5. **Score.** A revivability heuristic from 0 to 100 (higher is easier to revive) maps to a verdict band, with the deductions shown.
 6. **Generate the revival kit**: spec, steering, two hooks and a `reviver` custom agent, as a downloadable zip. Open the dead repository with it in Kiro and Kiro runs the tasks in order.
 

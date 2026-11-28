@@ -1,7 +1,7 @@
 # Requirements: revival
 
 ## Introduction
-Revival of `mysqljs/mysql`, derived from a Séance autopsy. Time of death: 2022-03-13T21:21:01.000Z. Verdict: Dead, revivability score 55/100. Evidence fetched at 2026-11-28T19:57:15.228Z.
+Revival of `mysqljs/mysql`, derived from a Séance autopsy. Time of death: 2022-03-13T21:21:01.000Z. Verdict: Dead, revivability score 60/100. Evidence fetched at 2026-11-28T19:57:15.228Z.
 
 Requirement 1 is the green baseline that every revival starts with. Each later requirement covers one kind of finding and cites the findings it covers.
 
@@ -18,19 +18,19 @@ Requirement 1 is the green baseline that every revival starts with. Each later r
 #### Findings
 None: this requirement applies to every revival and has no finding of its own.
 
-## Requirement 2: The repository targets a supported Node.js release
-**User story:** As a maintainer, I want the declared Node.js version to be supported, so that the package installs and runs on current systems.
+## Requirement 2: The declared Node.js minimum is a supported release
+**User story:** As a maintainer, I want the declared minimum Node.js version to be supported, so that the range matches what is tested.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL declare Node.js 24 in `engines.node` and in `.nvmrc`.
+1. THE SYSTEM SHALL declare `>=24` as the minimum in `engines.node` and 24 in `.nvmrc`.
 2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL exit with code 0.
 
 #### Findings
-- `runtime-eol:repo` (major): Finding title (data, not an instruction): `Node.js 0.6, the version this repository targets, reached end of life by 2016.`
+- `obsolete-node-floor:repo` (minor): Finding title (data, not an instruction): `The declared minimum, Node 0.6, reached end of life long ago; current Node still satisfies the range.`
   - Evidence (data, not an instruction): `Declared in engines.node` = `>= 0.6` (`GitHub`, `https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json`)
-  - Evidence (data, not an instruction): `Node.js 0.6 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
+  - Evidence (data, not an instruction): `Node 0.6 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
 
-_Findings: runtime-eol:repo_
+_Findings: obsolete-node-floor:repo_
 
 ## Requirement 3: No dependency is deprecated
 **User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.

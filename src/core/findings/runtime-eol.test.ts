@@ -15,7 +15,8 @@ describe('runtime-eol', () => {
     const [f] = detect(e, ctxFor());
     expect(f).toMatchObject({ id: 'runtime-eol:repo', kind: 'runtime-eol', severity: 'major', deduction: 0 });
     expect(f?.title).toContain('2021-04-30');
-    expect(f?.evidence.map((i) => i.source)).toEqual(['GitHub', 'endoflife.date']);
+    expect(f?.evidence.map((i) => i.source)).toEqual(['GitHub', 'endoflife.date', 'endoflife.date']);
+    expect(f?.evidence[2]).toMatchObject({ label: 'Supported Node.js release lines', value: '24, 99' });
   });
   it('treats an end-of-life date before now as past, even this year', () => {
     expect(detect(baseEvidence({ nvmrc: '20', nodeCycles: cycles }), ctxFor())).toHaveLength(1);
@@ -36,25 +37,36 @@ describe('runtime-eol', () => {
       return { ...e, packageJson: { ...e.packageJson, engines: { node } } };
     };
 
-    it('treats >=0.6.0 (kriskowal/q) as end of life and names the declared target', () => {
-      const [f] = detect(withEngines('>=0.6.0'), ctxFor());
+    it('treats a 0.10.x range as end of life and names the declared target', () => {
+      const [f] = detect(withEngines('0.10.x'), ctxFor());
       expect(f).toMatchObject({ id: 'runtime-eol:repo', kind: 'runtime-eol', severity: 'major', deduction: 0 });
-      expect(f?.title).toContain('Node.js 0.6');
-      expect(f?.evidence[0]).toMatchObject({ label: 'Declared in engines.node', value: '>=0.6.0', source: 'GitHub' });
+      expect(f?.title).toContain('Node.js 0.10');
+      expect(f?.evidence[0]).toMatchObject({ label: 'Declared in engines.node', value: '0.10.x', source: 'GitHub' });
       expect(f?.evidence[1]).toMatchObject({ source: 'endoflife.date', url: 'https://endoflife.date/nodejs' });
+    });
+    it('does not report >=0.6.0 (kriskowal/q): current Node satisfies it, so it is only an obsolete floor', () => {
+      expect(detect(withEngines('>=0.6.0'), ctxFor())).toEqual([]);
     });
     it('covers .nvmrc and .travis.yml targets and io.js 1-3', () => {
       expect(detect(baseEvidence({ travisNodeVersions: ['0.10', '0.12'], nodeCycles: cycles }), ctxFor())).toHaveLength(1);
+      expect(detect(baseEvidence({ travisNodeVersions: ['0.10', 'node'], nodeCycles: cycles }), ctxFor())).toEqual([]);
+      expect(detect(baseEvidence({ travisNodeVersions: ['0.10', '24'], nodeCycles: cycles }), ctxFor())).toEqual([]);
       expect(detect(baseEvidence({ nvmrc: 'v0.10.48', nodeCycles: cycles }), ctxFor())).toHaveLength(1);
       expect(detect(baseEvidence({ nvmrc: '3', nodeCycles: cycles }), ctxFor())).toHaveLength(1);
       expect(detect(withEngines('^1.8'), ctxFor())).toHaveLength(1);
     });
-    it('does not need the endoflife.date data', () => {
-      expect(detect(withEngines('>=0.6.0', { nodeCycles: { unknown: true } }), ctxFor())).toHaveLength(1);
+    it('does not need the endoflife.date data when the range allows nothing from Node 4 on', () => {
+      expect(detect(withEngines('0.10.x', { nodeCycles: { unknown: true } }), ctxFor())).toHaveLength(1);
+      expect(detect(withEngines('>=0.6.0', { nodeCycles: { unknown: true } }), ctxFor())).toEqual([]);
     });
     it('stops at Node 4: the boundary uses the cycle data', () => {
-      expect(detect(withEngines('>=4', { nodeCycles: [{ cycle: '4', eol: '2018-04-30', released: '2015-09-08' }] }), ctxFor())).toHaveLength(1);
-      expect(detect(withEngines('>=4', { nodeCycles: [{ cycle: '4', eol: false, released: '2015-09-08' }] }), ctxFor())).toEqual([]);
+      const supported = { cycle: '24', eol: '2028-04-30', released: '2025-05-06' };
+      expect(detect(withEngines('4.x', { nodeCycles: [{ cycle: '4', eol: '2018-04-30', released: '2015-09-08' }, supported] }), ctxFor())).toHaveLength(1);
+      expect(detect(withEngines('4.x', { nodeCycles: [{ cycle: '4', eol: false, released: '2015-09-08' }, supported] }), ctxFor())).toEqual([]);
+    });
+    it('reports a range that excludes every supported release, such as >=10 <15', () => {
+      expect(detect(withEngines('>=10 <15'), ctxFor())).toHaveLength(1);
+      expect(detect(withEngines('>=10 <25'), ctxFor())).toEqual([]);
     });
     it('ignores an engines.node that allows every version', () => {
       for (const any of ['*', '>=0', '>=0.0.0', '']) expect(detect(withEngines(any), ctxFor())).toEqual([]);

@@ -127,6 +127,7 @@ export type Evidence = z.infer<typeof EvidenceSchema>;
 
 export const FINDING_KINDS = [
   'runtime-eol',
+  'obsolete-node-floor',
   'deprecated-dependency',
   'missing-dependency',
   'majors-behind',

@@ -10,6 +10,7 @@ import { resolveOptions } from './options.js';
 export const REQUIREMENT_ORDER: readonly FindingKind[] = [
   'no-tests',
   'runtime-eol',
+  'obsolete-node-floor',
   'missing-dependency',
   'deprecated-dependency',
   'vulnerable-dependency',
@@ -23,6 +24,7 @@ type TaskKind = Exclude<FindingKind, 'no-tests'>;
 
 const GROUP_OF: Record<TaskKind, TaskGroup> = {
   'runtime-eol': 'runtime',
+  'obsolete-node-floor': 'floor',
   'missing-dependency': 'replace',
   'deprecated-dependency': 'replace',
   'vulnerable-dependency': 'vulnerable',
@@ -30,7 +32,7 @@ const GROUP_OF: Record<TaskKind, TaskGroup> = {
   'dead-ci': 'ci',
   'no-lockfile': 'lockfile',
 };
-export const GROUP_ORDER: readonly TaskGroup[] = ['baseline', 'runtime', 'replace', 'vulnerable', 'major', 'ci', 'lockfile'];
+export const GROUP_ORDER: readonly TaskGroup[] = ['baseline', 'runtime', 'floor', 'replace', 'vulnerable', 'major', 'ci', 'lockfile'];
 const SEVERITY_RANK = { critical: 0, major: 1, minor: 2 } as const;
 
 /** Title of task 1 of every kit. */
@@ -86,6 +88,11 @@ function bodyFor(finding: Finding, options: ResolvedKitOptions, alsoReplaced: Re
         'Fix only the breakage caused by Node.js APIs that were removed; change nothing else.',
         `If the baseline task already moved the repository to Node.js ${node}, only confirm \`engines.node\`, \`.nvmrc\` and the CI configuration.`,
       ];
+    case 'obsolete-node-floor':
+      return [
+        `Raise the minimum in \`engines.node\` in \`package.json\` to \`>=${node}\` and set the content of \`.nvmrc\` to \`${node}\`.`,
+        'Change nothing else; the tests must pass on that Node.js version.',
+      ];
     case 'missing-dependency':
     case 'deprecated-dependency':
       return replacementLines(finding, options);
@@ -122,6 +129,8 @@ function titleFor(finding: Finding, options: ResolvedKitOptions): string {
       return BASELINE_TITLE;
     case 'runtime-eol':
       return `Bump Node.js to ${options.targetNode}`;
+    case 'obsolete-node-floor':
+      return 'Raise the declared Node floor';
     case 'missing-dependency':
       return `Replace missing dependency ${pkg}`;
     case 'deprecated-dependency':

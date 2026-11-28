@@ -30,6 +30,10 @@ describe('scoreFindings', () => {
     expect(r.findings.map((x) => x.deduction)).toEqual([20, 20, 0]);
     expect(r.score).toBe(60);
   });
+  it('caps obsolete-node-floor at 5 points', () => {
+    const r = scoreFindings([f('obsolete-node-floor', 'minor', 'a'), f('obsolete-node-floor', 'minor', 'b')], 0);
+    expect(r.findings.map((x) => x.deduction)).toEqual([3, 2]);
+  });
   it('caps the cap partially on the finding that crosses it', () => {
     const r = scoreFindings([f('no-lockfile', 'critical'), f('no-lockfile', 'minor')], 0);
     expect(r.findings.map((x) => x.deduction)).toEqual([5, 0]);

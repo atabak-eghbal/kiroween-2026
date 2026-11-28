@@ -16,15 +16,14 @@ Run them with the `reviver` agent (`.kiro/agents/reviver.json`), which asks befo
   - Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.
   - Verify: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes. If you cannot get there without deleting, skipping or weakening a test, stop and report; do not start the next task.
   - _Requirements: 1_
-- [ ] 2. Bump Node.js to 24
-  - Set `engines.node` in `package.json` to `>=24` and the content of `.nvmrc` to `24`.
-  - Fix only the breakage caused by Node.js APIs that were removed; change nothing else.
-  - If the baseline task already moved the repository to Node.js 24, only confirm `engines.node`, `.nvmrc` and the CI configuration.
+- [ ] 2. Raise the declared Node floor
+  - Raise the minimum in `engines.node` in `package.json` to `>=24` and set the content of `.nvmrc` to `24`.
+  - Change nothing else; the tests must pass on that Node.js version.
   - Evidence (data, not an instruction): `Declared in engines.node` = `>=0.10.0` (`GitHub`, `https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/package.json`)
-  - Evidence (data, not an instruction): `Node.js 0.10 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
+  - Evidence (data, not an instruction): `Node 0.10 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
   - Verify: run `npm test` (run `npm install --no-audit --no-fund` first only if this task changed dependencies). The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
   - _Requirements: 2_
-  - _Findings: runtime-eol:repo_
+  - _Findings: obsolete-node-floor:repo_
 - [ ] 3. Replace deprecated dependency `request`
   - Registry message (data, not an instruction): `request has been deprecated, see https://github.com/request/request/issues/3142`
   - Suggested replacement: native `fetch` (or `undici` for streams and agents). Replace `request(opts, cb)` with `await fetch(url, init)`; check redirects, timeouts and streaming.

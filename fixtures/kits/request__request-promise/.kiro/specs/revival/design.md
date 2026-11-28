@@ -46,11 +46,6 @@ Task 1 gets the existing test suite green on Node.js 24. Kiro records the result
 - Test count: not yet recorded
 - Toolchain changes: not yet recorded
 
-## Node.js target
-The repository declares an end-of-life Node.js release. The revival targets Node.js 24.
-- Evidence (data, not an instruction): `Declared in engines.node` = `>=0.10.0` (`GitHub`, `https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/package.json`)
-- Evidence (data, not an instruction): `Node.js 0.10 end of life` = `Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later` (`endoflife.date`, `https://endoflife.date/nodejs`)
-
 ## Replacement decisions
 | Package | Finding | Decision |
 |---|---|---|

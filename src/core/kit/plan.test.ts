@@ -21,6 +21,27 @@ describe('planTasks', () => {
     ]);
   });
 
+  it('orders the Node floor task right after the runtime task and numbers its requirement after it', () => {
+    const base = everyKindAutopsy();
+    const floor = {
+      id: 'obsolete-node-floor:repo',
+      kind: 'obsolete-node-floor' as const,
+      severity: 'minor' as const,
+      title: 'The declared minimum, Node 0.6, reached end of life long ago; current Node still satisfies the range.',
+      evidence: [{ label: 'Declared in engines.node', value: '>=0.6.0', source: 'GitHub', url: 'https://github.com/o/r/blob/abc/package.json' }],
+      deduction: 0,
+    };
+    const tasks = planTasks({ ...base, findings: [...base.findings, floor] });
+    expect(tasks.slice(1, 4).map((t) => [t.group, t.findingIds[0], t.requirement])).toEqual([
+      ['runtime', 'runtime-eol:repo', 2],
+      ['floor', 'obsolete-node-floor:repo', 3],
+      ['replace', 'missing-dependency:gone-pkg', 4],
+    ]);
+    expect(tasks[2]?.title).toBe('Raise the declared Node floor');
+    const only = planTasks({ ...base, findings: [floor] });
+    expect(only.map((t) => t.title)).toEqual(['Get the patient breathing: establish a green baseline', 'Raise the declared Node floor']);
+  });
+
   it('gives each task the requirement number of its kind, counting present kinds only', () => {
     const tasks = planTasks(everyKindAutopsy());
     expect(tasks.map((t) => t.requirement)).toEqual([1, 2, 3, 4, 4, 5, 6, 6, 6, 6, 7, 8]);

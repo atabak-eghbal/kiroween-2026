@@ -12,7 +12,7 @@ const ruinedEvidence = () =>
     tree: { paths: ['package.json', '.travis.yml'], truncated: false },
     packageJson: {
       name: 'old-lib',
-      engines: { node: '>=0.10' },
+      engines: { node: '0.10.x' },
       dependencies: { request: '^2.88.0', gone: '^1.0.0', 'left-pad': '^1.0.0', 'git-dep': 'github:a/b' },
       devDependencies: { mocha: '^5.0.0' },
     },

@@ -5,6 +5,7 @@ import { detect as deprecatedDependency } from './findings/deprecated-dependency
 import { detect as majorsBehind } from './findings/majors-behind.js';
 import { detect as missingDependency } from './findings/missing-dependency.js';
 import { detect as noLockfile } from './findings/no-lockfile.js';
+import { detect as obsoleteNodeFloor } from './findings/obsolete-node-floor.js';
 import { detect as noTests } from './findings/no-tests.js';
 import { detect as runtimeEol } from './findings/runtime-eol.js';
 import { detect as vulnerableDependency } from './findings/vulnerable-dependency.js';
@@ -20,6 +21,7 @@ const SEVERITY_RANK = { critical: 0, major: 1, minor: 2 } as const;
 
 const DETECTORS: ((evidence: Evidence, ctx: DetectContext) => Finding[])[] = [
   runtimeEol,
+  obsoleteNodeFloor,
   deprecatedDependency,
   missingDependency,
   majorsBehind,

@@ -51,7 +51,7 @@ type ResolvedDep = { name: string; range: string; kind: 'prod' | 'dev';
 
 type Severity = 'critical' | 'major' | 'minor';
 type Finding = { id: string;                               // stable: `${kind}:${package ?? 'repo'}`
-  kind: 'runtime-eol'|'deprecated-dependency'|'missing-dependency'|'majors-behind'|
+  kind: 'runtime-eol'|'obsolete-node-floor'|'deprecated-dependency'|'missing-dependency'|'majors-behind'|
         'vulnerable-dependency'|'dead-ci'|'no-lockfile'|'no-tests';
   severity: Severity; title: string;                       // one plain sentence
   package?: string; evidence: { label: string; value: string; source: string; url: string }[];
@@ -103,11 +103,18 @@ type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: str
 - **node-target.ts**: picks the declared Node target: the minimum version allowed by `engines.node`
   (`semver.minVersion`), else `.nvmrc`, else the lowest `.travis.yml` version; maps its major to a cycle. An
   `engines.node` whose minimum is `0.0.0` (`*`, `>=0`) allows every version and is flagged `unconstrained`: no target.
-- **findings/runtime-eol.ts**: endoflife.date lists Node.js 4 and later only, so a declared target with major below 4
-  (Node.js 0.x, io.js 1-3; all end of life by 2016) is reported as `runtime-eol` by a fixed rule
-  (`OLDEST_LISTED_NODE_MAJOR = 4`), with no cycle lookup and even when `nodeCycles` is unknown. Its evidence has the
-  declared target (file link at the last commit) and a statement with the link `https://endoflife.date/nodejs`. From
-  Node.js 4 on, the cycle data decides (the finding needs a cycle with an end-of-life date on or before now).
+- **node-target.ts** also assesses the target (`assessNodeTarget`). Supported release lines are the endoflife.date
+  cycles of Node.js 4 and later whose end of life is `false` or after now. For `engines.node`, a range that no supported
+  line satisfies (`semver.intersects(range, '<cycle>.x')`) is `runtime-eol`; a range that some supported line satisfies
+  but whose minimum is end of life is `obsolete-node-floor`. `.nvmrc` pinning an end-of-life version, or every
+  `.travis.yml` entry end of life (an alias such as `node` counts as current), is `runtime-eol`. Versions below 4
+  (`OLDEST_LISTED_NODE_MAJOR = 4`) are end of life by a fixed rule. When the cycle data is unknown, only the fixed rule
+  applies: a range that allows no version from 4 on is `runtime-eol`; everything else reports nothing.
+- **findings/runtime-eol.ts**: reports the `runtime-eol` assessment. Its evidence has the declared target (file link at
+  the last commit), an end-of-life statement linking `https://endoflife.date/nodejs`, and, when the cycle data is known,
+  the supported release lines.
+- **findings/obsolete-node-floor.ts**: reports the `obsolete-node-floor` assessment (minor): the declared range and
+  the end-of-life statement for its minimum, linking `https://endoflife.date/nodejs`.
 - **package-manager.ts**: `detectPackageManager(treePaths)`: root `pnpm-lock.yaml` is pnpm, else root `yarn.lock` is
   yarn, else npm (a truncated tree can hide a lockfile; npm is then the default). `diagnose` stores the result as
   `autopsy.packageManager`. The revival kit reads it from the autopsy, so the browser needs no tree.
@@ -118,7 +125,7 @@ type Autopsy = { engineVersion: string; repo: Evidence['repo']; timeOfDeath: str
 ## Scoring formula
 Per-finding points: critical 20, major 8, minor 3. Points are summed per kind and capped per kind:
 `missing-dependency` 40, `deprecated-dependency` 30, `vulnerable-dependency` 30, `majors-behind` 20,
-`runtime-eol` 15, `no-tests` 10, `dead-ci` 5, `no-lockfile` 5. Age penalty: 3 points per full year (365 days) since death,
+`runtime-eol` 15, `obsolete-node-floor` 5, `no-tests` 10, `dead-ci` 5, `no-lockfile` 5. Age penalty: 3 points per full year (365 days) since death,
 capped at 15; it is reported as its own line (`agePenalty`), not attached to a finding (Requirement 5.1). `score = max(0, 100 - sum(capped kind totals) - agePenalty)`. When a kind's cap is hit, the deduction
 is assigned greedily across that kind's findings in sort order (earlier findings keep full points, later ones get the
 remainder) so the displayed deductions add up exactly to the total.
@@ -132,7 +139,7 @@ Verdict bands: 75-100 Sleeping, 45-74 Dead, 15-44 Long dead, 0-14 Fossilized.
 | `deprecated-dependency` | critical if the package's latest version is also deprecated, else major |
 | `majors-behind` | minor for 1-2 majors, major for 3 or more |
 | `vulnerable-dependency` | critical if any advisory is critical; minor if every advisory is low; otherwise major |
-| `dead-ci`, `no-lockfile`, `no-tests` | minor |
+| `obsolete-node-floor`, `dead-ci`, `no-lockfile`, `no-tests` | minor |
 
 Findings are sorted by severity (critical, major, minor), then kind, then package name; kind and name compare by plain
 code-unit order (Requirement 4.10). When the tree is truncated, `dead-ci` and `no-lockfile` are not reported and
@@ -200,8 +207,13 @@ production dependencies come first, and `truncated.skipped = max(0, n - 150)`. *
 
 Property 11: Node targets below 4 are end of life. *For any* declared target below Node.js 4 (in `engines.node`,
 `.nvmrc` or `.travis.yml`), whatever the endoflife.date data, a `runtime-eol` finding exists whose evidence names the
-declared target and links `https://endoflife.date/nodejs`; for targets of 4 and later no finding appears unless the
-cycle data gives a past end-of-life date. **Validates: 4.1**
+declared target and links `https://endoflife.date/nodejs`, provided no supported release is allowed (for
+`engines.node`: the range is bounded below 4); for targets of 4 and later no finding appears unless the cycle data
+gives a past end-of-life date. **Validates: 4.1**
+
+Property 11a: Runtime and floor are exclusive. *For any* evidence, `runtime-eol` and `obsolete-node-floor` never both
+appear, and whenever `runtime-eol` appears no supported release cycle satisfies the declared target (the `engines.node`
+range, or the `.nvmrc` pin). **Validates: 4.1, 4.1a**
 
 Property 12: Package manager detection. *For any* list of tree paths, detection returns pnpm when the root has
 `pnpm-lock.yaml`, else yarn when it has `yarn.lock`, else npm, and `diagnose` reports that value as
@@ -232,6 +244,6 @@ lockfile (Yarn 2+ `__metadata`, invalid JSON, a JSON array) returns `null`. **Va
 | Any failed request (6.5) | JSON `{ "error": { "code", "message" } }`, not cached, never a 500 for a data-source failure |
 
 ## Testing strategy
-Property tests for Properties 1-14 (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests
+Property tests for Properties 1-14 and 11a (fast-check, shared arbitraries in `src/core/test-arbitraries.ts`); example tests
 per detector; fetcher tests on recorded HTTP responses in `fixtures/http/`; `npm run fixtures:check` regression over
 `fixtures/evidence/`.

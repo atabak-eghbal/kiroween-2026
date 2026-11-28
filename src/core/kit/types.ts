@@ -19,7 +19,7 @@ export type ResolvedKitOptions = {
   packageManager: PackageManager;
 };
 
-export type TaskGroup = 'baseline' | 'runtime' | 'replace' | 'vulnerable' | 'major' | 'ci' | 'lockfile';
+export type TaskGroup = 'baseline' | 'runtime' | 'floor' | 'replace' | 'vulnerable' | 'major' | 'ci' | 'lockfile';
 
 export type RevivalTask = {
   n: number;

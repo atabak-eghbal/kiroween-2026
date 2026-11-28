@@ -26,6 +26,14 @@ const KIND_TEXT: Record<FindingKind, KindText> = {
       `WHEN \`${cmd.test}\` is run on Node.js ${node}, THE SYSTEM SHALL exit with code 0.`,
     ],
   },
+  'obsolete-node-floor': {
+    title: 'The declared Node.js minimum is a supported release',
+    story: 'As a maintainer, I want the declared minimum Node.js version to be supported, so that the range matches what is tested.',
+    criteria: (cmd, node) => [
+      `THE SYSTEM SHALL declare \`>=${node}\` as the minimum in \`engines.node\` and ${node} in \`.nvmrc\`.`,
+      `WHEN \`${cmd.test}\` is run on Node.js ${node}, THE SYSTEM SHALL exit with code 0.`,
+    ],
+  },
   'missing-dependency': {
     title: 'No dependency is missing from the npm registry',
     story: 'As a maintainer, I want every dependency to be installable, so that a fresh install succeeds.',
