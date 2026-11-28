@@ -41,6 +41,10 @@ Check WCAG AA contrast for every text/background pair you introduce.
 ## Rules
 - Works at 1440, 1280 and 400 px wide with no horizontal scroll.
 - Every interactive element is keyboard reachable with a visible `--candle` focus ring.
-- Spooky wording is allowed in headings and labels ("Cause of death"), never in error explanations or numbers.
+- Spooky wording is allowed in headings and labels ("Cause of death"), never in numbers or in the explanation line.
+- **Mischief that guides**: errors get a playful headline, then one plain sentence saying what happened and a clear
+  next action (e.g. headline "This repo has crossed over… or never existed.", then "It is private or does not exist.
+  Paste a public GitHub URL."). A small spirit-guide ghost may point to the next step (for example, the revival kit
+  download). It never covers data, and its animation stops under reduced motion.
 - Every number on screen comes from the autopsy data, never hard-coded.
 - Loading state: a short séance sequence that lists sources as they respond ("Consulting the npm registry...").
