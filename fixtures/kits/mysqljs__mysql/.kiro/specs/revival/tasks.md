@@ -2,49 +2,59 @@
 
 Run the tasks in order and follow `.kiro/steering/revival-policy.md`.
 
-- [ ] 1. Bump Node.js to 24
+- [ ] 1. Get the patient breathing: establish a green baseline
+  - Goal: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and the EXISTING test suite runs and passes. Use the smallest change that works.
+  - Start by running the install and the tests as they are, and read the first error. If both already succeed, only confirm that and record the test count.
+  - You may replace a dead build or test toolchain (for example gulp or grunt test pipelines) with direct package scripts that run the same test files.
+  - You may upgrade several development tools together when they only work as a set. The one-major-upgrade rule does not apply to this task.
+  - Do not delete, skip or weaken any test. Do not change library source unless a Node.js API that was removed forces it.
+  - Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.
+  - Verify: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes. If you cannot get there without deleting, skipping or weakening a test, stop and report; do not start the next task.
+  - _Requirements: 1_
+- [ ] 2. Bump Node.js to 24
   - Set `engines.node` in `package.json` to `>=24` and the content of `.nvmrc` to `24`.
   - Fix only the breakage caused by Node.js APIs that were removed; change nothing else.
+  - If the baseline task already moved the repository to Node.js 24, only confirm `engines.node`, `.nvmrc` and the CI configuration.
   - Evidence: Declared in engines.node: >= 0.6 (GitHub, https://github.com/mysqljs/mysql/blob/dc9c152a87ec51a1f647447268917243d2eab1fd/package.json)
   - Evidence: Node.js 0.6 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 1_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 2_
   - _Findings: runtime-eol:repo_
-- [ ] 2. Replace deprecated dependency `eslint`
+- [ ] 3. Replace deprecated dependency `eslint`
   - npm deprecation message: "This version is no longer supported. Please see https://eslint.org/version-support for other options."
   - No replacement is suggested for this package. Choose a maintained replacement per the revival policy, and record the choice and its reason in `.kiro/specs/revival/design.md` before changing code.
   - Evidence: eslint@7.32.0 deprecation message: This version is no longer supported. Please see https://eslint.org/version-support for other options. (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 2_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 3_
   - _Findings: deprecated-dependency:eslint_
-- [ ] 3. Upgrade `bignumber.js` to the latest major version
+- [ ] 4. Upgrade `bignumber.js` to the latest major version
   - Upgrade `bignumber.js` from `9.0.2` to `11.1.5`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 9.0.2 (npm registry, https://www.npmjs.com/package/bignumber.js/v/9.0.2)
   - Evidence: Latest version: 11.1.5 (npm registry, https://www.npmjs.com/package/bignumber.js/v/11.1.5)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: majors-behind:bignumber.js_
-- [ ] 4. Upgrade `readable-stream` to the latest major version
+- [ ] 5. Upgrade `readable-stream` to the latest major version
   - Upgrade `readable-stream` from `2.3.7` to `4.8.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 2.3.7 (npm registry, https://www.npmjs.com/package/readable-stream/v/2.3.7)
   - Evidence: Latest version: 4.8.0 (npm registry, https://www.npmjs.com/package/readable-stream/v/4.8.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: majors-behind:readable-stream_
-- [ ] 5. Upgrade `eslint` to the latest major version
+- [ ] 6. Upgrade `eslint` to the latest major version
   - Upgrade `eslint` from `7.32.0` to `10.16.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - If `eslint` was already replaced by an earlier task, mark this task done without changes.
   - Evidence: Version at time of death: 7.32.0 (npm registry, https://www.npmjs.com/package/eslint/v/7.32.0)
   - Evidence: Latest version: 10.16.0 (npm registry, https://www.npmjs.com/package/eslint/v/10.16.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: majors-behind:eslint_
-- [ ] 6. Add and commit `package-lock.json`
+- [ ] 7. Add and commit `package-lock.json`
   - Run `npm install --no-audit --no-fund` and commit the generated `package-lock.json`.
   - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/mysqljs/mysql/tree/dc9c152a87ec51a1f647447268917243d2eab1fd)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: no-lockfile:repo_

@@ -33,7 +33,7 @@ describe('parseRepoRef properties', () => {
 
   const invalidArb = fc.oneof(
     fc.string().filter((s) => !s.includes('/')),
-    fc.tuple(fc.string({ minLength: 1 }), repoNameArb).filter(([o]) => /[^A-Za-z0-9-]/.test(o) && !o.includes('/')).map(([o, r]) => `${o}/${r}`),
+    fc.tuple(fc.string({ minLength: 1 }), repoNameArb).filter(([o]) => !/^[A-Za-z0-9-]{1,39}$/.test(o.trimStart()) && !o.includes('/')).map(([o, r]) => `${o}/${r}`),
     ownerArb.map((o) => `${o}/`),
     ownerArb.map((o) => `${o}/.`),
     ownerArb.map((o) => `${o}/..`),

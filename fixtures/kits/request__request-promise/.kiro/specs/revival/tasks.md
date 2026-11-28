@@ -2,31 +2,41 @@
 
 Run the tasks in order and follow `.kiro/steering/revival-policy.md`.
 
-- [ ] 1. Bump Node.js to 24
+- [ ] 1. Get the patient breathing: establish a green baseline
+  - Goal: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and the EXISTING test suite runs and passes. Use the smallest change that works.
+  - Start by running the install and the tests as they are, and read the first error. If both already succeed, only confirm that and record the test count.
+  - You may replace a dead build or test toolchain (for example gulp or grunt test pipelines) with direct package scripts that run the same test files.
+  - You may upgrade several development tools together when they only work as a set. The one-major-upgrade rule does not apply to this task.
+  - Do not delete, skip or weaken any test. Do not change library source unless a Node.js API that was removed forces it.
+  - Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.
+  - Verify: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes. If you cannot get there without deleting, skipping or weakening a test, stop and report; do not start the next task.
+  - _Requirements: 1_
+- [ ] 2. Bump Node.js to 24
   - Set `engines.node` in `package.json` to `>=24` and the content of `.nvmrc` to `24`.
   - Fix only the breakage caused by Node.js APIs that were removed; change nothing else.
+  - If the baseline task already moved the repository to Node.js 24, only confirm `engines.node`, `.nvmrc` and the CI configuration.
   - Evidence: Declared in engines.node: >=0.10.0 (GitHub, https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/package.json)
   - Evidence: Node.js 0.10 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 1_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 2_
   - _Findings: runtime-eol:repo_
-- [ ] 2. Replace deprecated dependency `request`
+- [ ] 3. Replace deprecated dependency `request`
   - npm deprecation message: "request has been deprecated, see https://github.com/request/request/issues/3142"
   - Suggested replacement: native `fetch` (or `undici` for streams and agents). Replace `request(opts, cb)` with `await fetch(url, init)`; check redirects, timeouts and streaming.
   - The suggestion is not certain: the tests must pass after the change, or revert it and report.
   - Evidence: request@2.88.2 deprecation message: request has been deprecated, see https://github.com/request/request/issues/3142 (npm registry, https://www.npmjs.com/package/request/v/2.88.2)
   - Evidence: request@2.88.2 (latest) deprecation message: request has been deprecated, see https://github.com/request/request/issues/3142 (npm registry, https://www.npmjs.com/package/request/v/2.88.2)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 2_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 3_
   - _Findings: deprecated-dependency:request_
-- [ ] 3. Replace deprecated dependency `rimraf`
+- [ ] 4. Replace deprecated dependency `rimraf`
   - npm deprecation message: "Rimraf versions prior to v4 are no longer supported"
   - No replacement is suggested for this package. Choose a maintained replacement per the revival policy, and record the choice and its reason in `.kiro/specs/revival/design.md` before changing code.
   - Evidence: rimraf@2.5.4 deprecation message: Rimraf versions prior to v4 are no longer supported (npm registry, https://www.npmjs.com/package/rimraf/v/2.5.4)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 2_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 3_
   - _Findings: deprecated-dependency:rimraf_
-- [ ] 4. Fix known vulnerabilities in `lodash`
+- [ ] 5. Fix known vulnerabilities in `lodash`
   - Upgrade `lodash` to the smallest version that fixes the advisories listed under Evidence.
   - Do not jump a major version unless that is the only fix; if it is, say so before changing code.
   - Evidence: GHSA-29mw-wpgm-hmr9 (moderate): GHSA-29mw-wpgm-hmr9: Regular Expression Denial of Service (ReDoS) in lodash (OSV.dev, https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9)
@@ -38,123 +48,123 @@ Run the tasks in order and follow `.kiro/steering/revival-policy.md`.
   - Evidence: GHSA-r5fr-rjxr-66jc (high): GHSA-r5fr-rjxr-66jc: lodash vulnerable to Code Injection via `_.template` imports key names (OSV.dev, https://osv.dev/vulnerability/GHSA-r5fr-rjxr-66jc)
   - Evidence: GHSA-x5rq-j2xg-h7qm (moderate): GHSA-x5rq-j2xg-h7qm: Regular Expression Denial of Service (ReDoS) in lodash (OSV.dev, https://osv.dev/vulnerability/GHSA-x5rq-j2xg-h7qm)
   - Evidence: GHSA-xxjr-mmjv-4gpg (moderate): GHSA-xxjr-mmjv-4gpg: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions (OSV.dev, https://osv.dev/vulnerability/GHSA-xxjr-mmjv-4gpg)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: vulnerable-dependency:lodash_
-- [ ] 5. Fix known vulnerabilities in `tough-cookie`
+- [ ] 6. Fix known vulnerabilities in `tough-cookie`
   - Upgrade `tough-cookie` to the smallest version that fixes the advisories listed under Evidence.
   - Do not jump a major version unless that is the only fix; if it is, say so before changing code.
   - Evidence: GHSA-72xf-g2v4-qvf3 (moderate): GHSA-72xf-g2v4-qvf3: tough-cookie Prototype Pollution vulnerability (OSV.dev, https://osv.dev/vulnerability/GHSA-72xf-g2v4-qvf3)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: vulnerable-dependency:tough-cookie_
-- [ ] 6. Fix known vulnerabilities in `body-parser`
+- [ ] 7. Fix known vulnerabilities in `body-parser`
   - Upgrade `body-parser` to the smallest version that fixes the advisories listed under Evidence.
   - Do not jump a major version unless that is the only fix; if it is, say so before changing code.
   - Evidence: GHSA-27r3-jxmh-p828 (high): GHSA-27r3-jxmh-p828: body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body (OSV.dev, https://osv.dev/vulnerability/GHSA-27r3-jxmh-p828)
   - Evidence: GHSA-qwcr-r2fm-qrc7 (high): GHSA-qwcr-r2fm-qrc7: body-parser vulnerable to denial of service when url encoding is enabled (OSV.dev, https://osv.dev/vulnerability/GHSA-qwcr-r2fm-qrc7)
   - Evidence: GHSA-v422-hmwv-36x6 (low): GHSA-v422-hmwv-36x6: body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement (OSV.dev, https://osv.dev/vulnerability/GHSA-v422-hmwv-36x6)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: vulnerable-dependency:body-parser_
-- [ ] 7. Fix known vulnerabilities in `request`
+- [ ] 8. Fix known vulnerabilities in `request`
   - Upgrade `request` to the smallest version that fixes the advisories listed under Evidence.
   - Do not jump a major version unless that is the only fix; if it is, say so before changing code.
   - Evidence: GHSA-p8p7-x288-28g6 (moderate): GHSA-p8p7-x288-28g6: Server-Side Request Forgery in Request (OSV.dev, https://osv.dev/vulnerability/GHSA-p8p7-x288-28g6)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: vulnerable-dependency:request_
-- [ ] 8. Upgrade `tough-cookie` to the latest major version
+- [ ] 9. Upgrade `tough-cookie` to the latest major version
   - Upgrade `tough-cookie` from `2.5.0` to `6.1.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 2.5.0 (npm registry, https://www.npmjs.com/package/tough-cookie/v/2.5.0)
   - Evidence: Latest version: 6.1.0 (npm registry, https://www.npmjs.com/package/tough-cookie/v/6.1.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:tough-cookie_
-- [ ] 9. Upgrade `body-parser` to the latest major version
+- [ ] 10. Upgrade `body-parser` to the latest major version
   - Upgrade `body-parser` from `1.15.2` to `2.4.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 1.15.2 (npm registry, https://www.npmjs.com/package/body-parser/v/1.15.2)
   - Evidence: Latest version: 2.4.0 (npm registry, https://www.npmjs.com/package/body-parser/v/2.4.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:body-parser_
-- [ ] 10. Upgrade `chai` to the latest major version
+- [ ] 11. Upgrade `chai` to the latest major version
   - Upgrade `chai` from `3.5.0` to `6.3.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 3.5.0 (npm registry, https://www.npmjs.com/package/chai/v/3.5.0)
   - Evidence: Latest version: 6.3.0 (npm registry, https://www.npmjs.com/package/chai/v/6.3.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:chai_
-- [ ] 11. Upgrade `chalk` to the latest major version
+- [ ] 12. Upgrade `chalk` to the latest major version
   - Upgrade `chalk` from `1.1.3` to `6.0.1`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 1.1.3 (npm registry, https://www.npmjs.com/package/chalk/v/1.1.3)
   - Evidence: Latest version: 6.0.1 (npm registry, https://www.npmjs.com/package/chalk/v/6.0.1)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:chalk_
-- [ ] 12. Upgrade `gulp` to the latest major version
+- [ ] 13. Upgrade `gulp` to the latest major version
   - Upgrade `gulp` from `3.9.1` to `5.0.1`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 3.9.1 (npm registry, https://www.npmjs.com/package/gulp/v/3.9.1)
   - Evidence: Latest version: 5.0.1 (npm registry, https://www.npmjs.com/package/gulp/v/5.0.1)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:gulp_
-- [ ] 13. Upgrade `gulp-eslint` to the latest major version
+- [ ] 14. Upgrade `gulp-eslint` to the latest major version
   - Upgrade `gulp-eslint` from `2.1.0` to `6.0.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 2.1.0 (npm registry, https://www.npmjs.com/package/gulp-eslint/v/2.1.0)
   - Evidence: Latest version: 6.0.0 (npm registry, https://www.npmjs.com/package/gulp-eslint/v/6.0.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:gulp-eslint_
-- [ ] 14. Upgrade `gulp-mocha` to the latest major version
+- [ ] 15. Upgrade `gulp-mocha` to the latest major version
   - Upgrade `gulp-mocha` from `2.2.0` to `10.0.1`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 2.2.0 (npm registry, https://www.npmjs.com/package/gulp-mocha/v/2.2.0)
   - Evidence: Latest version: 10.0.1 (npm registry, https://www.npmjs.com/package/gulp-mocha/v/10.0.1)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:gulp-mocha_
-- [ ] 15. Upgrade `publish-please` to the latest major version
+- [ ] 16. Upgrade `publish-please` to the latest major version
   - Upgrade `publish-please` from `2.1.4` to `5.5.2`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 2.1.4 (npm registry, https://www.npmjs.com/package/publish-please/v/2.1.4)
   - Evidence: Latest version: 5.5.2 (npm registry, https://www.npmjs.com/package/publish-please/v/5.5.2)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:publish-please_
-- [ ] 16. Upgrade `rimraf` to the latest major version
+- [ ] 17. Upgrade `rimraf` to the latest major version
   - Upgrade `rimraf` from `2.5.4` to `6.1.4`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - If `rimraf` was already replaced by an earlier task, mark this task done without changes.
   - Evidence: Version at time of death: 2.5.4 (npm registry, https://www.npmjs.com/package/rimraf/v/2.5.4)
   - Evidence: Latest version: 6.1.4 (npm registry, https://www.npmjs.com/package/rimraf/v/6.1.4)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:rimraf_
-- [ ] 17. Upgrade `run-sequence` to the latest major version
+- [ ] 18. Upgrade `run-sequence` to the latest major version
   - Upgrade `run-sequence` from `1.2.2` to `2.2.1`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 1.2.2 (npm registry, https://www.npmjs.com/package/run-sequence/v/1.2.2)
   - Evidence: Latest version: 2.2.1 (npm registry, https://www.npmjs.com/package/run-sequence/v/2.2.1)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:run-sequence_
-- [ ] 18. Replace Travis CI with GitHub Actions
+- [ ] 19. Replace Travis CI with GitHub Actions
   - Add `.github/workflows/ci.yml`: check out the code, set up Node.js 24 with `actions/setup-node`, run `npm install --no-audit --no-fund`, then `npm test`.
   - Remove `.travis.yml`.
   - Evidence: CI configuration: .travis.yml present, no .github/workflows/ files (GitHub, https://github.com/request/request-promise/blob/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037/.travis.yml)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 5_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 6_
   - _Findings: dead-ci:repo_
-- [ ] 19. Add and commit `package-lock.json`
+- [ ] 20. Add and commit `package-lock.json`
   - Run `npm install --no-audit --no-fund` and commit the generated `package-lock.json`.
   - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/request/request-promise/tree/4bc186dec9e32bdfe0c4944e50f7ad3e65bb7037)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 6_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 7_
   - _Findings: no-lockfile:repo_

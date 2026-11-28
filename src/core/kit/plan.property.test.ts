@@ -25,14 +25,16 @@ function findingsOf(autopsy: Autopsy, ids: string[]): Finding[] {
 }
 
 describe('task planning properties', () => {
-  // Property 4, validates 3.9: every task cites at least one existing finding and an existing requirement.
-  it('Property 4: every task cites an existing finding and requirement', () => {
+  // Property 4, validates 3.9 and 3.13: every task but the baseline cites an existing finding; all cite an existing requirement.
+  it('Property 4: every task cites an existing finding and requirement, except the baseline', () => {
     fc.assert(
       fc.property(kitInputArb, ({ autopsy, options }) => {
         const kit = buildKit(autopsy, options);
         const requirements = requirementNumbers(kit[REQUIREMENTS] as string);
-        for (const task of parseTasks(kit[TASKS] as string)) {
-          expect(task.findingIds.length).toBeGreaterThan(0);
+        const tasks = parseTasks(kit[TASKS] as string);
+        expect(tasks.filter((t) => t.findingIds.length === 0).map((t) => t.n)).toEqual([1]);
+        for (const task of tasks) {
+          if (task.n !== 1) expect(task.findingIds.length).toBeGreaterThan(0);
           for (const id of task.findingIds) expect(autopsy.findings.map((f) => f.id)).toContain(id);
           expect(task.requirements.length).toBeGreaterThan(0);
           for (const r of task.requirements) expect(requirements).toContain(r);
@@ -46,8 +48,9 @@ describe('task planning properties', () => {
   it('Property 5: task order respects the rule', () => {
     fc.assert(
       fc.property(kitInputArb, ({ autopsy, options }) => {
-        const tasks = parseTasks(buildKit(autopsy, options)[TASKS] as string);
-        expect(tasks.map((t) => t.n)).toEqual(tasks.map((_, i) => i + 1));
+        const all = parseTasks(buildKit(autopsy, options)[TASKS] as string);
+        expect(all.map((t) => t.n)).toEqual(all.map((_, i) => i + 1));
+        const tasks = all.slice(1); // task 1 is the baseline (Property 16)
         const depKind = new Map(autopsy.dependencies.map((d) => [d.name, d.kind]));
         const rows = tasks.map((t) => {
           const f = findingsOf(autopsy, t.findingIds)[0] as Finding;
@@ -75,18 +78,19 @@ describe('task planning properties', () => {
           expect(name(a) < name(b)).toBe(true);
         }
         if (autopsy.findings.some((f) => f.kind === 'no-tests')) expect(tasks[0]?.findingIds).toEqual(['no-tests:repo']);
+        expect(all[0]?.findingIds).toEqual([]);
       }),
       { numRuns: 200 },
     );
   });
 
-  // Property 6, validates 3.2 to 3.8: task presence matches findings, one task per dependency finding.
+  // Property 6, validates 3.2 to 3.8 and 3.13: task presence matches findings, one task per dependency finding.
   it('Property 6: task presence matches findings', () => {
     fc.assert(
       fc.property(kitInputArb, ({ autopsy, options }) => {
         const tasks = parseTasks(buildKit(autopsy, options)[TASKS] as string);
         const cited = tasks.flatMap((t) => t.findingIds);
-        expect(tasks.length).toBe(autopsy.findings.length);
+        expect(tasks.length).toBe(autopsy.findings.length + 1);
         for (const kind of ['no-tests', 'runtime-eol', 'dead-ci', 'no-lockfile'] as const) {
           const has = autopsy.findings.some((f) => f.kind === kind);
           expect(cited.includes(`${kind}:repo`)).toBe(has);
@@ -96,6 +100,28 @@ describe('task planning properties', () => {
         }
         // Property 3, validates 3.10: no finding is left without a task.
         for (const f of autopsy.findings) expect(cited).toContain(f.id);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  // Property 16, validates 3.13 and 5.2: the baseline task is always first and the policy exempts it from the strict rules.
+  it('Property 16: the baseline task is always first', () => {
+    fc.assert(
+      fc.property(kitInputArb, ({ autopsy, options }) => {
+        const kit = buildKit(autopsy, options);
+        const tasks = parseTasks(kit[TASKS] as string);
+        expect(tasks[0]?.title).toBe('Get the patient breathing: establish a green baseline');
+        expect(tasks[0]?.requirements).toEqual([1]);
+        expect(tasks[0]?.text).toContain('Do not delete, skip or weaken any test');
+        expect(tasks.filter((t) => t.title === tasks[0]?.title)).toHaveLength(1);
+        expect(tasks.filter((t) => !/^ {2}- _Findings: /m.test(t.text)).map((t) => t.n)).toEqual([1]);
+        expect((kit[REQUIREMENTS] as string).split('\n')).toContain('## Requirement 1: The repository has a green baseline on Node.js 24'.replace('24', String(options?.targetNode ?? 24)));
+        const policy = kit['.kiro/steering/revival-policy.md'] as string;
+        expect(policy).toContain('Until that task is done, the rules "one major');
+        expect(policy).toContain('do not apply');
+        expect(policy).toContain('both rules apply strictly');
+        expect(policy).toContain('baseline test count');
       }),
       { numRuns: 200 },
     );

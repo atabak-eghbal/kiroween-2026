@@ -27,14 +27,19 @@ const GROUP_OF: Record<FindingKind, TaskGroup> = {
   'dead-ci': 'ci',
   'no-lockfile': 'lockfile',
 };
-export const GROUP_ORDER: readonly TaskGroup[] = ['safety-net', 'runtime', 'replace', 'vulnerable', 'major', 'ci', 'lockfile'];
+export const GROUP_ORDER: readonly TaskGroup[] = ['baseline', 'safety-net', 'runtime', 'replace', 'vulnerable', 'major', 'ci', 'lockfile'];
 const SEVERITY_RANK = { critical: 0, major: 1, minor: 2 } as const;
 
-/** Requirement number of each finding kind that is present, in `REQUIREMENT_ORDER`. */
+/** Title of task 1 of every kit. */
+export const BASELINE_TITLE = 'Get the patient breathing: establish a green baseline';
+/** Requirement 1 of every generated requirements.md is the baseline; finding kinds are numbered after it. */
+export const BASELINE_REQUIREMENT = 1;
+
+/** Requirement number of each finding kind that is present, in `REQUIREMENT_ORDER`, starting after the baseline. */
 export function requirementNumbers(findings: readonly Finding[]): Map<FindingKind, number> {
   const present = new Set(findings.map((f) => f.kind));
   const numbers = new Map<FindingKind, number>();
-  for (const kind of REQUIREMENT_ORDER) if (present.has(kind)) numbers.set(kind, numbers.size + 1);
+  for (const kind of REQUIREMENT_ORDER) if (present.has(kind)) numbers.set(kind, numbers.size + BASELINE_REQUIREMENT + 1);
   return numbers;
 }
 
@@ -77,6 +82,7 @@ function bodyFor(finding: Finding, options: ResolvedKitOptions, alsoReplaced: Re
       return [
         `Set \`engines.node\` in \`package.json\` to \`>=${node}\` and the content of \`.nvmrc\` to \`${node}\`.`,
         'Fix only the breakage caused by Node.js APIs that were removed; change nothing else.',
+        `If the baseline task already moved the repository to Node.js ${node}, only confirm \`engines.node\`, \`.nvmrc\` and the CI configuration.`,
       ];
     case 'missing-dependency':
     case 'deprecated-dependency':
@@ -129,9 +135,24 @@ function titleFor(finding: Finding, options: ResolvedKitOptions): string {
   }
 }
 
+function baselineBody(options: ResolvedKitOptions, hasNoTests: boolean): string[] {
+  const cmd = commandsFor(options.packageManager);
+  const node = options.targetNode;
+  const lines = [
+    `Goal: on Node.js ${node}, a clean \`${cmd.install}\` succeeds and the EXISTING test suite runs and passes. Use the smallest change that works.`,
+    'Start by running the install and the tests as they are, and read the first error. If both already succeed, only confirm that and record the test count.',
+    'You may replace a dead build or test toolchain (for example gulp or grunt test pipelines) with direct package scripts that run the same test files.',
+    'You may upgrade several development tools together when they only work as a set. The one-major-upgrade rule does not apply to this task.',
+    'Do not delete, skip or weaken any test. Do not change library source unless a Node.js API that was removed forces it.',
+    'Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.',
+  ];
+  if (hasNoTests) lines.push('This repository has no tests (see the `no-tests` finding): a clean install is all that is required here; the next task adds the smoke test.');
+  return lines;
+}
+
 type Keyed = { finding: Finding; key: [number, number, number, number, string] };
 
-/** One task per finding, ordered by the single composite key (Requirement 3.1 to 3.6). */
+/** The baseline task, then one task per finding, ordered by the single composite key (Requirement 3.1 to 3.6, 3.13). */
 export function planTasks(autopsy: Autopsy, kitOptions?: KitOptions): RevivalTask[] {
   const options = resolveOptions(autopsy, kitOptions);
   const numbers = requirementNumbers(autopsy.findings);
@@ -162,8 +183,17 @@ export function planTasks(autopsy: Autopsy, kitOptions?: KitOptions): RevivalTas
       compareText(a.finding.id, b.finding.id),
   );
 
-  return keyed.map(({ finding }, i) => ({
-    n: i + 1,
+  const baseline: RevivalTask = {
+    n: 1,
+    group: 'baseline',
+    title: BASELINE_TITLE,
+    body: baselineBody(options, autopsy.findings.some((f) => f.kind === 'no-tests')),
+    findingIds: [],
+    evidence: [],
+    requirement: BASELINE_REQUIREMENT,
+  };
+  const findingTasks = keyed.map(({ finding }, i) => ({
+    n: i + 2,
     group: GROUP_OF[finding.kind],
     title: titleFor(finding, options),
     body: bodyFor(finding, options, replaced),
@@ -171,4 +201,5 @@ export function planTasks(autopsy: Autopsy, kitOptions?: KitOptions): RevivalTas
     evidence: finding.evidence,
     requirement: numbers.get(finding.kind) as number,
   }));
+  return [baseline, ...findingTasks];
 }

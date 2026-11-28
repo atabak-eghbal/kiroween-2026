@@ -15,6 +15,10 @@ describe('parseRepoRef', () => {
     expect(parseRepoRef(input)).toEqual({ ok: true, value: { owner: 'owner', repo: 'repo' } });
   });
 
+  it('trims leading whitespace from the bare reference " 0/a"', () => {
+    expect(parseRepoRef(' 0/a')).toEqual({ ok: true, value: { owner: '0', repo: 'a' } });
+  });
+
   it('keeps names with dots, underscores and a .js suffix', () => {
     expect(parseRepoRef('https://github.com/expressjs/express.js')).toEqual({
       ok: true,

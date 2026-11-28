@@ -24,9 +24,9 @@ describe('KitPanel', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('says so when the kit has no tasks', () => {
+  it('says so when the kit holds only the baseline task', () => {
     render(<KitPanel autopsy={emptyAutopsy()} download={okDownload()} />);
-    expect(screen.getByText('The kit has no revival tasks: no work was found.')).toBeTruthy();
+    expect(screen.getByText('The kit holds 1 revival task: the baseline. No other work was found.')).toBeTruthy();
   });
 
   it('downloads directly from the autopsy on screen when nothing is unknown', async () => {

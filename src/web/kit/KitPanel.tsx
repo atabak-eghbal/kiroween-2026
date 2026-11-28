@@ -98,7 +98,7 @@ export function KitPanel({ autopsy, download = downloadKit }: { autopsy: Autopsy
         <div className="rounded-sm border border-ink/25 bg-paper p-3">
           <h3 className="font-display text-xl">How to use it with Kiro</h3>
           <p className="mt-1 text-sm text-ink-soft">
-            {taskCount === 0 ? 'The kit has no revival tasks: no work was found.' : `The kit holds ${pluralize(taskCount, 'revival task')}.`}
+            {taskCount === 1 ? 'The kit holds 1 revival task: the baseline. No other work was found.' : `The kit holds ${pluralize(taskCount, 'revival task')}.`}
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>Unzip the file into the root of the repository. It creates a .kiro folder there and nothing else.</li>

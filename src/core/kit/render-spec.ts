@@ -2,7 +2,7 @@ import { MAX_DEPENDENCIES } from '../diagnose.js';
 import type { Autopsy, EvidenceItem, Finding, FindingKind } from '../types.js';
 import { describeUnknown } from './availability.js';
 import { commandsFor } from './package-manager.js';
-import { REQUIREMENT_ORDER, requirementNumbers } from './plan.js';
+import { BASELINE_REQUIREMENT, REQUIREMENT_ORDER, requirementNumbers } from './plan.js';
 import { lookupReplacement } from './replacements.js';
 import { code, oneLine } from './text.js';
 import type { ResolvedKitOptions, RevivalTask } from './types.js';
@@ -77,8 +77,20 @@ export function renderRequirements(autopsy: Autopsy, options: ResolvedKitOptions
     `Revival of ${code(name)}, derived from a Séance autopsy. Time of death: ${autopsy.timeOfDeath}. Verdict: ${autopsy.verdict}, revivability score ${autopsy.score}/100. Evidence fetched at ${autopsy.fetchedAt}.`,
     '',
     autopsy.findings.length === 0
-      ? 'The autopsy found no problems to fix, so there are no requirements.'
-      : 'Each requirement below covers one kind of finding and cites the findings it covers.',
+      ? 'The autopsy found no problems to fix, so the only requirement is the green baseline.'
+      : 'Requirement 1 is the green baseline that every revival starts with. Each later requirement covers one kind of finding and cites the findings it covers.',
+    '',
+    `## Requirement ${BASELINE_REQUIREMENT}: The repository has a green baseline on Node.js ${options.targetNode}`,
+    '**User story:** As a maintainer, I want the existing tests to run and pass on a current Node.js, so that every later change can be checked against them.',
+    '',
+    '#### Acceptance criteria',
+    `1. WHEN \`${cmd.install}\` is run on Node.js ${options.targetNode}, THE SYSTEM SHALL succeed.`,
+    `2. WHEN \`${cmd.test}\` is run on Node.js ${options.targetNode}, THE SYSTEM SHALL run the existing tests and exit with code 0.`,
+    '3. THE SYSTEM SHALL NOT delete, skip or weaken any existing test to reach a green baseline.',
+    '4. THE SYSTEM SHALL record the baseline test count in `.kiro/specs/revival/design.md`.',
+    '',
+    '#### Findings',
+    'None: this requirement applies to every revival and has no finding of its own.',
   ];
   for (const kind of REQUIREMENT_ORDER) {
     const n = numbers.get(kind);
@@ -115,6 +127,11 @@ export function renderDesign(autopsy: Autopsy, options: ResolvedKitOptions, task
     `- Package manager: ${options.packageManager}`,
     `- Install: \`${cmd.install}\``,
     `- Test: \`${cmd.test}\``,
+    '',
+    '## Baseline',
+    `Task 1 gets the existing test suite green on Node.js ${options.targetNode}. Kiro records the result here when that task is done; every later task keeps this test count or explains the change.`,
+    '- Test count: not yet recorded',
+    '- Toolchain changes: not yet recorded',
   ];
 
   const runtime = autopsy.findings.find((f) => f.kind === 'runtime-eol');
@@ -149,17 +166,23 @@ export function renderDesign(autopsy: Autopsy, options: ResolvedKitOptions, task
 export function renderTasks(tasks: readonly RevivalTask[], options: ResolvedKitOptions): string {
   const cmd = commandsFor(options.packageManager);
   const out = ['# Implementation plan: revival', ''];
-  if (tasks.length === 0) {
-    out.push('No revival work was found: the autopsy has no findings, so there are no tasks.');
-    return out.join('\n');
-  }
   out.push('Run the tasks in order and follow `.kiro/steering/revival-policy.md`.', '');
+  if (tasks.length <= 1) {
+    out.push('No other revival work was found: the autopsy has no findings, so the baseline task is the only task.', '');
+  }
   for (const t of tasks) {
     out.push(`- [ ] ${t.n}. ${t.title}`);
     for (const line of t.body) out.push(`  - ${oneLine(line)}`);
     for (const e of t.evidence) out.push(`  - ${evidenceLine(e)}`);
+    if (t.group === 'baseline') {
+      out.push(
+        `  - Verify: on Node.js ${options.targetNode}, a clean \`${cmd.install}\` succeeds and \`${cmd.test}\` runs the existing tests and passes. If you cannot get there without deleting, skipping or weakening a test, stop and report; do not start the next task.`,
+        `  - _Requirements: ${t.requirement}_`,
+      );
+      continue;
+    }
     out.push(
-      `  - Verify: run \`${cmd.install}\` and \`${cmd.test}\`. If anything fails, stop and report; do not start the next task.`,
+      `  - Verify: run \`${cmd.install}\` and \`${cmd.test}\`. The test count must equal the baseline test count recorded in \`.kiro/specs/revival/design.md\`, or you must explain the change. If anything fails, stop and report; do not start the next task.`,
       `  - _Requirements: ${t.requirement}_`,
       `  - _Findings: ${t.findingIds.map(oneLine).join(', ')}_`,
     );

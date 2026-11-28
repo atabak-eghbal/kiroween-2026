@@ -4,13 +4,18 @@
 - Repository: `request/request-promise` (https://github.com/request/request-promise)
 - Time of death: 2020-07-22T01:36:14.000Z (last commit on `master`)
 - Verdict: Fossilized, revivability score 0/100
-- Findings: 19; revival tasks: 19
+- Findings: 19; revival tasks: 20
 - Evidence fetched at 2026-11-28T19:56:02.655Z (engine 0.0.0)
 
 ## Verification commands
 - Package manager: npm
 - Install: `npm install --no-audit --no-fund`
 - Test: `npm test`
+
+## Baseline
+Task 1 gets the existing test suite green on Node.js 24. Kiro records the result here when that task is done; every later task keeps this test count or explains the change.
+- Test count: not yet recorded
+- Toolchain changes: not yet recorded
 
 ## Node.js target
 The repository declares an end-of-life Node.js release. The revival targets Node.js 24.

@@ -18,7 +18,8 @@ describe('kit package manager properties', () => {
         expect(kit['.kiro/steering/revival-policy.md']).toContain(`\`${install}\``);
         expect(kit['.kiro/specs/revival/design.md']).toContain(`\`${test}\``);
         for (const task of parseTasks(kit['.kiro/specs/revival/tasks.md'] as string)) {
-          expect(task.text).toContain(`run \`${install}\` and \`${test}\``);
+          // The baseline task (task 1) words its check differently: "a clean `install` succeeds and `test` runs".
+          expect(task.text).toContain(task.n === 1 ? `a clean \`${install}\` succeeds and \`${test}\` runs` : `run \`${install}\` and \`${test}\``);
         }
         for (const other of (['npm', 'pnpm', 'yarn'] as const).filter((p) => p !== pm)) {
           expect(kit['.kiro/steering/revival-policy.md']).not.toContain(`\`${commandsFor(other).install}\``);

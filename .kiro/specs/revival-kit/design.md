@@ -50,9 +50,10 @@ type KitOptions = {
 };
 type Replacement = { to: string; hint: string };        // e.g. { to: 'sass', hint: 'Same API for most projects; replace require("node-sass") with require("sass").' }
 
-type TaskGroup = 'safety-net' | 'runtime' | 'replace' | 'vulnerable' | 'major' | 'ci' | 'lockfile';
+type TaskGroup = 'baseline' | 'safety-net' | 'runtime' | 'replace' | 'vulnerable' | 'major' | 'ci' | 'lockfile';
 type RevivalTask = { n: number; group: TaskGroup; title: string; body: string[];
-  findingIds: string[]; requirement: number };          // requirement = number in the generated requirements.md
+  findingIds: string[];                                 // empty for the baseline task only
+  requirement: number };                                // requirement = number in the generated requirements.md
 
 type Availability =
   | { status: 'ready' }
@@ -77,13 +78,16 @@ by the `packageManager` field on the `Autopsy` (autopsy-core requirement 4.13).
 - **plan.ts**: `planTasks(autopsy, options): RevivalTask[]`. Turns findings into tasks and sorts them with one
   composite key, so the ordering rule lives in one place:
   `key = [groupRank, kindRank, severityRank, depKindRank, packageName]` with
-  `groupRank`: safety-net 0, runtime 1, replace 2, vulnerable 3, major 4, ci 5, lockfile 6;
+  `groupRank`: safety-net 0, runtime 1, replace 2, vulnerable 3, major 4, ci 5, lockfile 6 (the baseline task has
+  no finding, is not sorted, and is always prepended as task 1);
   `kindRank` (inside replace only): `missing-dependency` 0, `deprecated-dependency` 1;
   `severityRank` (inside vulnerable only): critical 0, major 1, minor 2, elsewhere 0;
   `depKindRank`: `prod` 0, `dev` 1, taken from `autopsy.dependencies` by name (a finding without a matching
   dependency counts as `prod`); non-dependency findings use `''` as package name.
-  Names compare by plain code-unit order. Tasks are numbered 1..n after sorting. Each finding yields exactly one
-  task, citing its id. Requirement numbers are assigned per present kind in group order (see below).
+  Names compare by plain code-unit order. Tasks are numbered 1..n after sorting. The baseline task is task 1, so the first finding task is task 2.
+  Each finding yields exactly one task, citing its id; the baseline task cites none. Requirement 1 of the generated
+  spec is the baseline; requirement numbers of finding kinds start at 2, assigned per present kind in group order
+  (see below).
 - **replacements.ts**: `REPLACEMENTS`, a frozen table with a hint per entry:
   | Package | Replacement | Hint |
   |---|---|---|
@@ -93,18 +97,25 @@ by the `packageManager` field on the `Autopsy` (autopsy-core requirement 4.13).
   | `tslint` | `eslint` with `typescript-eslint` | Migrate rules with `tslint-to-eslint-config`. |
   The table is small on purpose (Requirement 4.1). Lookup uses the package name of the finding (`finding.package`).
 - **render-spec.ts**: pure string builders.
-  - `requirements.md`: introduction (repository, time of death, verdict, score), then one requirement per present
-    finding kind, numbered in group order: `no-tests`, `runtime-eol`, `missing-dependency`,
+  - `requirements.md`: introduction (repository, time of death, verdict, score), then Requirement 1 (green baseline,
+    always present, cites no finding), then one requirement per present
+    finding kind, numbered from 2 in group order: `no-tests`, `runtime-eol`, `missing-dependency`,
     `deprecated-dependency`, `vulnerable-dependency`, `majors-behind`, `dead-ci`, `no-lockfile`. Each has a user
     story, EARS criteria (`WHEN ... THE SYSTEM SHALL ...`), and a line `_Findings: ..._` with the ids.
     Example: `WHEN npm run test is executed, THE SYSTEM SHALL exit with code 0 and run at least one test.`
-  - `design.md`: summary, Node target, replacement decisions (table entries or "to be decided by Kiro; record the
+  - `design.md`: summary, a "Baseline" section (the rule, and a line for Kiro to record the test count and any
+    toolchain change; it says "Not yet recorded"), Node target, replacement decisions (table entries or "to be decided by Kiro; record the
     choice here"), "Not examined" list, truncation note, verification commands.
   - `tasks.md`: `- [ ] N. Title` with indented body bullets, then
-    `_Requirements: R_` and `_Findings: id, id_`. Every task ends with the verification bullet
-    "Run `<install>` and `<test>`. If anything fails, stop and report; do not start the next task." with the commands
-    of the detected package manager.
+    `_Requirements: R_` and `_Findings: id, id_` (no findings line on the baseline task). Every task after the
+    baseline ends with the verification bullet "Verify: run `<install>` and `<test>`. The test count must equal the
+    baseline test count recorded in `design.md`, or you must explain the change. If anything fails, stop and report;
+    do not start the next task." with the commands of the detected package manager. The baseline task ends with its
+    own verification bullet: on Node.js <target>, a clean install succeeds and the existing tests pass.
 - **render-steering.ts**: the fixed policy text; the only inputs are the repository name and the package manager.
+  It states that until the baseline task is done the "one major upgrade per task" and "tests pass after each task"
+  rules do not apply, that afterwards they apply strictly, and that each later task keeps the baseline test count or
+  explains the change.
 - **render-hooks.ts**: builds the hook objects for the detected package manager and serializes them with
   `JSON.stringify(obj, null, 2) + '\n'`.
 - **availability.ts**: `kitAvailability(autopsy): Availability`; `describeUnknown(sections): string[]` using the plain
@@ -119,8 +130,9 @@ by the `packageManager` field on the `Autopsy` (autopsy-core requirement 4.13).
 ## Generated task text by group
 | Group | Finding | Task (summary) |
 |---|---|---|
+| baseline | (none) | **Get the patient breathing: establish a green baseline.** On the target Node.js a clean install succeeds and the existing test suite runs and passes, by the smallest change that works. May replace a dead build or test toolchain (gulp, grunt) with direct package scripts running the same test files, and may upgrade several dev tools together if they only work as a set. Must not delete, skip or weaken tests, nor change library source unless a removed Node API forces it. If already green: confirm and record the test count in `design.md`. If a `no-tests` finding exists: clean install only. |
 | safety-net | `no-tests:repo` | Add a minimal smoke test (loads the package entry point, checks the export shape) and a `test` script; confirm it passes on the untouched code. |
-| runtime | `runtime-eol:repo` | Set `engines.node` and `.nvmrc` to the target LTS; fix breakage caused by removed Node APIs only. |
+| runtime | `runtime-eol:repo` | Set `engines.node` and `.nvmrc` to the target LTS; fix breakage caused by removed Node APIs only. If the baseline already moved to the target Node.js, only confirm `engines.node`, `.nvmrc` and CI. |
 | replace | `missing-dependency:<pkg>` | Package no longer in the registry. Find its uses, then replace with the suggested replacement or a maintained alternative. |
 | replace | `deprecated-dependency:<pkg>` | Quote the deprecation message; suggested replacement from the table, otherwise choose a maintained one and record it in `design.md`. |
 | vulnerable | `vulnerable-dependency:<pkg>` | Upgrade to the smallest version that fixes the listed advisories (IDs and links quoted); no major jump unless required. |
@@ -235,18 +247,20 @@ kit path. **Validates: 1.4, 7.3**
 Property 3: Every finding is covered. *For any* autopsy, each finding id appears in the `_Findings: ..._` line of at least
 one task of the generated `tasks.md`, and in the generated `requirements.md`. **Validates: 2.2, 3.10**
 
-Property 4: Every task cites an existing finding. *For any* autopsy, each task of the generated `tasks.md` cites at
-least one finding id, every cited id belongs to `autopsy.findings`, and every cited requirement number exists in
-the generated `requirements.md`. **Validates: 3.9**
+Property 4: Every task cites an existing finding, except the baseline task. *For any* autopsy, exactly one task of the
+generated `tasks.md` (task 1, the baseline) cites no finding; each other task cites at least one finding id; every
+cited id belongs to `autopsy.findings`; and every task's cited requirement number exists in the generated
+`requirements.md`. **Validates: 3.9, 3.13**
 
 Property 5: Task order respects the rule. *For any* autopsy, parsing the generated `tasks.md` gives groups in
 non-decreasing order (a to g); inside group (c) missing before deprecated; inside (d) by severity; inside (c), (d)
-and (e) production before development dependencies, then by name; the safety-net task, when present, is task 1.
-**Validates: 3.1, 3.2, 3.4, 3.5, 3.6**
+and (e) production before development dependencies, then by name; the baseline task is task 1 and the safety-net task, when present, is task 2.
+**Validates: 3.1, 3.2, 3.4, 3.5, 3.6, 3.13**
 
-Property 6: Task presence matches findings. *For any* autopsy, there is a safety-net task iff a `no-tests` finding
+Property 6: Task presence matches findings. *For any* autopsy, there is exactly one baseline task and `n + 1` tasks for
+`n` findings; there is a safety-net task iff a `no-tests` finding
 exists, a runtime task iff `runtime-eol`, a CI task iff `dead-ci`, a lockfile task iff `no-lockfile`, and exactly
-one task per dependency finding. **Validates: 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8**
+one task per dependency finding. **Validates: 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.13**
 
 Property 7: Replacement guidance. *For any* `missing-dependency` or `deprecated-dependency` finding, the task states
 the table replacement when the package is in the table, and otherwise quotes the deprecation message from the
@@ -260,6 +274,11 @@ lockfile, `node_modules` or `.git` path. **Validates: 6.1, 6.2, 6.3, 6.4, 6.5, 6
 
 Property 9: Fixed files. *For any* autopsy, the kit contains exactly the six files of Requirement 2.1, and the steering
 file is identical for any two autopsies with the same repository name and package manager. **Validates: 2.1, 5.1, 5.4**
+
+Property 16: The baseline task is always first. *For any* autopsy, including one with no findings, task 1 of the
+generated `tasks.md` is titled "Get the patient breathing: establish a green baseline", is the only task without a
+`_Findings:` line, cites requirement 1, and states that tests must not be deleted, skipped or weakened. The generated
+policy states that the one-major and tests-pass rules do not apply until that task is done. **Validates: 3.13, 5.2**
 
 Property 10: Availability gate. *For any* autopsy, `kitAvailability` is `ready` iff `unknownSections` is empty, and
 otherwise lists exactly those sections with their plain names. **Validates: 9.1, 9.2, 9.5**

@@ -67,13 +67,14 @@ describe('buildKit examples', () => {
     }
   });
 
-  it('returns a frozen kit with the full file set for an autopsy without findings', () => {
+  it('returns a frozen kit with the full file set and the baseline task only for an autopsy without findings', () => {
     const kit = buildKit(emptyAutopsy());
     expect(Object.isFrozen(kit)).toBe(true);
     expect(Object.keys(kit)).toEqual([...KIT_PATHS]);
     const tasks = kit['.kiro/specs/revival/tasks.md'] as string;
-    expect(tasks).toContain('No revival work was found');
-    expect(tasks).not.toContain('- [ ]');
+    expect(tasks).toContain('No other revival work was found');
+    expect(tasks.match(/^- \[ \] /gm)).toHaveLength(1);
+    expect(tasks).toContain('- [ ] 1. Get the patient breathing: establish a green baseline');
   });
 
   it('states truncation and unknown sections in design.md', () => {
@@ -98,14 +99,15 @@ describe('buildKit examples', () => {
   it('writes the findings with title and evidence (label, value, source, url) in the requirements', () => {
     const requirements = buildKit(everyKindAutopsy())['.kiro/specs/revival/requirements.md'] as string;
     expect(requirements).toContain('- Evidence: Declared in .nvmrc: 0.10 (GitHub, https://github.com/octo/old-lib/blob/abc123/.nvmrc)');
-    expect(requirements).toContain('## Requirement 1: The repository has a working test suite');
+    expect(requirements).toContain('## Requirement 2: The repository has a working test suite');
     expect(requirements).toContain('WHEN `npm test` is run, THE SYSTEM SHALL exit with code 0 and run at least one test.');
   });
 
   it('starts every task unchecked and ends it with the verification step', () => {
     const tasks = buildKit(everyKindAutopsy())['.kiro/specs/revival/tasks.md'] as string;
     expect(tasks.match(/^- \[x\]/gm)).toBeNull();
-    expect(tasks.match(/^- \[ \] /gm)).toHaveLength(12);
-    expect(tasks.match(/Verify: run `npm install --no-audit --no-fund` and `npm test`\. If anything fails, stop and report; do not start the next task\./g)).toHaveLength(12);
+    expect(tasks.match(/^- \[ \] /gm)).toHaveLength(13);
+    expect(tasks.match(/Verify: run `npm install --no-audit --no-fund` and `npm test`\. The test count must equal the baseline test count recorded in `\.kiro\/specs\/revival\/design\.md`, or you must explain the change\. If anything fails, stop and report; do not start the next task\./g)).toHaveLength(12);
+    expect(tasks.match(/Verify: on Node\.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes\./g)).toHaveLength(1);
   });
 });

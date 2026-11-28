@@ -110,3 +110,16 @@
   - Push to `main`, check `/api/badge?repo=...` on the public URL (headers, image renders inside a README preview), and
     one kit download on the live certificate.
   - _Requirements: 7.1, 10.1, 10.4_
+
+- [x] 13. Green baseline task (fix from the handlebars-layouts resurrection)
+  - Cause: the kit for `shannonmoeller/handlebars-layouts` (gulp 3, `primordials is not defined` on Node 24) said "tests must
+    pass after each task" and "one major upgrade per task", so task 1 (bump Node) could never pass and the revival stalled.
+  - [x] 13.1 `plan.ts`: the `baseline` group, task 1 in every kit with no finding; later tasks shift by one; requirement 1 of the
+    generated spec is the baseline, finding kinds start at 2; runtime task confirms instead of bumping when the baseline already moved.
+    - _Requirements: 3.1, 3.2, 3.3, 3.9, 3.13_
+  - [x] 13.2 `render-spec.ts`: baseline requirement, "Baseline" section in the generated `design.md`, baseline verification step,
+    test-count check in every later verification step. `render-steering.ts`: the baseline exemption and the strict rules after it.
+    - _Requirements: 2.2, 2.5, 3.12, 3.13, 5.2_
+  - [x] 13.3 Tests: update Properties 4, 5 and 6 and the plan examples; add Property 16; regenerate `fixtures/kits/` from the
+    recorded snapshots with `npm run fixtures:check -- --update`.
+    - _Requirements: 3.9, 3.13, 5.2_

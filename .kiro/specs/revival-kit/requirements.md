@@ -39,15 +39,17 @@ it and trust it.
    `.kiro/steering/revival-policy.md`, `.kiro/hooks/revival-verify-on-change.json` and
    `.kiro/hooks/revival-verify-after-task.json`.
 2. THE SYSTEM SHALL write the generated `requirements.md` in the same format as the autopsy-core spec: numbered
-   requirements, each with a user story and EARS acceptance criteria. It SHALL derive one requirement for each
-   finding kind that is present in the autopsy, and SHALL cite in each requirement the ids of the findings it covers.
+   requirements, each with a user story and EARS acceptance criteria. It SHALL start with Requirement 1, the green
+   baseline (Requirement 3.13), which every kit has and which cites no finding. It SHALL then derive one requirement
+   for each finding kind that is present in the autopsy, and SHALL cite in each of those requirements the ids of the
+   findings it covers.
 3. THE SYSTEM SHALL write the generated `design.md` with: the repository, time of death, verdict and score from the
    autopsy; the declared Node.js target when a `runtime-eol` finding exists; the replacement decisions taken from
    the curated table; and the verification commands.
 4. THE SYSTEM SHALL write, for every finding, its title and its evidence items (label, value, source and URL) into
    the generated spec, so that Kiro can read the facts without calling Séance.
 5. WHEN the autopsy has no findings, THE SYSTEM SHALL still emit the full file set, with a generated `tasks.md` that
-   contains no tasks and states that no revival work was found.
+   contains the baseline task only (Requirement 3.13) and states that no other revival work was found.
 6. WHEN the autopsy is truncated, THE SYSTEM SHALL state in the generated `design.md` how many dependencies were
    not analyzed.
 7. WHEN the autopsy has unknown sections, THE SYSTEM SHALL list them in the generated `design.md` under a heading
@@ -62,12 +64,14 @@ every step is justified and low risk.
 #### Acceptance criteria
 1. THE SYSTEM SHALL order the generated tasks by these groups, and no task of a later group SHALL precede a task of
    an earlier group:
-   (a) safety net, (b) runtime bump, (c) replace missing and deprecated dependencies, (d) fix vulnerable
+   (0) baseline, (a) safety net, (b) runtime bump, (c) replace missing and deprecated dependencies, (d) fix vulnerable
    dependencies, (e) major upgrades, (f) replace dead CI, (g) add a lockfile.
 2. WHEN the autopsy has a `no-tests` finding, THE SYSTEM SHALL emit a group (a) task that adds a minimal smoke test
-   and a working `test` script, as the first task. WHEN it has none, THE SYSTEM SHALL emit no group (a) task.
+   and a working `test` script, directly after the baseline task. WHEN it has none, THE SYSTEM SHALL emit no group (a) task.
 3. WHEN the autopsy has a `runtime-eol` finding, THE SYSTEM SHALL emit a group (b) task that bumps the Node.js
-   target (`engines.node`, `.nvmrc`) to the supported Node.js LTS given in the kit options.
+   target (`engines.node`, `.nvmrc`) to the supported Node.js LTS given in the kit options. This task comes after the
+   baseline task; the task SHALL say that when the baseline task already moved the repository to the target Node.js,
+   it only confirms `engines.node`, `.nvmrc` and the CI configuration.
 4. THE SYSTEM SHALL emit one group (c) task for each `missing-dependency` and each `deprecated-dependency` finding.
    Within the group, `missing-dependency` tasks come first, then `deprecated-dependency` tasks; within each, production
    dependencies come before development dependencies, then by package name in plain code-unit order.
@@ -81,14 +85,28 @@ every step is justified and low risk.
    LTS and removes `.travis.yml`.
 8. WHEN the autopsy has a `no-lockfile` finding, THE SYSTEM SHALL emit a group (g) task that creates and commits a
    `package-lock.json`.
-9. THE SYSTEM SHALL cite in every generated task the id of the finding that caused it (a `_Findings: ..._` line) and
-   the generated requirement it satisfies (a `_Requirements: ..._` line), and SHALL NOT emit a task that cites no
-   finding.
+9. THE SYSTEM SHALL cite in every generated task the generated requirement it satisfies (a `_Requirements: ..._`
+   line), and, in every task except the baseline task (Requirement 3.13), the id of the finding that caused it (a
+   `_Findings: ..._` line). THE SYSTEM SHALL NOT emit any other task that cites no finding.
 10. THE SYSTEM SHALL cover every finding of the autopsy with at least one task.
 11. WHEN a dependency has both a replacement task (group c) and a `majors-behind` task, THE SYSTEM SHALL tell Kiro in
     the group (e) task to mark it done without changes if the dependency was already replaced.
-12. THE SYSTEM SHALL end each task with its own verification step: install and run the tests with the detected
-    package manager (Requirement 12), and stop and report when they fail instead of continuing.
+12. THE SYSTEM SHALL end each task after the baseline task with its own verification step: install and run the tests
+    with the detected package manager (Requirement 12), check that the test count equals the baseline test count or
+    explain the change, and stop and report when they fail instead of continuing.
+13. THE SYSTEM SHALL emit, for every autopsy, a group (0) task titled "Get the patient breathing: establish a green
+    baseline" as task 1, and no other group (0) task. Its goal: on the target Node.js, a clean install succeeds and
+    the EXISTING test suite runs and passes, using the smallest change that works. The task SHALL tell Kiro that:
+    - it MAY replace a dead build or test toolchain (for example gulp or grunt test pipelines) with direct package
+      scripts that run the same test files, and MAY upgrade several development tools together when they only work
+      as a set;
+    - it MUST NOT delete, skip or weaken tests, and MUST NOT change library source unless a removed Node.js API
+      forces it;
+    - when the baseline is already green, the task is only to confirm that and to record the test count;
+    - it SHALL record the test count and any toolchain change in the generated `design.md`, under "Baseline".
+    WHEN the autopsy has a `no-tests` finding, the task SHALL say that a clean install is all that is required, because
+    the next task adds the smoke test. The baseline task's own verification step SHALL require a clean install and a
+    passing test run on the target Node.js, and SHALL NOT be bound by the one-major rule (Requirement 5.2).
 
 ## Requirement 4: Replacement table
 **User story:** As a user, I want known-dead packages replaced with known-good ones, so that Kiro does not guess.
@@ -113,9 +131,13 @@ reviewable.
 
 #### Acceptance criteria
 1. THE SYSTEM SHALL write `.kiro/steering/revival-policy.md` with front matter `inclusion: always`.
-2. THE SYSTEM SHALL state in the policy: one major upgrade per task; keep the public API unchanged (exports,
-   CLI flags, documented options); the tests must pass after each task; prefer maintained replacements over
-   re-implementing; do not touch files unrelated to the task; stop and report on a failing test.
+2. THE SYSTEM SHALL state in the policy: keep the public API unchanged (exports, CLI flags, documented options);
+   prefer maintained replacements over re-implementing; do not touch files unrelated to the task; never delete, skip
+   or weaken a test; stop and report on a failing test once the baseline is done.
+   - Until the baseline task (task 1) is done, "one major upgrade per task" and "the tests must pass after each task"
+     do not apply, so that a dead toolchain can be replaced as a set.
+   - After the baseline task, both apply strictly: one major upgrade per task, and the tests must pass after each
+     task. Each later task SHALL keep the baseline test count or explain any change.
 3. THE SYSTEM SHALL name the repository and the verification commands (install and test, for the detected package
    manager) in the policy.
 4. THE SYSTEM SHALL NOT include anything in the steering that depends on the findings, so the policy is the same

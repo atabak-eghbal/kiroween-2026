@@ -3,9 +3,21 @@
 ## Introduction
 Revival of `request/request-promise`, derived from a Séance autopsy. Time of death: 2020-07-22T01:36:14.000Z. Verdict: Fossilized, revivability score 0/100. Evidence fetched at 2026-11-28T19:56:02.655Z.
 
-Each requirement below covers one kind of finding and cites the findings it covers.
+Requirement 1 is the green baseline that every revival starts with. Each later requirement covers one kind of finding and cites the findings it covers.
 
-## Requirement 1: The repository targets a supported Node.js release
+## Requirement 1: The repository has a green baseline on Node.js 24
+**User story:** As a maintainer, I want the existing tests to run and pass on a current Node.js, so that every later change can be checked against them.
+
+#### Acceptance criteria
+1. WHEN `npm install --no-audit --no-fund` is run on Node.js 24, THE SYSTEM SHALL succeed.
+2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL run the existing tests and exit with code 0.
+3. THE SYSTEM SHALL NOT delete, skip or weaken any existing test to reach a green baseline.
+4. THE SYSTEM SHALL record the baseline test count in `.kiro/specs/revival/design.md`.
+
+#### Findings
+None: this requirement applies to every revival and has no finding of its own.
+
+## Requirement 2: The repository targets a supported Node.js release
 **User story:** As a maintainer, I want the declared Node.js version to be supported, so that the package installs and runs on current systems.
 
 #### Acceptance criteria
@@ -19,7 +31,7 @@ Each requirement below covers one kind of finding and cites the findings it cove
 
 _Findings: runtime-eol:repo_
 
-## Requirement 2: No dependency is deprecated
+## Requirement 3: No dependency is deprecated
 **User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.
 
 #### Acceptance criteria
@@ -35,7 +47,7 @@ _Findings: runtime-eol:repo_
 
 _Findings: deprecated-dependency:request, deprecated-dependency:rimraf_
 
-## Requirement 3: No dependency has a known vulnerability
+## Requirement 4: No dependency has a known vulnerability
 **User story:** As a maintainer, I want dependencies without known advisories, so that users are not exposed to them.
 
 #### Acceptance criteria
@@ -66,7 +78,7 @@ _Findings: deprecated-dependency:request, deprecated-dependency:rimraf_
 
 _Findings: vulnerable-dependency:lodash, vulnerable-dependency:body-parser, vulnerable-dependency:request, vulnerable-dependency:tough-cookie_
 
-## Requirement 4: Dependencies are on their latest major version
+## Requirement 5: Dependencies are on their latest major version
 **User story:** As a maintainer, I want current dependencies, so that upgrades stay small.
 
 #### Acceptance criteria
@@ -115,7 +127,7 @@ _Findings: vulnerable-dependency:lodash, vulnerable-dependency:body-parser, vuln
 
 _Findings: majors-behind:chai, majors-behind:chalk, majors-behind:gulp-eslint, majors-behind:gulp-mocha, majors-behind:publish-please, majors-behind:rimraf, majors-behind:tough-cookie, majors-behind:body-parser, majors-behind:gulp, majors-behind:run-sequence_
 
-## Requirement 5: Continuous integration runs on a live service
+## Requirement 6: Continuous integration runs on a live service
 **User story:** As a maintainer, I want CI that runs, so that every push is verified.
 
 #### Acceptance criteria
@@ -128,7 +140,7 @@ _Findings: majors-behind:chai, majors-behind:chalk, majors-behind:gulp-eslint, m
 
 _Findings: dead-ci:repo_
 
-## Requirement 6: The repository commits a lockfile
+## Requirement 7: The repository commits a lockfile
 **User story:** As a maintainer, I want a committed lockfile, so that installs are reproducible.
 
 #### Acceptance criteria

@@ -3,9 +3,21 @@
 ## Introduction
 Revival of `mysqljs/mysql`, derived from a Séance autopsy. Time of death: 2022-03-13T21:21:01.000Z. Verdict: Dead, revivability score 55/100. Evidence fetched at 2026-11-28T19:57:15.228Z.
 
-Each requirement below covers one kind of finding and cites the findings it covers.
+Requirement 1 is the green baseline that every revival starts with. Each later requirement covers one kind of finding and cites the findings it covers.
 
-## Requirement 1: The repository targets a supported Node.js release
+## Requirement 1: The repository has a green baseline on Node.js 24
+**User story:** As a maintainer, I want the existing tests to run and pass on a current Node.js, so that every later change can be checked against them.
+
+#### Acceptance criteria
+1. WHEN `npm install --no-audit --no-fund` is run on Node.js 24, THE SYSTEM SHALL succeed.
+2. WHEN `npm test` is run on Node.js 24, THE SYSTEM SHALL run the existing tests and exit with code 0.
+3. THE SYSTEM SHALL NOT delete, skip or weaken any existing test to reach a green baseline.
+4. THE SYSTEM SHALL record the baseline test count in `.kiro/specs/revival/design.md`.
+
+#### Findings
+None: this requirement applies to every revival and has no finding of its own.
+
+## Requirement 2: The repository targets a supported Node.js release
 **User story:** As a maintainer, I want the declared Node.js version to be supported, so that the package installs and runs on current systems.
 
 #### Acceptance criteria
@@ -19,7 +31,7 @@ Each requirement below covers one kind of finding and cites the findings it cove
 
 _Findings: runtime-eol:repo_
 
-## Requirement 2: No dependency is deprecated
+## Requirement 3: No dependency is deprecated
 **User story:** As a maintainer, I want to depend on maintained packages, so that fixes keep arriving.
 
 #### Acceptance criteria
@@ -31,7 +43,7 @@ _Findings: runtime-eol:repo_
 
 _Findings: deprecated-dependency:eslint_
 
-## Requirement 3: Dependencies are on their latest major version
+## Requirement 4: Dependencies are on their latest major version
 **User story:** As a maintainer, I want current dependencies, so that upgrades stay small.
 
 #### Acceptance criteria
@@ -52,7 +64,7 @@ _Findings: deprecated-dependency:eslint_
 
 _Findings: majors-behind:eslint, majors-behind:bignumber.js, majors-behind:readable-stream_
 
-## Requirement 4: The repository commits a lockfile
+## Requirement 5: The repository commits a lockfile
 **User story:** As a maintainer, I want a committed lockfile, so that installs are reproducible.
 
 #### Acceptance criteria

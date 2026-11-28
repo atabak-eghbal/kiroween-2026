@@ -2,81 +2,91 @@
 
 Run the tasks in order and follow `.kiro/steering/revival-policy.md`.
 
-- [ ] 1. Bump Node.js to 24
+- [ ] 1. Get the patient breathing: establish a green baseline
+  - Goal: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and the EXISTING test suite runs and passes. Use the smallest change that works.
+  - Start by running the install and the tests as they are, and read the first error. If both already succeed, only confirm that and record the test count.
+  - You may replace a dead build or test toolchain (for example gulp or grunt test pipelines) with direct package scripts that run the same test files.
+  - You may upgrade several development tools together when they only work as a set. The one-major-upgrade rule does not apply to this task.
+  - Do not delete, skip or weaken any test. Do not change library source unless a Node.js API that was removed forces it.
+  - Record the test count and every toolchain change under "Baseline" in `.kiro/specs/revival/design.md`.
+  - Verify: on Node.js 24, a clean `npm install --no-audit --no-fund` succeeds and `npm test` runs the existing tests and passes. If you cannot get there without deleting, skipping or weakening a test, stop and report; do not start the next task.
+  - _Requirements: 1_
+- [ ] 2. Bump Node.js to 24
   - Set `engines.node` in `package.json` to `>=24` and the content of `.nvmrc` to `24`.
   - Fix only the breakage caused by Node.js APIs that were removed; change nothing else.
+  - If the baseline task already moved the repository to Node.js 24, only confirm `engines.node`, `.nvmrc` and the CI configuration.
   - Evidence: Declared in engines.node: >=0.6.0 (GitHub, https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/package.json)
   - Evidence: Node.js 0.6 end of life: Node.js 0.x and io.js 1-3 reached end of life by 2016; endoflife.date lists Node.js 4 and later (endoflife.date, https://endoflife.date/nodejs)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 1_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 2_
   - _Findings: runtime-eol:repo_
-- [ ] 2. Replace deprecated dependency `jasmine-node`
+- [ ] 3. Replace deprecated dependency `jasmine-node`
   - npm deprecation message: "jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0"
   - No replacement is suggested for this package. Choose a maintained replacement per the revival policy, and record the choice and its reason in `.kiro/specs/revival/design.md` before changing code.
   - Evidence: jasmine-node@1.11.0 deprecation message: jasmine-node 1.x & 2.x are deprecated, with known vulnerability in jasmine-growl-reporter pre-2.0.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/1.11.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 2_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 3_
   - _Findings: deprecated-dependency:jasmine-node_
-- [ ] 3. Fix known vulnerabilities in `grunt`
+- [ ] 4. Fix known vulnerabilities in `grunt`
   - Upgrade `grunt` to the smallest version that fixes the advisories listed under Evidence.
   - Do not jump a major version unless that is the only fix; if it is, say so before changing code.
   - Evidence: GHSA-j383-35pm-c5h4 (moderate): GHSA-j383-35pm-c5h4: Path Traversal in Grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-j383-35pm-c5h4)
   - Evidence: GHSA-m5pj-vjjf-4m3h (high): GHSA-m5pj-vjjf-4m3h: Arbitrary Code Execution in grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-m5pj-vjjf-4m3h)
   - Evidence: GHSA-rm36-94g8-835r (high): GHSA-rm36-94g8-835r: Race Condition in Grunt (OSV.dev, https://osv.dev/vulnerability/GHSA-rm36-94g8-835r)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 3_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 4_
   - _Findings: vulnerable-dependency:grunt_
-- [ ] 4. Upgrade `grunt` to the latest major version
+- [ ] 5. Upgrade `grunt` to the latest major version
   - Upgrade `grunt` from `0.4.5` to `1.6.3`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 0.4.5 (npm registry, https://www.npmjs.com/package/grunt/v/0.4.5)
   - Evidence: Latest version: 1.6.3 (npm registry, https://www.npmjs.com/package/grunt/v/1.6.3)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:grunt_
-- [ ] 5. Upgrade `grunt-cli` to the latest major version
+- [ ] 6. Upgrade `grunt-cli` to the latest major version
   - Upgrade `grunt-cli` from `0.1.13` to `1.5.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 0.1.13 (npm registry, https://www.npmjs.com/package/grunt-cli/v/0.1.13)
   - Evidence: Latest version: 1.5.0 (npm registry, https://www.npmjs.com/package/grunt-cli/v/1.5.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:grunt-cli_
-- [ ] 6. Upgrade `grunt-contrib-uglify` to the latest major version
+- [ ] 7. Upgrade `grunt-contrib-uglify` to the latest major version
   - Upgrade `grunt-contrib-uglify` from `0.9.2` to `5.2.2`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 0.9.2 (npm registry, https://www.npmjs.com/package/grunt-contrib-uglify/v/0.9.2)
   - Evidence: Latest version: 5.2.2 (npm registry, https://www.npmjs.com/package/grunt-contrib-uglify/v/5.2.2)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:grunt-contrib-uglify_
-- [ ] 7. Upgrade `jasmine-node` to the latest major version
+- [ ] 8. Upgrade `jasmine-node` to the latest major version
   - Upgrade `jasmine-node` from `1.11.0` to `3.0.0`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - If `jasmine-node` was already replaced by an earlier task, mark this task done without changes.
   - Evidence: Version at time of death: 1.11.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/1.11.0)
   - Evidence: Latest version: 3.0.0 (npm registry, https://www.npmjs.com/package/jasmine-node/v/3.0.0)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:jasmine-node_
-- [ ] 8. Upgrade `promises-aplus-tests` to the latest major version
+- [ ] 9. Upgrade `promises-aplus-tests` to the latest major version
   - Upgrade `promises-aplus-tests` from `1.3.2` to `2.1.2`, reading the changelog of every major version in between.
   - Upgrade this one dependency only.
   - Evidence: Version at time of death: 1.3.2 (npm registry, https://www.npmjs.com/package/promises-aplus-tests/v/1.3.2)
   - Evidence: Latest version: 2.1.2 (npm registry, https://www.npmjs.com/package/promises-aplus-tests/v/2.1.2)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 4_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 5_
   - _Findings: majors-behind:promises-aplus-tests_
-- [ ] 9. Replace Travis CI with GitHub Actions
+- [ ] 10. Replace Travis CI with GitHub Actions
   - Add `.github/workflows/ci.yml`: check out the code, set up Node.js 24 with `actions/setup-node`, run `npm install --no-audit --no-fund`, then `npm test`.
   - Remove `.travis.yml`.
   - Evidence: CI configuration: .travis.yml present, no .github/workflows/ files (GitHub, https://github.com/kriskowal/q/blob/d180f4a0b22499607ac750b56766c8829d6bff43/.travis.yml)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 5_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 6_
   - _Findings: dead-ci:repo_
-- [ ] 10. Add and commit `package-lock.json`
+- [ ] 11. Add and commit `package-lock.json`
   - Run `npm install --no-audit --no-fund` and commit the generated `package-lock.json`.
   - Evidence: Lockfiles checked: package-lock.json, yarn.lock, pnpm-lock.yaml, npm-shrinkwrap.json (GitHub, https://github.com/kriskowal/q/tree/d180f4a0b22499607ac750b56766c8829d6bff43)
-  - Verify: run `npm install --no-audit --no-fund` and `npm test`. If anything fails, stop and report; do not start the next task.
-  - _Requirements: 6_
+  - Verify: run `npm install --no-audit --no-fund` and `npm test`. The test count must equal the baseline test count recorded in `.kiro/specs/revival/design.md`, or you must explain the change. If anything fails, stop and report; do not start the next task.
+  - _Requirements: 7_
   - _Findings: no-lockfile:repo_
