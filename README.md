@@ -51,7 +51,7 @@ Kiro was the main builder. The story, with commit links, is in [docs/how-we-used
 
 ### Use Séance from Kiro (Power)
 
-Séance is also a Kiro Power with a read-only MCP server: `seance_autopsy` (verdict, score, top causes with evidence links) and `seance_revival_kit` (returns the kit files and writes nothing). It uses the public API, so it needs no token.
+Séance is also a Kiro Power with a read-only MCP server: `seance_autopsy` (verdict, score, top causes with evidence links) and `seance_revival_kit` (returns the kit files and writes nothing). It uses the public API, so it needs no token. The server's source is [`mcp/`](mcp/); `powers/seance/server/seance-mcp.mjs` is a generated esbuild bundle of it (`npm run build:mcp`), committed only so the Power installs without a build step.
 
 1. In Kiro, open Powers, choose Add Custom Power, then import from this GitHub repository (folder `powers/seance`) or from a local clone.
 2. Ask: "Use Séance: why does this old repo fail?" or "revive this repo".
