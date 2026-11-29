@@ -36,6 +36,7 @@ src/
     components/
     kit/                Revival kit download (zip.ts, KitPanel) and README badge snippet
     resurrections.ts    Zod-validated loader for fixtures/resurrections (used by components/Resurrections.tsx)
+    revived/            In-browser demo of the revived handlebars-layouts fork (demo.ts, pure render; used by components/RevivedDemo.tsx)
     styles/
 fixtures/
   evidence/             Recorded evidence snapshots (<owner>__<repo>.json)

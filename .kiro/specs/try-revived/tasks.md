@@ -1,0 +1,21 @@
+# Implementation plan: try-revived
+
+- [x] 1. Landing default
+  - [x] 1.1 Feature `shannonmoeller__handlebars-layouts` in `snapshots.ts`; update the Landing test.
+    - _Requirements: 1.1, 1.2, 1.3_
+- [x] 2. Dependency and render module
+  - [x] 2.1 Add `handlebars` (exact) and `handlebars-layouts` pinned to `ee2107b`; lockfile resolves over https.
+    - _Requirements: 2.7_
+  - [x] 2.2 `src/web/revived/demo.ts` and its types file.
+    - _Requirements: 2.2, 2.4, 3.1, 3.2_
+  - [x] 2.3 Example tests, Properties 1 to 3.
+    - _Requirements: 2.4, 3.1, 3.2_
+- [x] 3. Panel
+  - [x] 3.1 `RevivedDemo.tsx` with inputs, sandboxed iframe, honesty text and links; mount in Landing.
+    - _Requirements: 2.1, 2.3, 2.5, 2.6, 4.1, 4.2, 4.3, 4.4, 4.5, 5.2, 5.3_
+  - [x] 3.2 Component test and Landing placement test.
+    - _Requirements: 2.1, 2.5, 4.1 to 4.5_
+- [x] 4. Docs and checks
+  - [x] 4.1 Update `structure.md`.
+  - [x] 4.2 typecheck, lint, test, fixtures:check, build; screenshots at 1440, 1280, 400; focus and reduced motion; report bundle delta.
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_

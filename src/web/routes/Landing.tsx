@@ -5,6 +5,7 @@ import { Ghost } from '../components/Ghost.js';
 import { Layout } from '../components/Layout.js';
 import { ProofStrip } from '../components/ProofStrip.js';
 import { Resurrections } from '../components/Resurrections.js';
+import { RevivedDemo } from '../components/RevivedDemo.js';
 import { SearchForm } from '../components/SearchForm.js';
 import { SNAPSHOTS, featuredSnapshot } from '../snapshots.js';
 
@@ -64,6 +65,7 @@ export default function Landing() {
         </section>
       )}
       <Resurrections />
+      <RevivedDemo />
     </Layout>
   );
 }

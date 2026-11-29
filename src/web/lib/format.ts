@@ -1,3 +1,4 @@
+import { coerce } from 'semver';
 import type { FindingKind, Severity, UnknownSection } from '../../core/types.js';
 
 /** `2021-09-15` from any ISO 8601 timestamp (UTC), unambiguous for every reader. */
@@ -36,3 +37,6 @@ export const UNKNOWN_LABEL: Record<UnknownSection, string> = {
 };
 
 export const pluralize = plural;
+
+/** "v24.22.3" -> "24"; falls back to the recorded string when it is not a version. */
+export const nodeMajor = (version: string): string => String(coerce(version)?.major ?? version);

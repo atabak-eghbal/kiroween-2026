@@ -17,20 +17,20 @@ const open = (url: string) =>
 const pressed = () => screen.getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent);
 
 describe('Landing', () => {
-  it('keeps kriskowal/q featured and offers handlebars-layouts in the switcher', () => {
+  it('features handlebars-layouts and keeps kriskowal/q in the switcher', () => {
     open('/');
-    expect(pressed()).toEqual(['kriskowal/q']);
-    expect(screen.getByRole('button', { name: 'shannonmoeller/handlebars-layouts' })).toBeTruthy();
+    expect(pressed()).toEqual(['shannonmoeller/handlebars-layouts']);
+    expect(screen.getByRole('button', { name: 'kriskowal/q' })).toBeTruthy();
   });
 
   it('shows the requested recorded certificate', () => {
-    open('/?autopsy=shannonmoeller__handlebars-layouts');
-    expect(pressed()).toEqual(['shannonmoeller/handlebars-layouts']);
+    open('/?autopsy=kriskowal__q');
+    expect(pressed()).toEqual(['kriskowal/q']);
   });
 
   it('falls back to the featured one for an unknown key', () => {
     open('/?autopsy=nope');
-    expect(pressed()).toEqual(['kriskowal/q']);
+    expect(pressed()).toEqual(['shannonmoeller/handlebars-layouts']);
   });
 
   it('places "Raised from the dead" after the recorded certificate', () => {
@@ -38,6 +38,13 @@ describe('Landing', () => {
     const recorded = screen.getByRole('heading', { name: 'See one first' });
     const raised = screen.getByRole('heading', { name: 'Raised from the dead' });
     expect(recorded.compareDocumentPosition(raised) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('places "Try the revived library" right after "Raised from the dead"', () => {
+    open('/');
+    const raised = screen.getByRole('heading', { name: 'Raised from the dead' });
+    const demo = screen.getByRole('heading', { name: 'Try the revived library' });
+    expect(raised.compareDocumentPosition(demo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('names the user, the payoff and Kiro in the hero', () => {

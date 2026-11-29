@@ -16,5 +16,5 @@ export const SNAPSHOTS: Snapshot[] = Object.entries(files)
   .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
 /** The snapshot shown first on the landing page. */
-export const FEATURED_KEY = 'kriskowal__q';
+export const FEATURED_KEY = 'shannonmoeller__handlebars-layouts';
 export const featuredSnapshot = (): Snapshot | undefined => SNAPSHOTS.find((s) => s.key === FEATURED_KEY) ?? SNAPSHOTS[0];

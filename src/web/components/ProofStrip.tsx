@@ -1,12 +1,9 @@
-import { coerce } from 'semver';
 import { Link } from 'react-router-dom';
 import { RESURRECTIONS } from '../resurrections.js';
 import type { Resurrection } from '../resurrections.js';
+import { nodeMajor } from '../lib/format.js';
 
 const linkClass = 'text-candle underline underline-offset-2 hover:text-bone';
-
-/** "v24.22.3" -> "24"; falls back to the recorded string when it is not a version. */
-const nodeMajor = (version: string): string => String(coerce(version)?.major ?? version);
 
 /**
  * A one-line proof under the form: a real repository that crashed, then passed after Kiro followed the kit. Every
@@ -26,6 +23,9 @@ export function ProofStrip({ items = RESURRECTIONS }: { items?: Resurrection[] }
         {green && ' · green CI'}
       </p>
       <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+        <a href="#try-revived" className={linkClass}>
+          Try the revived library live ↓
+        </a>
         <Link to={`/?autopsy=${r.key}`} state={{ scrollToRecorded: true }} className={linkClass}>
           Open recorded autopsy
         </Link>
