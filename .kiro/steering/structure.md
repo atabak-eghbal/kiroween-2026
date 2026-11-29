@@ -46,8 +46,12 @@ fixtures/
   resurrections/        Recorded facts of real resurrections (<owner>__<repo>.json), shown on the landing page
 scripts/
   record-evidence.ts    Records an evidence snapshot for a repository
+mcp/                    Read-only MCP server (stdio): tools.ts handlers, summary.ts, server.ts; tests next to them
+powers/
+  seance/               Kiro Power (Agent Plugins): plugin.json, mcp.json, skills/seance/SKILL.md, server/seance-mcp.mjs (built by `npm run build:mcp`)
 docs/
   how-we-used-kiro.md   Public narrative of how Kiro was used to build Séance (linked from README.md)
+  power-demo.md         Transcript of kiro-cli calling the Power's MCP tools
 ```
 
 ## Conventions

@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'build', 'node_modules', '.vercel', 'docs'] },
+  { ignores: ['dist', 'build', 'node_modules', '.vercel', 'docs', 'powers'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -14,7 +14,7 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['api/**/*.ts', 'scripts/**/*.{ts,mjs}', '*.config.{js,ts}'],
+    files: ['api/**/*.ts', 'mcp/**/*.ts', 'scripts/**/*.{ts,mjs}', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
 );

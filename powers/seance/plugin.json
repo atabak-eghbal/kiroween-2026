@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "seance",
+  "version": "1.0.0",
+  "description": "Autopsy an abandoned npm package or GitHub repository and fetch a revival kit (spec, hooks, steering) for Kiro. Read-only.",
+  "author": { "name": "Séance", "url": "https://github.com/atabak-eghbal/kiroween-2026" },
+  "keywords": ["abandoned", "deprecated", "unmaintained", "dead repository", "revive", "revival", "autopsy", "npm dependency", "seance"],
+  "homepage": "https://kiroween-2026-five.vercel.app",
+  "repository": "https://github.com/atabak-eghbal/kiroween-2026",
+  "license": "MIT"
+}

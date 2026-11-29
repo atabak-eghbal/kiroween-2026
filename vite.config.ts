@@ -5,6 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
-    include: ['{src,api,scripts}/**/*.test.ts', '{src,api,scripts}/**/*.test.tsx'],
+    include: ['{src,api,scripts,mcp}/**/*.test.ts', '{src,api,scripts,mcp}/**/*.test.tsx'],
   },
 });

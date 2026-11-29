@@ -40,7 +40,7 @@ Kiro was the main builder. The story, with commit links, is in [docs/how-we-used
 
 | Kiro feature | Where in this repo | What it did |
 |---|---|---|
-| **Specs** (4) | [`autopsy-core`](.kiro/specs/autopsy-core/) · [`revival-kit`](.kiro/specs/revival-kit/) · [`resurrections`](.kiro/specs/resurrections/) · [`landing-v2`](.kiro/specs/landing-v2/). Each has `requirements.md`, `design.md`, `tasks.md`. | Defined the engine, the kit generator, the before/after section and the landing rewrite. Code was written task by task from them. |
+| **Specs** (5) | [`autopsy-core`](.kiro/specs/autopsy-core/) · [`revival-kit`](.kiro/specs/revival-kit/) · [`resurrections`](.kiro/specs/resurrections/) · [`landing-v2`](.kiro/specs/landing-v2/) · [`seance-power`](.kiro/specs/seance-power/). Each has `requirements.md`, `design.md`, `tasks.md`. | Defined the engine, the kit generator, the before/after section and the landing rewrite. Code was written task by task from them. |
 | **Steering** (6 files) | [`product.md`](.kiro/steering/product.md), [`structure.md`](.kiro/steering/structure.md), [`tech.md`](.kiro/steering/tech.md): always included. [`testing.md`](.kiro/steering/testing.md): when files match `**/*.test.ts`, `**/*.test.tsx`, `src/core/**` or `src/sources/**`. [`data-sources.md`](.kiro/steering/data-sources.md): when files match `src/sources/**`, `api/**` or `scripts/**`. [`design-system.md`](.kiro/steering/design-system.md): when files match `src/web/**`. | Kept vocabulary, architecture rules, the testing policy and visual rules the same across sessions. |
 | **Hooks** (4) | [`related-tests-on-save.json`](.kiro/hooks/related-tests-on-save.json): `PostFileSave` on `src/**/*.ts(x)`. [`fixture-regression.json`](.kiro/hooks/fixture-regression.json): `PostFileSave` on `src/core/**`. [`gate-after-each-task.json`](.kiro/hooks/gate-after-each-task.json): `PostTaskExec`. [`structure-steering-sync.json`](.kiro/hooks/structure-steering-sync.json): `Stop`, runs an agent prompt. | Run related tests on save, compare output with fixtures when the core changes, gate every spec task on typecheck and tests, keep `structure.md` current. |
 | **Hooks in every generated kit** (2) | Example: [`fixtures/kits/shannonmoeller__handlebars-layouts/.kiro/hooks/`](fixtures/kits/shannonmoeller__handlebars-layouts/.kiro/hooks/) | A `PostFileSave` hook and a `PostTaskExec` hook that run the dead repository's tests and never an install. |
@@ -49,7 +49,14 @@ Kiro was the main builder. The story, with commit links, is in [docs/how-we-used
 | **Kiro CLI, headless** | Commit bodies state "Implemented by Kiro (kiro-cli headless)", for example [`0b0d2e0`](https://github.com/atabak-eghbal/kiroween-2026/commit/0b0d2e0), [`79e6bb0`](https://github.com/atabak-eghbal/kiroween-2026/commit/79e6bb0), [`5e1b067`](https://github.com/atabak-eghbal/kiroween-2026/commit/5e1b067), [`03d4a58`](https://github.com/atabak-eghbal/kiroween-2026/commit/03d4a58), [`f5b7400`](https://github.com/atabak-eghbal/kiroween-2026/commit/f5b7400). | Implemented the specs task by task and revived handlebars-layouts from a generated kit. |
 | **Kiro IDE spec review** | [`bb5dde7`](https://github.com/atabak-eghbal/kiroween-2026/commit/bb5dde7) | Refined the autopsy-core requirements: severities per finding kind, a 40 s collection budget with partial results, new error cases. The IDE also served to verify hook trigger names. |
 
-MCP servers and Powers were not used.
+### Use Séance from Kiro (Power)
+
+Séance is also a Kiro Power with a read-only MCP server: `seance_autopsy` (verdict, score, top causes with evidence links) and `seance_revival_kit` (returns the kit files and writes nothing). It uses the public API, so it needs no token.
+
+1. In Kiro, open Powers, choose Add Custom Power, then import from this GitHub repository (folder `powers/seance`) or from a local clone.
+2. Ask: "Use Séance: why does this old repo fail?" or "revive this repo".
+
+The server needs Node 24 or newer. If Kiro does not resolve the relative path in `mcp.json`, add the server to your own `.kiro/settings/mcp.json` with the absolute path of `powers/seance/server/seance-mcp.mjs`. Rebuild the bundle with `npm run build:mcp`. A recorded run is in [docs/power-demo.md](docs/power-demo.md).
 
 ## Quickstart
 

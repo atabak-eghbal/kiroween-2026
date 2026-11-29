@@ -32,4 +32,6 @@ We pointed the kit at [`shannonmoeller/handlebars-layouts`](https://github.com/s
 
 We changed the spec, not the run. Every revival spec now begins with "Get the patient breathing: establish a green baseline", and the strict rules apply after it. The properties and expected kits changed with it ([`e284b16`](https://github.com/atabak-eghbal/kiroween-2026/commit/e284b16)). The second attempt completed 22 tasks in 22 commits. A clean install and 17 of 17 tests pass on Node 24, and the CI run is green. The facts are in [`fixtures/resurrections/`](../fixtures/resurrections/shannonmoeller__handlebars-layouts.json) and shown on the landing page ([`854849a`](https://github.com/atabak-eghbal/kiroween-2026/commit/854849a)). The revived repository is [here](https://github.com/atabak-eghbal/handlebars-layouts).
 
-MCP servers and Powers were not used.
+## The Séance Power
+
+Séance ships as a Kiro Power ([`powers/seance/`](../powers/seance/), spec [`seance-power`](../.kiro/specs/seance-power/)). It uses the Agent Plugins format and bundles a read-only MCP server ([`mcp/`](../mcp/)) with two tools, `seance_autopsy` and `seance_revival_kit`. The kit tool returns files and writes nothing. A headless kiro-cli run that called the tool is in [power-demo.md](power-demo.md).
