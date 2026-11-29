@@ -149,7 +149,7 @@ describe('collect GitHub failures', () => {
   const githubDown = (response: () => Response) => ({ fetch: fakeFetch(response).fetch, now: NOW });
 
   it('maps each GitHub failure to its code, status and plain message', async () => {
-    expect(await collect(q, githubDown(() => jsonResponse({}, 404)))).toEqual({ ok: false, error: { code: 'not_found', status: 404, message: MESSAGES.not_found } });
+    expect(await collect(q, githubDown(() => jsonResponse({}, 404)))).toEqual({ ok: false, error: { code: 'not_found', status: 404, message: MESSAGES.not_found(q) } });
     expect(await collect(q, githubDown(() => jsonResponse({}, 500)))).toEqual({ ok: false, error: { code: 'github_unavailable', status: 503, message: MESSAGES.github_unavailable } });
     const limited = jsonResponse({}, 403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(NOW.getTime() / 1000 + 300) });
     expect(await collect(q, githubDown(() => limited))).toMatchObject({ ok: false, error: { code: 'rate_limited', status: 503, message: 'GitHub rate limit reached. Try again in about 5 minutes.' } });
@@ -162,8 +162,8 @@ describe('collect GitHub failures', () => {
   });
 
   it('uses the exact messages from the requirements', () => {
-    expect(MESSAGES.not_found).toBe('This repository is private or does not exist.');
-    expect(MESSAGES.no_package_json).toBe('Séance only examines npm projects for now: no package.json at the repository root.');
+    expect(MESSAGES.not_found(q)).toBe('The GitHub repository “kriskowal/q” is private or does not exist.');
+    expect(MESSAGES.no_package_json).toBe('Séance examines npm (JavaScript) projects; this repository has no package.json at its root.');
     expect(MESSAGES.invalid_package_json).toBe('package.json at the repository root is not valid JSON.');
     expect(MESSAGES.github_unavailable).toBe('GitHub did not respond. Try again in a minute.');
     expect(MESSAGES.no_commits).toBe('This repository has no commits, so there is no time of death.');

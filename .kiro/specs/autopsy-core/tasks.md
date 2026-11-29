@@ -111,3 +111,24 @@
   - [x] 12.5 Properties 13 and 14; example tests including the bower/bower handlebars 4.5.3 case built from a recorded
     `yarn.lock` snippet (`fixtures/http/`); expected autopsies and kits regenerated from the existing evidence.
     - _Requirements: 2.13, 3.6, 3.7, 3.8_
+
+- [x] 13. Robust project input: GitHub spellings, npm packages and clear errors (reviewer design; changes the `repo`
+  parameter, Requirement 1 and the 404 and 422 responses of Requirement 2)
+  - [x] 13.1 Update requirements 1, 2.6-2.8, 2.14-2.16, 6.6 and 8.1, 8.4, 8.6, the design (input contract, error table,
+    Properties 1, 2 and 15-18) and the two `landing-v2` cross-references.
+    - _Requirements: 1.1-1.5, 2.6-2.8, 2.14-2.16, 6.6, 8.1, 8.4, 8.6_
+  - [x] 13.2 Implement the pure classifier `parseProjectInput` and the GitHub-only `parseRepoRef` wrapper over one
+    grammar, plus `parseRepositoryDeclaration`. Grammar examples and fast-check properties 1, 2 and 15, including
+    length boundaries, scoped encoding and host lookalikes.
+    - _Requirements: 1.1-1.5, 2.15_
+  - [x] 13.3 Add the npm target resolver in `sources/npm.ts` and integrate it into `collect.ts` inside the one
+    collection deadline (`collectProject`, root-name check in `fetchGithub`). Tests with injected `fetch` for
+    precedence, request counts, directory handling, root identity, required versus optional failures; properties 16-18.
+    - _Requirements: 2.6-2.8, 2.14-2.16_
+  - [x] 13.4 Wire the handler, `SearchForm`, the `/p?name=` route and `guidance.ts` (error table, edit action,
+    `npm_unavailable` retryable). Tests for direct navigation, retry, stale-request cancellation, error copy and API
+    cache headers; `.js` on every relative import.
+    - _Requirements: 6.5, 6.6, 8.1, 8.4, 8.6_
+  - [x] 13.5 `typecheck`, `lint`, `test`, `build` and `fixtures:check` pass against the existing recordings, with no
+    regenerated fixtures or changed expected numbers.
+    - _Requirements: 6.1, 6.4_

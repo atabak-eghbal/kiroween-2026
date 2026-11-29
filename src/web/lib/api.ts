@@ -10,7 +10,8 @@ const ErrorBody = z.object({ error: z.object({ code: z.string(), message: z.stri
 export async function fetchAutopsy(repo: string, signal: AbortSignal): Promise<Result<Autopsy, ApiError>> {
   let response: Response;
   try {
-    response = await fetch(`/api/autopsy?repo=${encodeURIComponent(repo)}`, { signal });
+    // URLSearchParams keeps `+`, `@`, `/` and `%` intact through the query string.
+    response = await fetch(`/api/autopsy?${new URLSearchParams({ repo }).toString()}`, { signal });
   } catch {
     return { ok: false, error: { code: 'offline', message: 'Séance could not be reached. Check your connection.' } };
   }

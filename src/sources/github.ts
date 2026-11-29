@@ -16,7 +16,7 @@ export type LockfileText = { file: LockfileName; text: string } | { unknown: tru
 const API = 'https://api.github.com';
 const MINUTE_MS = 60_000;
 
-export type GithubErrorKind = SourceErrorKind | 'empty-repository' | 'no-package-json' | 'invalid-package-json';
+export type GithubErrorKind = SourceErrorKind | 'empty-repository' | 'no-package-json' | 'invalid-package-json' | 'root-mismatch';
 export type GithubError = Omit<SourceError, 'kind'> & { kind: GithubErrorKind };
 
 export type GithubFacts = {
@@ -207,7 +207,11 @@ async function fetchLockfile(base: string, sha: string, tree: { paths: string[];
 const fail = (error: GithubError): Result<never, GithubError> => ({ ok: false, error });
 
 /** Everything Requirement 2.1 asks of GitHub, for one repository, pinned to the last commit. */
-export async function fetchGithub(ref: RepoRef, deps: SourceDeps): Promise<Result<GithubFacts, GithubError>> {
+export async function fetchGithub(
+  ref: RepoRef,
+  deps: SourceDeps,
+  options: { expectedPackageName?: string } = {},
+): Promise<Result<GithubFacts, GithubError>> {
   const base = `/repos/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}`;
 
   const repoRes = await getJson(base, RepoResponse, deps);
@@ -251,6 +255,10 @@ export async function fetchGithub(ref: RepoRef, deps: SourceDeps): Promise<Resul
   if (pkgRes.value === null) return fail({ kind: 'no-package-json', message: 'No package.json at the repository root.' });
   const packageJson = parsePackageJson(pkgRes.value);
   if (packageJson === null) return fail({ kind: 'invalid-package-json', message: 'package.json is not valid JSON.' });
+  // For npm input only: a monorepo root that omits `repository.directory` must not be examined as the package.
+  if (options.expectedPackageName !== undefined && packageJson.name !== options.expectedPackageName) {
+    return fail({ kind: 'root-mismatch', message: 'The root package.json does not name the requested package.' });
+  }
 
   const tree = { paths: treeRes.value.tree.filter((e) => e.type === 'blob').map((e) => e.path), truncated: treeRes.value.truncated };
   // On a truncated tree the root listing may be incomplete, so ask for the files directly (a 404 means absent).

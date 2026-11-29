@@ -8,8 +8,8 @@
   certificate summary both use it with their own label, so each instance has its own state.
 - `components/Certificate.tsx`: summary gets `<KitDownload label="Download the Kiro revival kit" />` under the
   stamp; score block relabeled; era columns labeled "estimated from publish dates".
-- `components/SearchForm.tsx`: invalid input shows headline (from `guidanceFor('invalid_repo')`), sentence and the
-  example under the field. The compact form (certificate page, no hero ghost) also shows the ghost inside the block.
+- `components/SearchForm.tsx`: invalid input shows headline (from `guidanceFor(<error code>)`, see the
+  `autopsy-core` error table), sentence, next action and the example under the field. The compact form (certificate page, no hero ghost) also shows the ghost inside the block.
 
 ## Zero-floor line
 `rawTotal = sum(finding.deduction) + agePenalty`. Always: "The heuristic never drops below 0." When `score === 0`:

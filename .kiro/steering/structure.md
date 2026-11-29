@@ -7,12 +7,14 @@ inclusion: always
 ```
 .kiro/                  Kiro specs, steering, hooks (one JSON file per hook), agents, settings (committed)
 api/                    Vercel Functions (thin HTTP handlers)
-  autopsy.ts            GET /api/autopsy?repo=owner/name
+  autopsy.ts            GET /api/autopsy?repo=<GitHub repository or npm package>
   badge.ts              GET /api/badge?repo=owner/name (SVG)
 src/
   core/                 Pure diagnosis engine (no I/O)
     types.ts            Evidence, Finding, Autopsy, Severity, Verdict
-    repo-ref.ts         Parse and normalize GitHub repository references
+    project-input.ts    Classify pasted input as a GitHub repository or an npm package (input contract)
+    repo-ref.ts         GitHub-only wrapper (parseRepoRef), repoKey, apiRepoParam
+    npm-repository.ts   Registry repository declaration to a GitHub pair; npm_* error messages
     package-manager.ts  Detect npm, yarn or pnpm from the tree paths
     lockfile.ts         Parse package-lock.json (v1-3) and yarn.lock (v1) into locked versions of direct dependencies
     locked.ts           Locked versions and lockfile name read from an evidence snapshot
@@ -24,13 +26,13 @@ src/
     badge.ts            Revivability badge SVG
   sources/              Evidence fetchers (injected fetch, zod-validated)
     github.ts
-    npm.ts
+    npm.ts              Dependency facts and npm package -> repository resolution
     osv.ts
     endoflife.ts
     collect.ts          Gathers all evidence for one repository
   handlers/             HTTP handler logic called by api/ (kept out of api/ so tests are not deployed)
   web/                  React app
-    routes/             Landing, certificate (/r/:owner/:repo), not found
+    routes/             Landing, certificate (/r/:owner/:repo), npm package (/p?name=), not found
     components/
     kit/                Revival kit download (zip.ts, KitPanel) and README badge snippet
     resurrections.ts    Zod-validated loader for fixtures/resurrections (used by components/Resurrections.tsx)

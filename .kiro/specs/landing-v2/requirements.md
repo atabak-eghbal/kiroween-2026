@@ -9,7 +9,7 @@ after every finding. This slice changes copy and layout in `src/web/` only. It b
 ## Requirement 1: Hero names the user, the payoff and Kiro
 1. THE SYSTEM SHALL show the headline "Inherited an abandoned npm dependency?" on the landing page.
 2. THE SYSTEM SHALL show the subline "Séance performs an autopsy from public data, then hands Kiro a revival plan."
-3. THE SYSTEM SHALL label the landing input "Public GitHub npm repository".
+3. THE SYSTEM SHALL label the landing input "GitHub repository or npm package" (changed by `autopsy-core` task 13).
 
 ## Requirement 2: Proof strip under the form
 1. THE SYSTEM SHALL render, directly under the form, a compact strip built only from `fixtures/resurrections` data:
@@ -33,8 +33,9 @@ after every finding. This slice changes copy and layout in `src/web/` only. It b
 3. THE SYSTEM SHALL label every era-resolved version display "estimated from publish dates".
 
 ## Requirement 5: The ghost on bad input
-1. WHEN the pasted text is not a valid repository, THE SYSTEM SHALL show a playful headline, the plain sentence and
-   the valid example `github.com/owner/repo` directly under the field, at every width.
+1. WHEN the pasted text is not a valid GitHub repository or npm package reference (the grammar of `autopsy-core`
+   Requirement 1), THE SYSTEM SHALL show a playful headline, the plain sentence of the error and the valid example
+   `github.com/owner/repo` directly under the field, at every width.
 2. THE SYSTEM SHALL show the ghost on the landing page at every width, never overlapping the form or the text.
 
 ## Requirement 6: Accessibility and checks

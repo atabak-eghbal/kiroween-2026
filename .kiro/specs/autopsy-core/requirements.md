@@ -1,22 +1,32 @@
 # Requirements: autopsy-core
 
 ## Introduction
-The first vertical slice of Séance: a user pastes a GitHub repository URL for a JavaScript/TypeScript project and
-receives a death certificate built from public evidence (GitHub, npm registry, OSV.dev, endoflife.date). This spec
+The first vertical slice of Séance: a user pastes a GitHub repository reference or an npm package name for a
+JavaScript/TypeScript project and receives a death certificate built from public evidence (GitHub, npm registry, OSV.dev, endoflife.date). This spec
 covers evidence collection, the pure diagnosis engine, the `/api/autopsy` endpoint, recorded snapshots, the
 certificate page and the first deployment. The revival kit is a later spec (`revival-kit`).
 
-## Requirement 1: Repository reference parsing
-**User story:** As a user, I want to paste a GitHub URL in any common form, so that I don't have to reformat it.
+## Requirement 1: Project input
+**User story:** As a user, I want to paste a GitHub repository or an npm package in any common form, so that I don't
+have to reformat it.
+
+The input contract has two kinds of project: a GitHub repository (`owner/repo`) and an npm package (a name that a
+registry lookup turns into a repository). Both are examined at the repository root, on the latest commit of the
+default branch. The accepted spellings are listed in the "Input contract" section of `design.md`.
 
 #### Acceptance criteria
-1. WHEN the user submits `owner/repo`, `github.com/owner/repo`, `https://github.com/owner/repo`, a URL with a
-   `.git` suffix, a trailing slash, or a deeper path (`/tree/main/src`), THE SYSTEM SHALL normalize it to the
-   reference `owner/repo`.
-2. WHEN the input is not a GitHub repository reference, THE SYSTEM SHALL reject it with the message
-   "Paste a GitHub repository URL, like github.com/owner/repo." and SHALL NOT call any data source.
-3. THE SYSTEM SHALL treat owner and repository names case-insensitively for caching and display them as GitHub
-   returns them.
+1. WHEN a user supplies a GitHub reference in an accepted form in the input contract, THE SYSTEM SHALL extract its
+   owner and repository and disregard the documented transport, clone suffix, path, query and fragment decorations.
+2. WHEN the trimmed input is empty, exceeds 2,048 characters, or fails the input grammar, THE SYSTEM SHALL return the
+   applicable 400 code and plain message from the error table and SHALL make zero source requests. WHEN a GitHub
+   owner is identifiable but the repository is missing, THE SYSTEM SHALL return `owner_only`.
+3. THE SYSTEM SHALL preserve typed GitHub casing during parsing, use a lowercase `owner/repo` identity for comparison
+   and canonical browser API requests, and display the casing returned by GitHub.
+4. WHEN the input is a supported npm name or package-page URL, THE SYSTEM SHALL produce one npm package name with its
+   spelling preserved. WHEN the input is `a/b`, THE SYSTEM SHALL classify it as GitHub. WHEN it is `@a/b`, THE SYSTEM
+   SHALL classify it as npm.
+5. WHEN a GitHub browse link names a ref or an npm page names a version, THE SYSTEM SHALL use the link to identify the
+   project and SHALL examine the latest commit on the GitHub default branch.
 
 ## Requirement 2: Evidence collection
 **User story:** As a user, I want Séance to gather the facts about a repository automatically, so that I don't spend
@@ -33,13 +43,15 @@ an afternoon clicking through GitHub, npm and advisories.
    first, each group sorted by name) and mark the autopsy as truncated with the number skipped.
 4. WHEN era-resolved versions are known, THE SYSTEM SHALL query OSV.dev for known vulnerabilities of those versions.
 5. THE SYSTEM SHALL fetch Node.js release-cycle end-of-life dates from endoflife.date.
-6. WHEN the repository does not exist or is private, THE SYSTEM SHALL respond "This repository is private or does
-   not exist." with HTTP 404.
-7. WHEN the repository has no root `package.json`, THE SYSTEM SHALL respond "Séance only examines npm projects for
-   now: no package.json at the repository root." with HTTP 422.
-8. WHEN the npm registry, OSV.dev or endoflife.date fails or times out, OR the overall collection time budget
-   (40 seconds) runs out before every dependency is fetched, THE SYSTEM SHALL return a partial autopsy that marks
-   the affected sections or dependencies as unknown, with HTTP 200.
+6. WHEN GitHub repository metadata returns 404 or identifies a private repository, THE SYSTEM SHALL return HTTP 404
+   `not_found` with the same message template in both cases.
+7. WHEN the resolved public repository has no root `package.json`, THE SYSTEM SHALL return HTTP 422 `no_package_json`
+   with the exact sentence in the error table.
+8. THE SYSTEM SHALL include required npm target resolution in the 40-second collection budget. WHEN required
+   resolution is unavailable, THE SYSTEM SHALL return HTTP 503 `npm_unavailable`. WHEN optional evidence fails after
+   required GitHub evidence is available (the npm registry for a dependency, OSV.dev or endoflife.date fails or times
+   out, or the budget runs out before every dependency is fetched), THE SYSTEM SHALL return the existing partial
+   autopsy, marking the affected sections or dependencies as unknown, with HTTP 200.
 9. WHEN GitHub rate-limits the request, THE SYSTEM SHALL respond with HTTP 503 and a plain message that includes
    when to retry.
 10. WHEN the root `package.json` is not valid JSON, THE SYSTEM SHALL respond "package.json at the repository root
@@ -55,6 +67,14 @@ an afternoon clicking through GitHub, npm and advisories.
     SHALL mark the lockfile unknown and continue with estimated versions, with HTTP 200. The lockfile fetch SHALL
     share the 40-second collection budget (criterion 8). Evidence snapshots recorded before this field existed
     remain valid.
+14. WHEN the input identifies an npm package, THE SYSTEM SHALL request its full registry metadata once, select its
+    repository declaration using the documented precedence, and resolve a supported declaration to a GitHub pair.
+    WHEN the input identifies GitHub directly, THE SYSTEM SHALL make zero npm requests for target resolution.
+15. WHEN a package is unpublished or its repository declaration is missing, malformed, or hosted outside GitHub, THE
+    SYSTEM SHALL return the corresponding code and message from the error table before starting GitHub collection.
+16. WHEN the selected declaration identifies a non-root directory, THE SYSTEM SHALL return HTTP 422
+    `npm_subdirectory` before calling GitHub. WHEN it identifies root but the retrieved manifest does not name the
+    requested npm package, THE SYSTEM SHALL return HTTP 422 `npm_root_mismatch` before dependency analysis.
 
 ## Requirement 3: Era-resolved dependency versions
 **User story:** As a user, I want each dependency resolved to the version the repository would have installed on the
@@ -141,7 +161,7 @@ trust how the number was reached.
 clients (kit generator, MCP server) share one source of truth.
 
 #### Acceptance criteria
-1. WHEN `GET /api/autopsy?repo=<reference>` is called, THE SYSTEM SHALL return the autopsy as JSON that validates
+1. WHEN `GET /api/autopsy?repo=<input>` is called, THE SYSTEM SHALL return the autopsy as JSON that validates
    against the `Autopsy` schema.
 2. THE SYSTEM SHALL send `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800` on successful
    responses.
@@ -149,8 +169,9 @@ clients (kit generator, MCP server) share one source of truth.
 4. THE SYSTEM SHALL produce identical autopsies for identical evidence and the same "now" date.
 5. WHEN a request fails, THE SYSTEM SHALL return JSON `{ "error": { "code", "message" } }` with the plain message
    from this document, SHALL NOT cache it, and SHALL NOT respond with HTTP 500 for any failure of a data source.
-6. WHEN the `repo` parameter is missing or is not a valid reference, THE SYSTEM SHALL respond with the Requirement
-   1.2 message and HTTP 400.
+6. WHEN `repo` is missing or syntactically invalid, THE API SHALL apply Requirement 1.2. WHEN a syntactically valid
+   input fails resolution or collection, THE API SHALL return the applicable source outcome with the error envelope
+   and cache policy in 6.5.
 7. THE SYSTEM SHALL report in the autopsy the last commit it examined (`commit`: SHA and URL), so that a revival kit
    can name the exact source it was generated from. A SHA that is not 7 to 64 hexadecimal characters is not reported.
 
@@ -167,13 +188,17 @@ clients (kit generator, MCP server) share one source of truth.
 **User story:** As a user, I want a readable, shareable certificate, so that I can send the diagnosis to my team.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL serve the certificate at `/r/<owner>/<repo>` and run the autopsy when the page is opened directly.
+1. WHEN a user opens a GitHub certificate route (`/r/<owner>/<repo>`) or an npm package route (`/p?name=<name>`),
+   THE SYSTEM SHALL run one same-origin autopsy per attempt.
 2. THE SYSTEM SHALL show, above the fold at 1280 px: the repository name, time of death with age, verdict, score and
    the top three causes of death.
 3. WHILE the autopsy runs, THE SYSTEM SHALL show the sources being consulted and, once the response arrives,
    mark them complete. The page SHALL NOT claim per-source progress that the single API call cannot report.
-4. WHEN the API returns an error, THE SYSTEM SHALL keep the input on screen and show the plain message in a banner.
+4. WHEN input or collection fails, THE SYSTEM SHALL keep an editable field visible and show the applicable headline,
+   plain message and next action.
 5. THE SYSTEM SHALL render correctly at 1440, 1280 and 400 px with no horizontal scroll and full keyboard access.
+6. THE SYSTEM SHALL label the field "GitHub repository or npm package", show `github.com/owner/repo` and `morgan` as
+   examples, and explain that the report examines the repository root on its default branch.
 
 ## Requirement 9: Deployment
 **User story:** As the team, we want a public URL from day 2, so that every later change is testable where judges

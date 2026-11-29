@@ -1,13 +1,16 @@
 import { resolveAtDeath, registryTarget } from '../core/era.js';
 import { MAX_DEPENDENCIES, declaredDependencies } from '../core/diagnose.js';
 import { parseLockfile } from '../core/lockfile.js';
+import { npmMessages } from '../core/npm-repository.js';
+import type { ProjectInput } from '../core/project-input.js';
 import { EvidenceSchema } from '../core/types.js';
 import type { Advisory, Evidence, RepoRef, Result } from '../core/types.js';
 import { fetchNodeCycles } from './endoflife.js';
 import { fetchGithub } from './github.js';
 import type { GithubError } from './github.js';
 import type { SourceDeps } from './http.js';
-import { fetchPackageFacts } from './npm.js';
+import { fetchPackageFacts, resolveNpmRepository } from './npm.js';
+import type { NpmResolveErrorCode } from './npm.js';
 import { fetchAdvisories, queryVulnerabilityIds } from './osv.js';
 import { MAX_IN_FLIGHT, mapPool } from './pool.js';
 
@@ -20,7 +23,9 @@ export type CollectErrorCode =
   | 'invalid_package_json'
   | 'no_commits'
   | 'rate_limited'
-  | 'github_unavailable';
+  | 'github_unavailable'
+  | 'npm_root_mismatch'
+  | NpmResolveErrorCode;
 
 export type CollectError = { code: CollectErrorCode; message: string; status: 404 | 422 | 503 };
 
@@ -28,23 +33,25 @@ export type CollectDeps = Omit<SourceDeps, 'signal'> & { budgetMs?: number };
 
 /** The plain sentences of the spec (Requirements 2.6, 2.7, 2.10, 2.11, 2.12). */
 export const MESSAGES = {
-  not_found: 'This repository is private or does not exist.',
-  no_package_json: 'Séance only examines npm projects for now: no package.json at the repository root.',
+  not_found: (ref: RepoRef): string => `The GitHub repository “${ref.owner}/${ref.repo}” is private or does not exist.`,
+  no_package_json: 'Séance examines npm (JavaScript) projects; this repository has no package.json at its root.',
   invalid_package_json: 'package.json at the repository root is not valid JSON.',
   no_commits: 'This repository has no commits, so there is no time of death.',
   github_unavailable: 'GitHub did not respond. Try again in a minute.',
 } as const;
 
-function githubFailure(error: GithubError): CollectError {
+function githubFailure(error: GithubError, ref: RepoRef, npmName?: string): CollectError {
   switch (error.kind) {
     case 'not-found':
-      return { code: 'not_found', message: MESSAGES.not_found, status: 404 };
+      return { code: 'not_found', message: MESSAGES.not_found(ref), status: 404 };
     case 'no-package-json':
       return { code: 'no_package_json', message: MESSAGES.no_package_json, status: 422 };
     case 'invalid-package-json':
       return { code: 'invalid_package_json', message: MESSAGES.invalid_package_json, status: 422 };
     case 'empty-repository':
       return { code: 'no_commits', message: MESSAGES.no_commits, status: 422 };
+    case 'root-mismatch':
+      return { code: 'npm_root_mismatch', message: npmMessages.rootMismatch(npmName ?? '', ref), status: 422 };
     case 'rate-limited':
       return { code: 'rate_limited', message: error.message, status: 503 };
     default:
@@ -56,14 +63,34 @@ function githubFailure(error: GithubError): CollectError {
  * Gathers all evidence for one repository. GitHub failures end the autopsy with a typed error; npm, OSV.dev and
  * endoflife.date failures, and an exhausted budget, only mark that part `unknown` (Requirement 2.8).
  */
-export async function collect(ref: RepoRef, options: CollectDeps): Promise<Result<Evidence, CollectError>> {
+export function collect(ref: RepoRef, options: CollectDeps): Promise<Result<Evidence, CollectError>> {
+  return collectProject({ kind: 'github', ref }, options);
+}
+
+/**
+ * Like `collect`, for either kind of input. The one 40 s budget starts before npm resolution (one registry GET, only
+ * for npm input) and is shared by everything after it. Resolution is required: its failures end the autopsy.
+ */
+export async function collectProject(input: ProjectInput, options: CollectDeps): Promise<Result<Evidence, CollectError>> {
   const budget = AbortSignal.timeout(options.budgetMs ?? COLLECTION_BUDGET_MS);
+  // The registry request carries no token: `request` only sends the headers a source passes, and npm passes none.
   const deps: SourceDeps = { fetch: options.fetch, now: options.now, signal: budget };
   if (options.token !== undefined) deps.token = options.token;
   const expired = (): boolean => budget.aborted;
 
-  const github = await fetchGithub(ref, deps);
-  if (!github.ok) return { ok: false, error: githubFailure(github.error) };
+  let ref: RepoRef;
+  let npmName: string | undefined;
+  if (input.kind === 'npm') {
+    const resolved = await resolveNpmRepository(input.name, { fetch: options.fetch, now: options.now, signal: budget });
+    if (!resolved.ok) return { ok: false, error: resolved.error };
+    ref = resolved.value;
+    npmName = input.name;
+  } else {
+    ref = input.ref;
+  }
+
+  const github = await fetchGithub(ref, deps, npmName === undefined ? {} : { expectedPackageName: npmName });
+  if (!github.ok) return { ok: false, error: githubFailure(github.error, ref, npmName) };
   const facts = github.value;
 
   // endoflife.date does not depend on anything else, so it runs while the registry is queried.
@@ -124,7 +151,7 @@ export async function collect(ref: RepoRef, options: CollectDeps): Promise<Resul
   };
   const checked = EvidenceSchema.safeParse(evidence);
   // GitHub data that cannot form a valid snapshot is treated like an unusable GitHub response.
-  if (!checked.success) return { ok: false, error: githubFailure({ kind: 'invalid', message: 'Invalid evidence.' }) };
+  if (!checked.success) return { ok: false, error: githubFailure({ kind: 'invalid', message: 'Invalid evidence.' }, ref) };
   return { ok: true, value: checked.data };
 }
 

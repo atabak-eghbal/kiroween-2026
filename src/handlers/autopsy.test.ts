@@ -61,21 +61,21 @@ describe('success', () => {
 
 describe('error table', () => {
   it('invalid reference: 400 with the requirement 1.2 message, and no data source is called', async () => {
-    for (const bad of ['not a repo', 'https://gitlab.com/a/b', '../../etc/passwd']) {
+    for (const bad of ['not a repo', '../../etc/passwd']) {
       const http = world();
       const response = await run(http, bad);
       expect(response.status, bad).toBe(400);
-      expect(await errorOf(response)).toEqual({ code: 'invalid_repo', message: 'Paste a GitHub repository URL, like github.com/owner/repo.' });
+      expect(await errorOf(response)).toEqual({ code: 'invalid_repo', message: 'Enter a GitHub repository or an npm package.' });
       expect(http.calls).toHaveLength(0);
     }
   });
 
   it('missing, empty or oversized repo parameter: 400 with the same message', async () => {
-    for (const request of [get(), get(''), get('x'.repeat(400)), new Request('https://seance.test/api/autopsy?other=1')]) {
+    for (const request of [get(), get(''), get('   '), new Request('https://seance.test/api/autopsy?other=1')]) {
       const http = world();
       const response = await handleAutopsy(request, { fetch: http.fetch, now: NOW });
       expect(response.status).toBe(400);
-      expect((await errorOf(response)).message).toBe('Paste a GitHub repository URL, like github.com/owner/repo.');
+      expect((await errorOf(response)).message).toBe('Enter a GitHub repository or an npm package.');
       expect(http.calls).toHaveLength(0);
     }
   });
@@ -83,13 +83,13 @@ describe('error table', () => {
   it('private or missing repository: 404', async () => {
     const response = await run(world(), 'octo/ghost');
     expect(response.status).toBe(404);
-    expect(await errorOf(response)).toEqual({ code: 'not_found', message: 'This repository is private or does not exist.' });
+    expect(await errorOf(response)).toEqual({ code: 'not_found', message: 'The GitHub repository “octo/ghost” is private or does not exist.' });
   });
 
   it('no root package.json: 422', async () => {
     const response = await run(world((c) => (c.url.includes('/contents/package.json') ? jsonResponse({}, 404) : undefined)));
     expect(response.status).toBe(422);
-    expect(await errorOf(response)).toEqual({ code: 'no_package_json', message: 'Séance only examines npm projects for now: no package.json at the repository root.' });
+    expect(await errorOf(response)).toEqual({ code: 'no_package_json', message: 'Séance examines npm (JavaScript) projects; this repository has no package.json at its root.' });
   });
 
   it('GitHub rate limit: 503 with the retry time', async () => {

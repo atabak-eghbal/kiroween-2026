@@ -17,6 +17,18 @@ export const repoNameArb: fc.Arbitrary<string> = fc
   .map((cs) => cs.join(''))
   .filter((s) => s !== '.' && s !== '..' && !s.toLowerCase().endsWith('.git'));
 
+const NPM_CHARS = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._'];
+const npmComponentArb: fc.Arbitrary<string> = fc
+  .array(fc.constantFrom(...NPM_CHARS), { minLength: 1, maxLength: 60 })
+  .map((cs) => cs.join(''))
+  .filter((s) => s !== '.' && s !== '..');
+
+/** Valid npm package names under the input contract: unscoped (no leading `.` or `_`, not reserved) or `@scope/name`. */
+export const npmNameArb: fc.Arbitrary<string> = fc.oneof(
+  npmComponentArb.filter((s) => !/^[._]/.test(s) && !['node_modules', 'favicon.ico'].includes(s.toLowerCase())),
+  fc.tuple(npmComponentArb, npmComponentArb).map(([scope, name]) => `@${scope}/${name}`),
+);
+
 export const semverArb: fc.Arbitrary<string> = fc
   .tuple(fc.nat({ max: 6 }), fc.nat({ max: 9 }), fc.nat({ max: 9 }))
   .map(([a, b, c]) => `${a}.${b}.${c}`);
