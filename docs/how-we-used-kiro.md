@@ -20,7 +20,7 @@ The Kiro documentation names the task trigger `PostTaskExecution`. The installed
 
 ## Property-based testing
 
-The design docs list 41 correctness properties (14 in autopsy-core, 22 in revival-kit, 5 in resurrections). Each is a fast-check test in one of 16 `*.property.test.ts` files, with a comment naming the property and requirement. Two bugs and one new property:
+The design docs list 41 correctness properties (14 in autopsy-core, 22 in revival-kit, 5 in resurrections). Each is a fast-check test in one of 19 `*.property.test.ts` files, with a comment naming the property and requirement. Two bugs and one new property:
 
 - **Prerelease artefact.** Properties 3 and 4 of autopsy-core (era resolution, prerelease exclusion) shrank to a case where semver desugars `6.x` and `^6.0.0` to `<7.0.0-0`. Our first check read that as a request for prereleases. The shrunk case is kept as a regression test ([`0b0d2e0`](https://github.com/atabak-eghbal/kiroween-2026/commit/0b0d2e0)).
 - **Repo-ref generator.** Property 2 shrank `' 0/a'`. The parser trims by design, so the test generator was wrong, not the parser. The input is now a named regression test ([`e284b16`](https://github.com/atabak-eghbal/kiroween-2026/commit/e284b16)).

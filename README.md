@@ -40,12 +40,12 @@ Kiro was the main builder. The story, with commit links, is in [docs/how-we-used
 
 | Kiro feature | Where in this repo | What it did |
 |---|---|---|
-| **Specs** (5) | [`autopsy-core`](.kiro/specs/autopsy-core/) · [`revival-kit`](.kiro/specs/revival-kit/) · [`resurrections`](.kiro/specs/resurrections/) · [`landing-v2`](.kiro/specs/landing-v2/) · [`seance-power`](.kiro/specs/seance-power/). Each has `requirements.md`, `design.md`, `tasks.md`. | Defined the engine, the kit generator, the before/after section and the landing rewrite. Code was written task by task from them. |
+| **Specs** (6) | [`autopsy-core`](.kiro/specs/autopsy-core/) · [`revival-kit`](.kiro/specs/revival-kit/) · [`resurrections`](.kiro/specs/resurrections/) · [`landing-v2`](.kiro/specs/landing-v2/) · [`try-revived`](.kiro/specs/try-revived/) · [`seance-power`](.kiro/specs/seance-power/). Each has `requirements.md`, `design.md`, `tasks.md`. | Defined the engine, the kit generator, the before/after section, the landing rewrite, the live "try the revived library" panel and the Power. Code was written task by task from them. |
 | **Steering** (6 files) | [`product.md`](.kiro/steering/product.md), [`structure.md`](.kiro/steering/structure.md), [`tech.md`](.kiro/steering/tech.md): always included. [`testing.md`](.kiro/steering/testing.md): when files match `**/*.test.ts`, `**/*.test.tsx`, `src/core/**` or `src/sources/**`. [`data-sources.md`](.kiro/steering/data-sources.md): when files match `src/sources/**`, `api/**` or `scripts/**`. [`design-system.md`](.kiro/steering/design-system.md): when files match `src/web/**`. | Kept vocabulary, architecture rules, the testing policy and visual rules the same across sessions. |
 | **Hooks** (4) | [`related-tests-on-save.json`](.kiro/hooks/related-tests-on-save.json): `PostFileSave` on `src/**/*.ts(x)`. [`fixture-regression.json`](.kiro/hooks/fixture-regression.json): `PostFileSave` on `src/core/**`. [`gate-after-each-task.json`](.kiro/hooks/gate-after-each-task.json): `PostTaskExec`. [`structure-steering-sync.json`](.kiro/hooks/structure-steering-sync.json): `Stop`, runs an agent prompt. | Run related tests on save, compare output with fixtures when the core changes, gate every spec task on typecheck and tests, keep `structure.md` current. |
 | **Hooks in every generated kit** (2) | Example: [`fixtures/kits/shannonmoeller__handlebars-layouts/.kiro/hooks/`](fixtures/kits/shannonmoeller__handlebars-layouts/.kiro/hooks/) | A `PostFileSave` hook and a `PostTaskExec` hook that run the dead repository's tests and never an install. |
 | **Custom agent** | [`.kiro/agents/coroner.json`](.kiro/agents/coroner.json) | Works on Séance itself: spec first, then code, testing policy enforced, shell limited to test, lint, build and fixture commands, `.env` denied, no push. Each kit ships its own [`reviver`](fixtures/kits/shannonmoeller__handlebars-layouts/.kiro/agents/reviver.json) agent. |
-| **Property-based testing** | 16 `*.property.test.ts` files (for example [`era.property.test.ts`](src/core/era.property.test.ts), [`build-kit.property.test.ts`](src/core/kit/build-kit.property.test.ts)) cover 41 correctness properties listed in the design docs: 14 in autopsy-core, 22 in revival-kit, 5 in resurrections. | Policy in [`testing.md`](.kiro/steering/testing.md): fast-check, at least 200 runs, a comment naming the property and requirement. The tests found real bugs, described in [the Kiro doc](docs/how-we-used-kiro.md). |
+| **Property-based testing** | 19 `*.property.test.ts` files (for example [`era.property.test.ts`](src/core/era.property.test.ts), [`build-kit.property.test.ts`](src/core/kit/build-kit.property.test.ts)) cover 41 correctness properties listed in the design docs: 14 in autopsy-core, 22 in revival-kit, 5 in resurrections. | Policy in [`testing.md`](.kiro/steering/testing.md): fast-check, at least 200 runs, a comment naming the property and requirement. The tests found real bugs, described in [the Kiro doc](docs/how-we-used-kiro.md). |
 | **Kiro CLI, headless** | Commit bodies state "Implemented by Kiro (kiro-cli headless)", for example [`0b0d2e0`](https://github.com/atabak-eghbal/kiroween-2026/commit/0b0d2e0), [`79e6bb0`](https://github.com/atabak-eghbal/kiroween-2026/commit/79e6bb0), [`5e1b067`](https://github.com/atabak-eghbal/kiroween-2026/commit/5e1b067), [`03d4a58`](https://github.com/atabak-eghbal/kiroween-2026/commit/03d4a58), [`f5b7400`](https://github.com/atabak-eghbal/kiroween-2026/commit/f5b7400). | Implemented the specs task by task and revived handlebars-layouts from a generated kit. |
 | **Kiro IDE spec review** | [`bb5dde7`](https://github.com/atabak-eghbal/kiroween-2026/commit/bb5dde7) | Refined the autopsy-core requirements: severities per finding kind, a 40 s collection budget with partial results, new error cases. The IDE also served to verify hook trigger names. |
 
@@ -64,11 +64,13 @@ Requires Node.js 24 or later.
 
 ```bash
 npm install
-npm run dev                    # local app
+npm run dev                    # UI only: the recorded autopsies work; live lookups need the API (see below)
 npm test                       # unit and property tests, no network
 npm run fixtures:check         # diagnose and buildKit output against recorded fixtures
 npm run record -- owner/repo   # record a new evidence snapshot
 ```
+
+For live lookups, the badge and the kit download on your machine, run the app with its Vercel functions: `npx vercel dev` (the deployed app at https://kiroween-2026-five.vercel.app needs no setup).
 
 `npm run record` needs a `GITHUB_TOKEN` in a local `.env` file, a fine-grained read-only token for public repositories. See [`.env.example`](.env.example). `.env` is git-ignored.
 
@@ -96,4 +98,4 @@ docs/         how-we-used-kiro.md
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Licenses of the bundled open-source packages are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
