@@ -80,6 +80,7 @@ For live lookups, the badge and the kit download on your machine, run the app wi
 - The revivability score is a heuristic. It is not calibrated against real revival effort.
 - One public resurrection so far (handlebars-layouts).
 - Without a lockfile, dependency versions are estimated from publish dates. The report says so.
+- If a lockfile exists but cannot be parsed, versions are estimated as if there were none, and the certificate does not mark that section as unknown.
 - The generated kit's hooks were checked in Kiro CLI. The check in the Kiro IDE (hooks listed and firing, spec tasks in order) is still pending; see task 11 in [`revival-kit/tasks.md`](.kiro/specs/revival-kit/tasks.md).
 
 ## Repo map
