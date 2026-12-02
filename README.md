@@ -3,7 +3,11 @@
 <p align="center"><strong>Every dead repo has a cause of death. Séance finds it, then hands Kiro the revival plan.</strong></p>
 
 <p align="center">
-<a href="https://kiroween-2026-five.vercel.app">Live app</a> · <a href="VIDEO_URL">Demo video</a> · <a href="https://github.com/atabak-eghbal/handlebars-layouts">Revived repo</a> · <a href="docs/how-we-used-kiro.md">How we used Kiro</a>
+<a href="https://kiroween-2026-five.vercel.app">Live app</a> · <a href="https://youtu.be/VEZWY8f5j7c">Demo video</a> · <a href="https://github.com/atabak-eghbal/handlebars-layouts">Revived repo</a> · <a href="docs/how-we-used-kiro.md">How we used Kiro</a>
+</p>
+
+<p align="center">
+<a href="https://youtu.be/VEZWY8f5j7c"><img src="docs/assets/demo-video.jpg" alt="Séance demo video (1:33)" width="640"></a>
 </p>
 
 ## What it is and who it is for
